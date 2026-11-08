@@ -3,136 +3,126 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>CodeScout | Real-Time API Contract Sentry</title>
+    <title>CodeScout | In-Memory API Contract Sentinel &amp; Blast-Radius Engine</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
     <!-- Bootstrap 5 CSS CDN -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons CDN -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <style>
-        :root {
-            --scout-primary: #6366f1;
-            --scout-success: #10b981;
-            --scout-danger: #ef4444;
-            --scout-warning: #f59e0b;
-            --scout-bg: #0b0f19;
-            --scout-card: #111827;
-            --scout-border: #1f2937;
-        }
-        body {
-            background-color: var(--scout-bg);
-            color: #e5e7eb;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-        .navbar-scout {
-            background-color: rgba(17, 24, 39, 0.85);
-            backdrop-filter: blur(12px);
-            border-bottom: 1px solid var(--scout-border);
-        }
-        .brand-logo {
-            font-family: "JetBrains Mono", Consolas, monospace;
-            font-weight: 700;
-            color: #fff;
-            letter-spacing: -0.5px;
-        }
-        .brand-brackets {
-            color: var(--scout-primary);
-        }
-        .nav-link.active-scout {
-            color: #fff !important;
-            background-color: rgba(99, 102, 241, 0.15);
-            border-radius: 6px;
-            font-weight: 600;
-        }
-        .scout-card {
-            background-color: var(--scout-card);
-            border: 1px solid var(--scout-border);
-            border-radius: 12px;
-            transition: transform 0.2s, border-color 0.2s;
-        }
-        .scout-card:hover {
-            border-color: rgba(99, 102, 241, 0.4);
-        }
-        .badge-live {
-            background-color: rgba(16, 185, 129, 0.15);
-            color: #10b981;
-            border: 1px solid rgba(16, 185, 129, 0.3);
-            font-size: 0.75rem;
-            padding: 4px 8px;
-            border-radius: 20px;
-        }
-        footer {
-            margin-top: auto;
-            border-top: 1px solid var(--scout-border);
-            background-color: rgba(17, 24, 39, 0.9);
-        }
-    </style>
+    
+    <!-- CodeScout Custom DevTools Styles -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
-<body>
+<body class="scout-grid-bg">
+
     <!-- Top Navigation Bar -->
-    <nav class="navbar navbar-expand-lg navbar-dark navbar-scout sticky-top py-3">
-        <div class="container">
-            <a class="navbar-brand d-flex align-items-center gap-2 brand-logo" href="/Home/Index">
-                <span class="brand-brackets">&lt;/&gt;</span>
+    <nav class="navbar navbar-expand-lg navbar-scout sticky-top py-2">
+        <div class="container-fluid px-lg-4">
+            <a class="navbar-brand d-flex align-items-center gap-2 brand-title me-4" href="/Home/Index">
+                <span class="brand-glyph">&lt;/&gt;</span>
                 <span>CodeScout</span>
-                <span class="badge-live ms-2"><i class="bi bi-circle-fill me-1" style="font-size: 6px;"></i>Engine Live</span>
+                <span class="pulse-indicator ms-2">
+                    <span class="pulse-dot"></span>
+                    <span>Roslyn AST Live</span>
+                </span>
             </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#scoutNav">
+            
+            <button class="navbar-toggler border-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#scoutNav">
                 <span class="navbar-toggler-icon"></span>
             </button>
+            
             <div class="collapse navbar-collapse" id="scoutNav">
-                <ul class="navbar-nav ms-auto align-items-center gap-2">
+                <ul class="navbar-nav me-auto align-items-center gap-1">
                     <li class="nav-item">
-                        <a class="nav-link px-3 @(ViewBag.ActivePage == "Index" ? "active-scout" : "")" href="/Home/Index">
-                            <i class="bi bi-compass me-1"></i> Showcase
+                        <a class="nav-link-scout @(ViewBag.ActivePage == "Index" ? "active" : "")" href="/Home/Index">
+                            <i class="bi bi-compass"></i> Showcase
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link px-3 @(ViewBag.ActivePage == "Playground" ? "active-scout" : "")" href="/Home/Playground">
-                            <i class="bi bi-play-circle me-1"></i> Live Studio
+                        <a class="nav-link-scout @(ViewBag.ActivePage == "Playground" ? "active" : "")" href="/Home/Playground">
+                            <i class="bi bi-terminal"></i> Live Studio
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link px-3 @(ViewBag.ActivePage == "Audit" ? "active-scout" : "")" href="/Home/Audit">
-                            <i class="bi bi-shield-check me-1"></i> Full Audit
+                        <a class="nav-link-scout @(ViewBag.ActivePage == "Audit" ? "active" : "")" href="/Home/Audit">
+                            <i class="bi bi-shield-check"></i> Full Audit
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link px-3 @(ViewBag.ActivePage == "Extensions" ? "active-scout" : "")" href="/Home/Extensions">
-                            <i class="bi bi-puzzle me-1"></i> IDE Extension
-                        </a>
-                    </li>
-                    <li class="nav-item ms-lg-2">
-                        <a href="/Home/Playground" class="btn btn-sm btn-primary px-3 rounded-pill" style="background-color: var(--scout-primary); border: none;">
-                            <i class="bi bi-lightning-charge-fill me-1"></i> Try Live Demo
+                        <a class="nav-link-scout @(ViewBag.ActivePage == "Extensions" ? "active" : "")" href="/Home/Extensions">
+                            <i class="bi bi-puzzle"></i> IDE Extension
                         </a>
                     </li>
                 </ul>
+
+                <div class="d-flex align-items-center gap-3 ms-auto mt-2 mt-lg-0">
+                    <a href="https://github.com/arslanahmad429/CodeScout" target="_blank" class="nav-link-scout" title="Private GitHub Repository">
+                        <i class="bi bi-github fs-5"></i>
+                    </a>
+                    <a href="/Home/Playground" class="btn-scout-primary">
+                        <i class="bi bi-play-circle-fill"></i> Launch Studio
+                        <kbd class="scout-kbd ms-1 d-none d-sm-inline">P</kbd>
+                    </a>
+                </div>
             </div>
         </div>
     </nav>
 
-    <!-- Main Body Content -->
+    <!-- Main Dynamic Content -->
     <main class="flex-grow-1">
         @RenderBody()
     </main>
 
-    <!-- Footer -->
-    <footer class="py-4 text-secondary">
-        <div class="container d-flex flex-wrap justify-content-between align-items-center">
-            <div>
-                <span class="brand-logo text-light">&lt;/&gt; CodeScout</span> &mdash; Proactive API Contract Sentry &amp; Blast-Radius Engine
+    <!-- Global Floating Keyboard Shortcuts Dock -->
+    <div class="shortcuts-dock d-none d-md-flex text-muted">
+        <span><i class="bi bi-keyboard me-1 text-info"></i> Shortcuts:</span>
+        <span><kbd class="scout-kbd">P</kbd> Studio</span>
+        <span><kbd class="scout-kbd">A</kbd> Audit</span>
+        <span><kbd class="scout-kbd">E</kbd> Extension</span>
+        <span><kbd class="scout-kbd">S</kbd> Showcase</span>
+    </div>
+
+    <!-- Master Footer -->
+    <footer class="py-4 border-top" style="border-color: var(--scout-border) !important; background: rgba(7, 9, 14, 0.95);">
+        <div class="container-fluid px-lg-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div class="d-flex align-items-center gap-2">
+                <span class="brand-glyph">&lt;/&gt;</span>
+                <span class="fw-bold text-light">CodeScout</span>
+                <span class="text-secondary small">&mdash; Proactive API Contract Sentinel &amp; Architectural Impact Analysis Engine</span>
             </div>
-            <div class="small">
-                <span>Enterprise Software Engineering Project &bull; PUCIT 2026</span>
+            <div class="text-secondary small">
+                <span>Designed &amp; Developed by <strong>Arslan Ahmad (BSEF24M529)</strong> &bull; PUCIT Department of Software Engineering</span>
             </div>
         </div>
     </footer>
 
     <!-- Bootstrap 5 JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Global Hotkeys Handler -->
+    <script>
+        document.addEventListener('keydown', function (e) {
+            // Ignore if user is typing in Monaco editor, input, or textarea
+            if (['INPUT', 'TEXTAREA'].includes(e.target.tagName) || e.target.closest('.monaco-editor')) {
+                return;
+            }
+            if (e.key === 'p' || e.key === 'P') {
+                window.location.href = '/Home/Playground';
+            } else if (e.key === 'a' || e.key === 'A') {
+                window.location.href = '/Home/Audit';
+            } else if (e.key === 'e' || e.key === 'E') {
+                window.location.href = '/Home/Extensions';
+            } else if (e.key === 's' || e.key === 'S') {
+                window.location.href = '/Home/Index';
+            }
+        });
+    </script>
+
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

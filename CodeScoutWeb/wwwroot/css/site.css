@@ -1,31 +1,352 @@
+/* ==========================================================================
+   CodeScout Design Tokens & DevTools Aesthetic
+   Inspired by Linear.app, Buf.build, Biomejs, and Emil Kowalski UI Engineering
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+:root {
+    /* Palette Tokens */
+    --scout-bg: #07090e;
+    --scout-surface: #0e131f;
+    --scout-surface-hover: #141c2e;
+    --scout-surface-elevated: #182238;
+    --scout-border: rgba(255, 255, 255, 0.08);
+    --scout-border-subtle: rgba(255, 255, 255, 0.04);
+    --scout-border-hover: rgba(56, 189, 248, 0.35);
+
+    /* Accents */
+    --scout-cyan: #38bdf8;
+    --scout-indigo: #6366f1;
+    --scout-emerald: #10b981;
+    --scout-rose: #f43f5e;
+    --scout-amber: #f59e0b;
+    --scout-purple: #a855f7;
+
+    /* Text */
+    --scout-text-heading: #f8fafc;
+    --scout-text-body: #cbd5e1;
+    --scout-text-muted: #64748b;
+    --scout-text-dim: #475569;
+
+    /* Fonts */
+    --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', Consolas, "Courier New", monospace;
+
+    /* Transitions (Emil Kowalski Philosophy: exact properties, ease-out) */
+    --ease-out-snappy: cubic-bezier(0.16, 1, 0.3, 1);
+    --anim-duration-fast: 150ms;
+    --anim-duration-base: 250ms;
+}
+
+/* Base Document Reset */
 html {
-  font-size: 14px;
-}
-
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
+    font-size: 15px;
+    background-color: var(--scout-bg);
+    color-scheme: dark;
+    scroll-behavior: smooth;
 }
 
 body {
-  margin-bottom: 60px;
+    background-color: var(--scout-bg);
+    color: var(--scout-text-body);
+    font-family: var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    overflow-x: hidden;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+/* Background Atmosphere Grid */
+.scout-grid-bg {
+    background-image: 
+        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.12) 0%, transparent 55%),
+        radial-gradient(circle at 80% 30%, rgba(99, 102, 241, 0.08) 0%, transparent 40%),
+        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+/* Typography Overrides */
+h1, h2, h3, h4, h5, h6 {
+    color: var(--scout-text-heading);
+    letter-spacing: -0.025em;
+    font-weight: 700;
+}
+
+code, kbd, pre, .font-mono {
+    font-family: var(--font-mono) !important;
+}
+
+/* Navigation Bar */
+.navbar-scout {
+    background: rgba(7, 9, 14, 0.85);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--scout-border);
+    transition: background-color var(--anim-duration-base) var(--ease-out-snappy);
+    z-index: 1030;
+}
+
+.brand-title {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.03em;
+    font-size: 1.15rem;
+}
+
+.brand-glyph {
+    color: var(--scout-cyan);
+    font-weight: 800;
+    text-shadow: 0 0 12px rgba(56, 189, 248, 0.5);
+}
+
+.nav-link-scout {
+    color: var(--scout-text-muted);
+    font-weight: 500;
+    padding: 6px 14px;
+    border-radius: 8px;
+    transition: color var(--anim-duration-fast) var(--ease-out-snappy),
+                background-color var(--anim-duration-fast) var(--ease-out-snappy);
+    font-size: 0.9rem;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.nav-link-scout:hover {
+    color: var(--scout-text-heading);
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+.nav-link-scout.active {
+    color: #fff;
+    background-color: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+}
+
+/* Pulse Animation for Live Engine */
+.pulse-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-family: var(--font-mono);
+    background-color: rgba(16, 185, 129, 0.1);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.25);
+}
+
+.pulse-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: var(--scout-emerald);
+    box-shadow: 0 0 8px var(--scout-emerald);
+    animation: scoutPulse 2s infinite ease-in-out;
+}
+
+@keyframes scoutPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.85); }
+}
+
+/* Card Component */
+.scout-card {
+    background-color: var(--scout-surface);
+    border: 1px solid var(--scout-border);
+    border-radius: 12px;
+    padding: 24px;
+    transition: transform var(--anim-duration-base) var(--ease-out-snappy),
+                border-color var(--anim-duration-base) var(--ease-out-snappy),
+                box-shadow var(--anim-duration-base) var(--ease-out-snappy);
+    position: relative;
+    overflow: hidden;
+}
+
+.scout-card:hover {
+    border-color: var(--scout-border-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.5);
+}
+
+/* Code Window Frame (DevTools style) */
+.code-window {
+    background: #090d16;
+    border: 1px solid var(--scout-border);
+    border-radius: 10px;
+    overflow: hidden;
+    font-family: var(--font-mono);
+    box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.7);
+}
+
+.code-window-header {
+    background: #0d1320;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--scout-border);
+}
+
+.code-window-dots {
+    display: flex;
+    gap: 6px;
+}
+
+.code-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+.code-dot-red { background: #ff5f56; }
+.code-dot-yellow { background: #ffbd2e; }
+.code-dot-green { background: #27c93f; }
+
+.code-window-body {
+    padding: 18px;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    overflow-x: auto;
+}
+
+/* Realistic Red Squiggly Error Underline */
+.squiggly-error {
+    text-decoration: underline wavy var(--scout-rose);
+    text-underline-offset: 3px;
+    color: #fecdd3;
+    background-color: rgba(244, 63, 94, 0.15);
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-weight: 600;
+}
+
+.squiggly-warning {
+    text-decoration: underline wavy var(--scout-amber);
+    text-underline-offset: 3px;
+    color: #fef08a;
+    background-color: rgba(245, 158, 11, 0.15);
+    padding: 1px 4px;
+    border-radius: 3px;
+}
+
+/* Buttons (Emil Polish: active transform, precise curves) */
+.btn-scout-primary {
+    background: var(--scout-cyan);
+    color: #07090e !important;
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-size: 0.92rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.35);
+    transition: transform var(--anim-duration-fast) var(--ease-out-snappy),
+                box-shadow var(--anim-duration-fast) var(--ease-out-snappy);
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.btn-scout-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 0 28px rgba(56, 189, 248, 0.55);
+}
+
+.btn-scout-primary:active {
+    transform: scale(0.97);
+}
+
+.btn-scout-secondary {
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--scout-text-heading) !important;
+    font-weight: 500;
+    border: 1px solid var(--scout-border);
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-size: 0.92rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform var(--anim-duration-fast) var(--ease-out-snappy),
+                background-color var(--anim-duration-fast) var(--ease-out-snappy),
+                border-color var(--anim-duration-fast) var(--ease-out-snappy);
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.btn-scout-secondary:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.15);
+    transform: translateY(-1px);
+}
+
+.btn-scout-secondary:active {
+    transform: scale(0.97);
+}
+
+/* Keyboard Shortcut Tag */
+.scout-kbd {
+    background: rgba(255, 255, 255, 0.08);
+    color: #94a3b8;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 4px;
+    font-size: 0.72rem;
+    padding: 2px 5px;
+    font-family: var(--font-mono);
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.3);
+}
+
+/* Interactive Simulator Pill Tabs */
+.sim-tab-pill {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--scout-border);
+    color: var(--scout-text-muted);
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-family: var(--font-mono);
+    cursor: pointer;
+    transition: all var(--anim-duration-fast) var(--ease-out-snappy);
+    user-select: none;
+}
+
+.sim-tab-pill:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.18);
+}
+
+.sim-tab-pill.active {
+    background: rgba(56, 189, 248, 0.14);
+    color: var(--scout-cyan);
+    border-color: rgba(56, 189, 248, 0.4);
+    font-weight: 600;
+}
+
+/* Floating Shortcuts Bar */
+.shortcuts-dock {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: rgba(14, 19, 31, 0.85);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--scout-border);
+    border-radius: 30px;
+    padding: 6px 14px;
+    font-size: 0.78rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 1000;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
 }
