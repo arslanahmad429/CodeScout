@@ -3,69 +3,70 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>CodeScout &mdash; In-Memory API Contract Sentinel</title>
+    <title>CodeScout &mdash; Pre-Commit In-Memory API Contract Sentinel</title>
     
-    <!-- Fonts -->
+    <!-- Editorial & Developer Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     
-    <!-- Bootstrap 5 CSS CDN -->
+    <!-- Bootstrap 5 CSS & Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Bootstrap Icons CDN -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     
-    <!-- Human-Grade CSS Design Tokens -->
+    <!-- Human-Grade CSS Design System -->
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
 
-    <!-- Main Navigation Bar -->
+    <!-- Main Navigation Bar (Clean, Dense, Icon-Sober) -->
     <nav class="navbar navbar-expand-lg navbar-scout sticky-top">
-        <div class="container-fluid px-lg-4">
+        <div class="container-fluid px-3 px-lg-4">
             <!-- Brand -->
             <a class="brand-badge" href="/Home/Index">
-                <span class="brand-icon-box">
-                    <i class="bi bi-shield-check"></i>
-                </span>
+                <span class="brand-glyph">CS</span>
                 <span>CodeScout</span>
-                <span class="status-pill ms-2">
+                <span class="status-pill ms-2 d-none d-sm-inline-flex">
                     <span class="status-dot"></span>
                     <span>Roslyn AST</span>
                 </span>
             </a>
             
-            <button class="navbar-toggler border-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#scoutNav">
-                <span class="navbar-toggler-icon"></span>
+            <button class="navbar-toggler border-0 p-1 text-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#scoutNav" aria-label="Toggle navigation">
+                <i class="bi bi-list fs-5"></i>
             </button>
             
             <div class="collapse navbar-collapse" id="scoutNav">
-                <ul class="navbar-nav me-auto align-items-center gap-1 ms-lg-3">
+                <ul class="navbar-nav me-auto align-items-center gap-1 ms-lg-4 my-2 my-lg-0">
                     <li class="nav-item">
                         <a class="nav-link-scout @(ViewBag.ActivePage == "Index" ? "active" : "")" href="/Home/Index">
-                            <i class="bi bi-compass"></i> Overview
+                            Overview
                         </a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link-scout @(ViewBag.ActivePage == "Playground" ? "active" : "")" href="/Home/Playground">
-                            <i class="bi bi-terminal"></i> Studio
+                            Studio
                         </a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link-scout @(ViewBag.ActivePage == "Audit" ? "active" : "")" href="/Home/Audit">
-                            <i class="bi bi-diagram-3"></i> Blast Radius
+                            Blast Radius
                         </a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link-scout @(ViewBag.ActivePage == "Extensions" ? "active" : "")" href="/Home/Extensions">
-                            <i class="bi bi-puzzle"></i> Extension
+                            Extensions
                         </a>
                     </li>
                 </ul>
 
-                <div class="d-flex align-items-center gap-3 ms-auto mt-2 mt-lg-0">
-                    <a href="https://github.com/arslanahmad429/CodeScout" target="_blank" class="nav-link-scout" title="GitHub Repository">
-                        <i class="bi bi-github fs-5"></i>
+                <div class="d-flex align-items-center gap-2 ms-auto">
+                    <span class="status-pill neutral d-none d-xl-inline-flex">
+                        <span>git: main</span>
+                    </span>
+                    <a href="https://github.com/arslanahmad429/CodeScout" target="_blank" class="btn-scout-subtle" title="View Source on GitHub">
+                        <i class="bi bi-github"></i>
+                        <span class="d-none d-sm-inline">GitHub</span>
                     </a>
                     <a href="/Home/Playground" class="btn-scout-solid">
                         <span>Launch Studio</span>
@@ -81,32 +82,37 @@
         @RenderBody()
     </main>
 
-    <!-- Hotkeys Dock -->
-    <div class="shortcuts-dock d-none d-md-flex text-muted">
-        <span class="text-secondary"><i class="bi bi-command me-1"></i> Quick keys:</span>
-        <span><kbd class="scout-kbd">P</kbd> Studio</span>
-        <span><kbd class="scout-kbd">A</kbd> Blast Radius</span>
-        <span><kbd class="scout-kbd">E</kbd> Extension</span>
-        <span><kbd class="scout-kbd">S</kbd> Overview</span>
-    </div>
-
-    <!-- Minimal Footer -->
-    <footer class="py-4 border-top" style="border-color: var(--scout-border) !important; background: var(--scout-canvas);">
-        <div class="container-fluid px-lg-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
-            <div class="d-flex align-items-center gap-2">
-                <span class="fw-bold text-light font-mono small">CodeScout</span>
-                <span class="text-muted small">&mdash; Pre-commit API contract sentinel and architectural blast-radius engine</span>
-            </div>
-            <div class="text-muted small font-mono">
-                <span>Arslan Ahmad (BSEF24M529) &bull; PUCIT Software Engineering</span>
-            </div>
+    <!-- Grounded Engineering Status Bar (Replaces floating AI dock) -->
+    <div class="scout-statusbar d-none d-md-flex">
+        <div class="d-flex align-items-center gap-3">
+            <span class="statusbar-item text-light">
+                <span class="status-dot"></span>
+                <span>Roslyn In-Memory Compiler: Active</span>
+            </span>
+            <span class="text-secondary">&bull;</span>
+            <span class="statusbar-item">
+                <span>0ms Disk I/O &bull; Ephemeral AST</span>
+            </span>
         </div>
-    </footer>
+        <div class="d-flex align-items-center gap-3">
+            <span class="statusbar-item">
+                <span class="text-secondary">Shortcuts:</span>
+                <kbd class="scout-kbd">P</kbd> Studio
+                <kbd class="scout-kbd">A</kbd> Blast Radius
+                <kbd class="scout-kbd">E</kbd> Extensions
+                <kbd class="scout-kbd">S</kbd> Overview
+            </span>
+            <span class="text-secondary">&bull;</span>
+            <span class="statusbar-item">
+                <span>Arslan Ahmad &bull; PUCIT</span>
+            </span>
+        </div>
+    </div>
 
     <!-- Bootstrap 5 JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-    <!-- Keyboard Navigation -->
+    <!-- Global Developer Hotkeys -->
     <script>
         document.addEventListener('keydown', function (e) {
             if (['INPUT', 'TEXTAREA'].includes(e.target.tagName) || e.target.closest('.monaco-editor')) {

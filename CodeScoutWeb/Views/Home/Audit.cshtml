@@ -1,138 +1,164 @@
 @model CodeScoutWeb.Models.ProjectAuditReport
 @{
     ViewData["Title"] = "Blast Radius Audit | CodeScout";
+    ViewBag.ActivePage = "Audit";
 }
 
-<div class="container py-5">
+<div class="container py-4 py-lg-5">
     <!-- Header Surface -->
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div>
             <div class="d-flex align-items-center gap-2">
-                <span class="brand-icon-box">
-                    <i class="bi bi-diagram-3"></i>
-                </span>
-                <h2 class="fw-bold text-white mb-0">System-Wide Contract Audit</h2>
+                <span class="status-pill neutral">telemetry: system-wide</span>
+                <span class="text-secondary font-mono small">&bull; Target: <strong class="text-light">@Model.ProjectName</strong></span>
             </div>
-            <p class="text-secondary small mb-0 mt-1">
-                Full-spectrum architectural invariant analysis across project: <strong class="text-light">@Model.ProjectName</strong>
+            <h1 class="text-white mt-1 mb-1" style="font-size: 1.75rem; font-weight: 650; letter-spacing: -0.025em;">
+                Architectural Invariant Audit
+            </h1>
+            <p class="text-secondary small mb-0 font-mono">
+                Real-time traversal of registered upstream ASP.NET Core endpoints and consumer dependencies.
             </p>
         </div>
         <div>
             <button class="btn-scout-solid" onclick="reRunAudit()">
-                <i class="bi bi-arrow-repeat"></i>
-                <span>Re-Scan All Endpoints</span>
+                <span>Re-Scan Topology</span>
             </button>
         </div>
     </div>
 
-    <!-- Telemetry Metric Cards -->
+    <!-- Telemetry Metric Readouts -->
     <div class="row g-3 mb-4">
         <!-- Integrity Gauge -->
         <div class="col-md-4">
-            <div class="feature-block text-center d-flex flex-column justify-content-center p-4">
-                <span class="text-secondary font-mono small text-uppercase">Contract Integrity</span>
-                <div class="display-4 fw-bold font-mono @(Model.IntegrityScore >= 90 ? "text-success" : Model.IntegrityScore >= 70 ? "text-warning" : "text-danger") my-2" id="auditScore">
-                    @Model.IntegrityScore%
+            <div class="spec-card">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="text-secondary font-mono small text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.05em;">Contract Integrity</span>
+                    <span class="status-pill @(Model.IntegrityScore >= 90 ? "" : "neutral")" style="@(Model.IntegrityScore < 90 ? "background: var(--scout-red-bg); color: var(--scout-red); border-color: var(--scout-red-border);" : "")">
+                        @(Model.IntegrityScore == 100 ? "Optimal" : "Drift Detected")
+                    </span>
                 </div>
-                <div class="progress my-2" style="height: 6px; background-color: rgba(255,255,255,0.06); border-radius: 3px;">
+                <div class="d-flex align-items-baseline gap-2 my-2">
+                    <span class="font-mono fw-bold text-light" style="font-size: 2.2rem; line-height: 1;" id="auditScore">@Model.IntegrityScore%</span>
+                    <span class="text-secondary font-mono small">target: 100%</span>
+                </div>
+                <div class="progress my-2" style="height: 4px; background-color: var(--scout-surface-3); border-radius: 2px;">
                     <div class="progress-bar @(Model.IntegrityScore >= 90 ? "bg-success" : Model.IntegrityScore >= 70 ? "bg-warning" : "bg-danger")" 
                          role="progressbar" 
                          style="width: @Model.IntegrityScore%;" 
                          id="auditProgressBar"></div>
                 </div>
-                <span class="small text-muted font-mono" style="font-size: 0.76rem;">
-                    @(Model.IntegrityScore == 100 ? "All consumer contracts in verified harmony." : "Drift detected: synchronization required.")
-                </span>
+                <div class="text-secondary font-mono small mt-2" style="font-size: 0.74rem;">
+                    @(Model.IntegrityScore == 100 ? "Zero contract drift detected across consumer topology." : "Downstream consumers require synchronization.")
+                </div>
             </div>
         </div>
 
         <!-- Active Endpoints -->
         <div class="col-md-4">
-            <div class="feature-block d-flex flex-column justify-content-between p-4">
-                <div>
-                    <div class="d-flex justify-content-between align-items-center mb-1">
-                        <span class="text-secondary font-mono small text-uppercase">Active Endpoints</span>
-                        <i class="bi bi-hdd-network text-info"></i>
-                    </div>
-                    <div class="display-4 fw-bold font-mono text-white">@Model.ScannedEndpointsCount</div>
+            <div class="spec-card">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="text-secondary font-mono small text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.05em;">Indexed Endpoints</span>
+                    <span class="status-pill neutral">Active</span>
                 </div>
-                <div class="small text-muted font-mono border-top border-secondary border-opacity-10 pt-2" style="font-size: 0.76rem;">
-                    Indexed DTO signatures across microservices
+                <div class="d-flex align-items-baseline gap-2 my-2">
+                    <span class="font-mono fw-bold text-light" style="font-size: 2.2rem; line-height: 1;">@Model.ScannedEndpointsCount</span>
+                    <span class="text-secondary font-mono small">routes parsed</span>
+                </div>
+                <div class="text-secondary font-mono small mt-3" style="font-size: 0.74rem;">
+                    Full symbol table extraction via Roslyn SemanticModel.
                 </div>
             </div>
         </div>
 
         <!-- Broken Invariants -->
         <div class="col-md-4">
-            <div class="feature-block d-flex flex-column justify-content-between p-4">
-                <div>
-                    <div class="d-flex justify-content-between align-items-center mb-1">
-                        <span class="text-secondary font-mono small text-uppercase">Broken Invariants</span>
-                        <i class="bi bi-exclamation-triangle @(Model.BrokenCount > 0 ? "text-danger" : "text-success")"></i>
-                    </div>
-                    <div class="display-4 fw-bold font-mono @(Model.BrokenCount > 0 ? "text-danger" : "text-success")">
-                        @Model.BrokenCount
-                    </div>
+            <div class="spec-card">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="text-secondary font-mono small text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.05em;">Invariant Violations</span>
+                    <span class="status-pill" style="@(Model.BrokenCount > 0 ? "background: var(--scout-red-bg); color: var(--scout-red); border-color: var(--scout-red-border);" : "")">
+                        @(Model.BrokenCount > 0 ? "Action Required" : "Zero Violations")
+                    </span>
                 </div>
-                <div class="small text-muted font-mono border-top border-secondary border-opacity-10 pt-2" style="font-size: 0.76rem;">
-                    Endpoints requiring downstream consumer sync
+                <div class="d-flex align-items-baseline gap-2 my-2">
+                    <span class="font-mono fw-bold @(Model.BrokenCount > 0 ? "text-danger" : "text-light")" style="font-size: 2.2rem; line-height: 1;">
+                        @Model.BrokenCount
+                    </span>
+                    <span class="text-secondary font-mono small">breaking changes</span>
+                </div>
+                <div class="text-secondary font-mono small mt-3" style="font-size: 0.74rem;">
+                    Downstream services blocked by incompatible schema modifications.
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Contract Registry Table (Crisp Hairline Styling) -->
+    <!-- Contract Registry Table (Crisp, High-Craft) -->
     <div class="workbench-shell">
         <div class="workbench-bar">
-            <span class="text-light small font-mono fw-bold">
-                <i class="bi bi-table me-1 text-info"></i> Microservice Topology &amp; Contract Registry
+            <span class="text-light small font-mono fw-semibold">
+                Service Topology &amp; Invariant Registry
             </span>
-            <span class="badge bg-dark border border-secondary border-opacity-50 text-secondary font-mono">
-                @Model.Endpoints.Count Endpoints Monitored
+            <span class="status-pill neutral">
+                @Model.Endpoints.Count Endpoints Registered
             </span>
         </div>
 
         <div class="table-responsive">
-            <table class="table table-dark table-hover mb-0 align-middle font-mono" style="background: var(--scout-canvas); font-size: 0.84rem;">
-                <thead class="text-secondary" style="border-bottom: 1px solid var(--scout-border); font-size: 0.76rem; background: var(--scout-surface-2);">
+            <table class="table-scout">
+                <thead>
                     <tr>
-                        <th class="ps-4 py-3">Route / Endpoint</th>
-                        <th class="py-3">Service Name</th>
-                        <th class="py-3">DTO Signature</th>
-                        <th class="py-3">Version</th>
-                        <th class="py-3">Registered Consumers</th>
-                        <th class="py-3">Contract Status</th>
+                        <th style="width: 220px;">Route Endpoint</th>
+                        <th>Microservice</th>
+                        <th>DTO Contract</th>
+                        <th>Version</th>
+                        <th>Impacted Consumers</th>
+                        <th style="width: 140px;">Status</th>
                     </tr>
                 </thead>
                 <tbody id="auditTableBody">
                     @foreach (var ep in Model.Endpoints)
                     {
-                        <tr style="border-bottom: 1px solid var(--scout-border);">
-                            <td class="ps-4 text-info fw-bold">@ep.Route</td>
-                            <td class="text-light">@ep.ServiceName</td>
-                            <td><code class="text-warning bg-dark px-2 py-1 rounded">@ep.DtoName</code></td>
-                            <td><span class="badge bg-dark border border-secondary border-opacity-50 text-secondary">@ep.Version</span></td>
-                            <td class="text-secondary small">
+                        <tr>
+                            <td>
+                                <span class="font-mono text-light fw-semibold">@ep.Route</span>
+                            </td>
+                            <td>
+                                <span class="text-secondary font-mono">@ep.ServiceName</span>
+                            </td>
+                            <td>
+                                <span class="font-mono text-light" style="background: var(--scout-surface-2); padding: 2px 6px; border-radius: 3px; border: 1px solid var(--scout-border);">@ep.DtoName</span>
+                            </td>
+                            <td>
+                                <span class="text-secondary font-mono small">@ep.Version</span>
+                            </td>
+                            <td>
                                 @if (ep.ImpactedConsumers.Count > 0)
                                 {
-                                    @string.Join(", ", ep.ImpactedConsumers)
+                                    <div class="d-flex flex-wrap gap-1">
+                                        @foreach (var consumer in ep.ImpactedConsumers)
+                                        {
+                                            <span class="status-pill neutral" style="font-size: 0.7rem;">@consumer</span>
+                                        }
+                                    </div>
                                 }
                                 else
                                 {
-                                    <span class="text-muted">None (Isolated)</span>
+                                    <span class="text-muted font-mono small">None (Isolated)</span>
                                 }
                             </td>
                             <td>
                                 @if (ep.Status == "IN_SYNC")
                                 {
-                                    <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25 px-2 py-1">
-                                        <i class="bi bi-check2 me-1"></i> IN_SYNC
+                                    <span class="status-pill">
+                                        <span class="status-dot"></span>
+                                        <span>IN_SYNC</span>
                                     </span>
                                 }
                                 else
                                 {
-                                    <span class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-25 px-2 py-1">
-                                        <i class="bi bi-x-circle me-1"></i> BROKEN
+                                    <span class="status-pill" style="background: var(--scout-red-bg); color: var(--scout-red); border-color: var(--scout-red-border);">
+                                        <span class="status-dot" style="background-color: var(--scout-red);"></span>
+                                        <span>MUTATION</span>
                                     </span>
                                 }
                             </td>

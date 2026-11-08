@@ -1,23 +1,24 @@
 @model CodeScoutWeb.Models.EndpointContract
 @{
-    ViewData["Title"] = "Mini VS Code Playground | CodeScout";
+    ViewData["Title"] = "Studio | CodeScout";
+    ViewBag.ActivePage = "Playground";
 }
 
 <style>
-    /* Mini VS Code Workbench Design System */
+    /* Mini VS Code Workbench Design System (Calibrated Obsidian / Slate) */
     :root {
-        --vscode-bg: #1e1e1e;
-        --vscode-sidebar: #252526;
-        --vscode-activitybar: #333333;
-        --vscode-tab-active: #1e1e1e;
-        --vscode-tab-inactive: #2d2d2d;
-        --vscode-border: #3c3c3c;
-        --vscode-statusbar: #007acc;
-        --vscode-statusbar-error: #c72e2e;
-        --vscode-statusbar-ok: #16825d;
-        --vscode-text: #cccccc;
-        --vscode-text-bright: #ffffff;
-        --vscode-line-highlight: #282828;
+        --vscode-bg: #090b0e;
+        --vscode-sidebar: #0f1217;
+        --vscode-activitybar: #0d1015;
+        --vscode-tab-active: #090b0e;
+        --vscode-tab-inactive: #13171e;
+        --vscode-border: #232936;
+        --vscode-statusbar: #11141a;
+        --vscode-statusbar-error: #da3633;
+        --vscode-statusbar-ok: #238636;
+        --vscode-text: #9aa2b0;
+        --vscode-text-bright: #f0f3f6;
+        --vscode-line-highlight: #171b22;
     }
 
     .workbench-container {
@@ -35,7 +36,7 @@
     /* Top Command & Scenario Toolbar */
     .workbench-titlebar {
         height: 42px;
-        background-color: #323233;
+        background-color: #11141a;
         border-bottom: 1px solid var(--vscode-border);
         display: flex;
         align-items: center;
@@ -137,7 +138,7 @@
     /* Tab Bar */
     .editor-tabs {
         height: 35px;
-        background-color: #252526;
+        background-color: #0d1015;
         display: flex;
         overflow-x: auto;
         border-bottom: 1px solid var(--vscode-border);
@@ -151,7 +152,7 @@
         font-size: 13px;
         background-color: var(--vscode-tab-inactive);
         color: #969696;
-        border-right: 1px solid #1e1e1e;
+        border-right: 1px solid var(--vscode-border);
         cursor: pointer;
         user-select: none;
         border-top: 2px solid transparent;
@@ -160,12 +161,12 @@
     .editor-tab.active {
         background-color: var(--vscode-tab-active);
         color: #ffffff;
-        border-top-color: #007acc;
+        border-top-color: #58a6ff;
     }
     .dirty-dot {
-        width: 8px;
-        height: 8px;
-        background-color: #e2c08d;
+        width: 7px;
+        height: 7px;
+        background-color: #d29922;
         border-radius: 50%;
         display: inline-block;
     }
@@ -179,22 +180,22 @@
         padding: 0 14px;
         font-size: 11px;
         color: #858585;
-        border-bottom: 1px solid rgba(255,255,255,0.05);
+        border-bottom: 1px solid var(--vscode-border);
         gap: 6px;
     }
 
     /* Right Inspector / Blast-Radius Panel */
     .inspector-pane {
         width: 380px;
-        background-color: #1a1e24;
+        background-color: #0d1015;
         border-left: 1px solid var(--vscode-border);
         display: flex;
         flex-direction: column;
         overflow-y: auto;
     }
     .inspector-header {
-        padding: 12px 16px;
-        background-color: #21262d;
+        padding: 10px 14px;
+        background-color: #11141a;
         border-bottom: 1px solid var(--vscode-border);
         display: flex;
         align-items: center;
@@ -204,14 +205,14 @@
     /* Bottom Problems / Diagnostic Panel */
     .bottom-problems-pane {
         height: 160px;
-        background-color: #1e1e1e;
+        background-color: var(--vscode-bg);
         border-top: 1px solid var(--vscode-border);
         display: flex;
         flex-direction: column;
     }
     .problems-tab-bar {
         height: 28px;
-        background-color: #252526;
+        background-color: #0f1217;
         display: flex;
         align-items: center;
         padding: 0 12px;
@@ -232,7 +233,7 @@
     }
     .problems-tab.active {
         color: #ffffff;
-        border-bottom-color: #007acc;
+        border-bottom-color: #58a6ff;
     }
     .problems-list {
         flex: 1;
@@ -315,30 +316,29 @@
         <!-- Top Window Titlebar & Quick Action Scenarios -->
         <div class="workbench-titlebar">
             <div class="d-flex align-items-center gap-2">
-                <i class="bi bi-microsoft text-info" style="font-size: 15px;"></i>
-                <span class="text-white small fw-bold font-monospace">CodeScout Studio &bull; ECommerce_Core</span>
-                <span class="badge bg-dark text-secondary border border-secondary border-opacity-25" style="font-size: 10px;">
-                    Active Target: @Model.Route
+                <span class="brand-glyph" style="width: 20px; height: 20px; font-size: 10px;">CS</span>
+                <span class="text-white small fw-semibold font-mono">CodeScout Studio</span>
+                <span class="status-pill neutral" style="font-size: 10px;">
+                    Target: @Model.Route
                 </span>
             </div>
 
-            <!-- VS Code Command Palette Scenarios -->
+            <!-- VS Code Command Palette Scenarios (Clean Segmented Control) -->
             <div class="d-flex align-items-center gap-2">
-                <span class="text-secondary small d-none d-md-inline" style="font-size: 11px;">
-                    <i class="bi bi-terminal me-1"></i> Quick Test Scenarios:
-                </span>
-                <button class="btn btn-sm btn-outline-danger py-0 px-2 rounded tactile-btn" style="font-size: 11px;" onclick="loadScenario('delete-amount')" title="AI removes Amount">
-                    <i class="bi bi-trash3 me-1"></i> 1. AI Deletes 'Amount'
-                </button>
-                <button class="btn btn-sm btn-outline-warning py-0 px-2 rounded tactile-btn" style="font-size: 11px;" onclick="loadScenario('mutate-type')" title="Mutate Amount to string">
-                    <i class="bi bi-shuffle me-1"></i> 2. Mutate Type (string)
-                </button>
-                <button class="btn btn-sm btn-outline-success py-0 px-2 rounded tactile-btn" style="font-size: 11px;" onclick="loadScenario('harmonious')" title="Harmonious additive change">
-                    <i class="bi bi-check2-circle me-1"></i> 3. Harmonious Sync
-                </button>
-                <button class="btn btn-sm btn-outline-light py-0 px-2 rounded tactile-btn" style="font-size: 11px;" onclick="resetToBaseline()" title="Reset to default baseline">
-                    <i class="bi bi-arrow-counterclockwise"></i> Reset
-                </button>
+                <div class="segmented-control">
+                    <button class="segment-btn active" onclick="loadScenario('delete-amount', this)">
+                        1. Delete 'Amount'
+                    </button>
+                    <button class="segment-btn" onclick="loadScenario('mutate-type', this)">
+                        2. Mutate Type
+                    </button>
+                    <button class="segment-btn" onclick="loadScenario('harmonious', this)">
+                        3. Harmonious Sync
+                    </button>
+                    <button class="segment-btn" onclick="resetToBaseline(this)">
+                        Reset
+                    </button>
+                </div>
             </div>
         </div>
 
@@ -475,10 +475,9 @@
             <div class="inspector-pane">
                 <div class="inspector-header">
                     <div class="d-flex align-items-center gap-2">
-                        <i class="bi bi-radar text-primary fs-5"></i>
-                        <span class="text-white small fw-bold text-uppercase tracking-wider">Blast-Radius Radar</span>
+                        <span class="text-white small fw-semibold font-mono">Blast-Radius Telemetry</span>
                     </div>
-                    <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50 small" id="radarBadge">
+                    <span class="status-pill" id="radarBadge">
                         100% IN-SYNC
                     </span>
                 </div>
@@ -486,11 +485,11 @@
                 <div class="p-3 d-flex flex-column gap-3 flex-grow-1">
                     
                     <!-- Dynamic Alert Banner -->
-                    <div id="inspectorAlertBanner" class="p-3 rounded border border-secondary border-opacity-25" style="background-color: #21262d;">
+                    <div id="inspectorAlertBanner" class="p-3 rounded border" style="background-color: var(--scout-surface-2); border-color: var(--scout-border);">
                         <div class="d-flex align-items-center gap-2 text-success fw-bold small mb-1" id="alertTitle">
-                            <i class="bi bi-shield-check fs-6"></i> All Contract Invariants Valid
+                            <span class="status-dot"></span> All Contract Invariants Valid
                         </div>
-                        <div class="small text-secondary" id="alertDescription">
+                        <div class="small text-secondary font-mono" id="alertDescription" style="font-size: 0.74rem;">
                             The candidate code matches approved production schema v1.0. No downstream consumer microservices are broken.
                         </div>
                     </div>
@@ -572,12 +571,12 @@
                     </div>
 
                     <!-- 1-Click Interactive Circuit-Breaker Actions -->
-                    <div class="d-flex gap-2 pt-2 border-top border-secondary border-opacity-25">
-                        <button class="btn btn-outline-danger btn-sm flex-grow-1 tactile-btn" id="btnRevertAction" onclick="revertToInitialBaseline()" disabled>
-                            <i class="bi bi-arrow-counterclockwise me-1"></i> Revert Changes
+                    <div class="d-flex gap-2 pt-2 border-top" style="border-color: var(--scout-border) !important;">
+                        <button class="btn-scout-outline flex-grow-1 justify-content-center" id="btnRevertAction" onclick="revertToInitialBaseline()" disabled>
+                            <span>Revert Changes</span>
                         </button>
-                        <button class="btn btn-primary btn-sm flex-grow-1 tactile-btn" id="btnApproveAction" onclick="approveAndPromoteContract()" style="background-color: var(--scout-primary); border: none;">
-                            <i class="bi bi-cloud-arrow-up-fill me-1"></i> Approve &amp; Promote
+                        <button class="btn-scout-solid flex-grow-1 justify-content-center" id="btnApproveAction" onclick="approveAndPromoteContract()">
+                            <span>Approve &amp; Promote</span>
                         </button>
                     </div>
 
@@ -811,14 +810,15 @@
                 statusbar.style.backgroundColor = "var(--vscode-statusbar-error)";
                 errorCount.innerText = data.violations.length;
                 sentryText.innerText = "CodeScout: Architectural Invariant Breached!";
-                radarBadge.className = "badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-50 small";
+                radarBadge.className = "status-pill";
+                radarBadge.style = "background: var(--scout-red-bg); color: var(--scout-red); border-color: var(--scout-red-border);";
                 radarBadge.innerText = `${data.impactedServices.length} SERVICES AT RISK`;
 
-                alertBanner.style.backgroundColor = "rgba(248, 81, 73, 0.08)";
-                alertBanner.style.borderColor = "#f85149";
+                alertBanner.style.backgroundColor = "var(--scout-red-bg)";
+                alertBanner.style.borderColor = "var(--scout-red-border)";
                 alertTitle.className = "d-flex align-items-center gap-2 text-danger fw-bold small mb-1";
-                alertTitle.innerHTML = `<i class="bi bi-exclamation-triangle-fill fs-6"></i> ${data.violations.length} Contract Violation(s) Detected`;
-                alertDesc.innerHTML = `<span class="text-white">Downstream Impact:</span> ${data.violations[0].blastRadiusWarning}<br><span class="text-secondary small mt-1 d-block"><i class="bi bi-lightbulb text-info me-1"></i><strong>Remedy:</strong> ${data.violations[0].remedy}</span>`;
+                alertTitle.innerHTML = `<span class="status-dot" style="background-color: var(--scout-red);"></span> ${data.violations.length} Contract Violation(s) Detected`;
+                alertDesc.innerHTML = `<span class="text-white">Downstream Impact:</span> ${data.violations[0].blastRadiusWarning}<br><span class="text-secondary small mt-1 d-block font-mono">Remedy: ${data.violations[0].remedy}</span>`;
 
                 btnRevert.disabled = false;
 
@@ -859,13 +859,14 @@
                 statusbar.style.backgroundColor = "var(--vscode-statusbar-ok)";
                 errorCount.innerText = "0";
                 sentryText.innerText = "CodeScout: Contract Invariants Satisfied";
-                radarBadge.className = "badge bg-success bg-opacity-25 text-success border border-success border-opacity-50 small";
+                radarBadge.className = "status-pill";
+                radarBadge.style = "";
                 radarBadge.innerText = "100% IN-SYNC";
 
-                alertBanner.style.backgroundColor = "#21262d";
-                alertBanner.style.borderColor = "var(--vscode-border)";
+                alertBanner.style.backgroundColor = "var(--scout-surface-2)";
+                alertBanner.style.borderColor = "var(--scout-border)";
                 alertTitle.className = "d-flex align-items-center gap-2 text-success fw-bold small mb-1";
-                alertTitle.innerHTML = `<i class="bi bi-shield-check fs-6"></i> All Contract Invariants Satisfied`;
+                alertTitle.innerHTML = `<span class="status-dot"></span> All Contract Invariants Satisfied`;
                 alertDesc.innerHTML = `Candidate schema matches approved baseline v1.0. All downstream consumers (BillingService, MobileApp, NotificationWorker) are in perfect structural harmony.`;
 
                 btnRevert.disabled = true;
@@ -913,7 +914,11 @@
             editorInstance.focus();
         }
 
-        function loadScenario(scenarioKey) {
+        function loadScenario(scenarioKey, btn) {
+            if (btn) {
+                document.querySelectorAll('.segmented-control .segment-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            }
             switchOpenFile('OrderDto.cs');
             if (testScenarios[scenarioKey]) {
                 editorInstance.setValue(testScenarios[scenarioKey]);
