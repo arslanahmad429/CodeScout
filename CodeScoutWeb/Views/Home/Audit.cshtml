@@ -1,111 +1,118 @@
 @model CodeScoutWeb.Models.ProjectAuditReport
 @{
-    ViewData["Title"] = "System Audit | CodeScout";
+    ViewData["Title"] = "Blast Radius Audit | CodeScout";
 }
 
 <div class="container py-5">
-    <!-- Header -->
+    <!-- Header Surface -->
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div>
             <div class="d-flex align-items-center gap-2">
-                <span class="brand-brackets fs-3">&lt;/&gt;</span>
+                <span class="brand-icon-box">
+                    <i class="bi bi-diagram-3"></i>
+                </span>
                 <h2 class="fw-bold text-white mb-0">System-Wide Contract Audit</h2>
             </div>
-            <p class="text-secondary small mb-0">
+            <p class="text-secondary small mb-0 mt-1">
                 Full-spectrum architectural invariant analysis across project: <strong class="text-light">@Model.ProjectName</strong>
             </p>
         </div>
         <div>
-            <button class="btn btn-primary rounded-pill px-4 shadow" onclick="reRunAudit()" style="background-color: var(--scout-primary); border: none;">
-                <i class="bi bi-arrow-repeat me-1"></i> Re-Scan All Endpoints
+            <button class="btn-scout-solid" onclick="reRunAudit()">
+                <i class="bi bi-arrow-repeat"></i>
+                <span>Re-Scan All Endpoints</span>
             </button>
         </div>
     </div>
 
-    <!-- Health Metrics Row -->
-    <div class="row g-4 mb-4">
-        <!-- Integrity Score Meter -->
+    <!-- Telemetry Metric Cards -->
+    <div class="row g-3 mb-4">
+        <!-- Integrity Gauge -->
         <div class="col-md-4">
-            <div class="scout-card p-4 text-center h-100 d-flex flex-column justify-content-center">
-                <h6 class="text-secondary text-uppercase fw-bold small mb-3">Overall Contract Integrity</h6>
-                <div class="display-3 fw-bold @(Model.IntegrityScore >= 90 ? "text-success" : Model.IntegrityScore >= 70 ? "text-warning" : "text-danger") mb-2" id="auditScore">
+            <div class="feature-block text-center d-flex flex-column justify-content-center p-4">
+                <span class="text-secondary font-mono small text-uppercase">Contract Integrity</span>
+                <div class="display-4 fw-bold font-mono @(Model.IntegrityScore >= 90 ? "text-success" : Model.IntegrityScore >= 70 ? "text-warning" : "text-danger") my-2" id="auditScore">
                     @Model.IntegrityScore%
                 </div>
-                <div class="progress mb-2" style="height: 8px; background-color: rgba(255,255,255,0.1);">
+                <div class="progress my-2" style="height: 6px; background-color: rgba(255,255,255,0.06); border-radius: 3px;">
                     <div class="progress-bar @(Model.IntegrityScore >= 90 ? "bg-success" : Model.IntegrityScore >= 70 ? "bg-warning" : "bg-danger")" 
                          role="progressbar" 
                          style="width: @Model.IntegrityScore%;" 
                          id="auditProgressBar"></div>
                 </div>
-                <div class="small text-secondary">
-                    @(Model.IntegrityScore == 100 ? "All microservices in perfect contract harmony." : "Action required on broken endpoints.")
-                </div>
+                <span class="small text-muted font-mono" style="font-size: 0.76rem;">
+                    @(Model.IntegrityScore == 100 ? "All consumer contracts in verified harmony." : "Drift detected: synchronization required.")
+                </span>
             </div>
         </div>
 
-        <!-- Scanned Count -->
+        <!-- Active Endpoints -->
         <div class="col-md-4">
-            <div class="scout-card p-4 h-100 d-flex flex-column justify-content-between">
+            <div class="feature-block d-flex flex-column justify-content-between p-4">
                 <div>
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="text-secondary small text-uppercase fw-bold">Active Endpoints</span>
-                        <i class="bi bi-diagram-3 text-primary fs-4"></i>
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="text-secondary font-mono small text-uppercase">Active Endpoints</span>
+                        <i class="bi bi-hdd-network text-info"></i>
                     </div>
-                    <div class="display-5 fw-bold text-white">@Model.ScannedEndpointsCount</div>
+                    <div class="display-4 fw-bold font-mono text-white">@Model.ScannedEndpointsCount</div>
                 </div>
-                <div class="small text-secondary border-top border-secondary border-opacity-25 pt-2">
+                <div class="small text-muted font-mono border-top border-secondary border-opacity-10 pt-2" style="font-size: 0.76rem;">
                     Indexed DTO signatures across microservices
                 </div>
             </div>
         </div>
 
-        <!-- Broken Count -->
+        <!-- Broken Invariants -->
         <div class="col-md-4">
-            <div class="scout-card p-4 h-100 d-flex flex-column justify-content-between">
+            <div class="feature-block d-flex flex-column justify-content-between p-4">
                 <div>
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="text-secondary small text-uppercase fw-bold">Broken Invariants</span>
-                        <i class="bi bi-exclamation-triangle text-danger fs-4"></i>
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="text-secondary font-mono small text-uppercase">Broken Invariants</span>
+                        <i class="bi bi-exclamation-triangle @(Model.BrokenCount > 0 ? "text-danger" : "text-success")"></i>
                     </div>
-                    <div class="display-5 fw-bold @(Model.BrokenCount > 0 ? "text-danger" : "text-success")">
+                    <div class="display-4 fw-bold font-mono @(Model.BrokenCount > 0 ? "text-danger" : "text-success")">
                         @Model.BrokenCount
                     </div>
                 </div>
-                <div class="small text-secondary border-top border-secondary border-opacity-25 pt-2">
-                    Endpoints requiring consumer synchronization
+                <div class="small text-muted font-mono border-top border-secondary border-opacity-10 pt-2" style="font-size: 0.76rem;">
+                    Endpoints requiring downstream consumer sync
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Microservices Endpoint Registry Table -->
-    <div class="scout-card p-0 overflow-hidden">
-        <div class="p-3 border-bottom border-secondary border-opacity-25 bg-black bg-opacity-25 d-flex justify-content-between align-items-center">
-            <h5 class="fw-bold text-white mb-0">Microservice Topology &amp; Contract Registry</h5>
-            <span class="badge bg-secondary">@Model.Endpoints.Count Services Monitored</span>
+    <!-- Contract Registry Table (Crisp Hairline Styling) -->
+    <div class="workbench-shell">
+        <div class="workbench-bar">
+            <span class="text-light small font-mono fw-bold">
+                <i class="bi bi-table me-1 text-info"></i> Microservice Topology &amp; Contract Registry
+            </span>
+            <span class="badge bg-dark border border-secondary border-opacity-50 text-secondary font-mono">
+                @Model.Endpoints.Count Endpoints Monitored
+            </span>
         </div>
 
         <div class="table-responsive">
-            <table class="table table-dark table-hover mb-0 align-middle">
-                <thead class="text-secondary small text-uppercase" style="border-bottom: 1px solid var(--scout-border);">
+            <table class="table table-dark table-hover mb-0 align-middle font-mono" style="background: var(--scout-canvas); font-size: 0.84rem;">
+                <thead class="text-secondary" style="border-bottom: 1px solid var(--scout-border); font-size: 0.76rem; background: var(--scout-surface-2);">
                     <tr>
-                        <th class="ps-4">Route / Endpoint</th>
-                        <th>Service Name</th>
-                        <th>DTO Signature</th>
-                        <th>Version</th>
-                        <th>Registered Consumers</th>
-                        <th>Contract Status</th>
+                        <th class="ps-4 py-3">Route / Endpoint</th>
+                        <th class="py-3">Service Name</th>
+                        <th class="py-3">DTO Signature</th>
+                        <th class="py-3">Version</th>
+                        <th class="py-3">Registered Consumers</th>
+                        <th class="py-3">Contract Status</th>
                     </tr>
                 </thead>
                 <tbody id="auditTableBody">
                     @foreach (var ep in Model.Endpoints)
                     {
-                        <tr>
-                            <td class="ps-4 font-monospace text-info fw-bold">@ep.Route</td>
-                            <td class="text-white">@ep.ServiceName</td>
-                            <td><code class="text-warning">@ep.DtoName</code></td>
-                            <td><span class="badge bg-secondary bg-opacity-25 text-secondary border border-secondary border-opacity-50">@ep.Version</span></td>
-                            <td class="small text-secondary">
+                        <tr style="border-bottom: 1px solid var(--scout-border);">
+                            <td class="ps-4 text-info fw-bold">@ep.Route</td>
+                            <td class="text-light">@ep.ServiceName</td>
+                            <td><code class="text-warning bg-dark px-2 py-1 rounded">@ep.DtoName</code></td>
+                            <td><span class="badge bg-dark border border-secondary border-opacity-50 text-secondary">@ep.Version</span></td>
+                            <td class="text-secondary small">
                                 @if (ep.ImpactedConsumers.Count > 0)
                                 {
                                     @string.Join(", ", ep.ImpactedConsumers)
@@ -118,13 +125,13 @@
                             <td>
                                 @if (ep.Status == "IN_SYNC")
                                 {
-                                    <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50 px-2 py-1">
-                                        <i class="bi bi-check-circle me-1"></i> IN_SYNC
+                                    <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25 px-2 py-1">
+                                        <i class="bi bi-check2 me-1"></i> IN_SYNC
                                     </span>
                                 }
                                 else
                                 {
-                                    <span class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-50 px-2 py-1">
+                                    <span class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-25 px-2 py-1">
                                         <i class="bi bi-x-circle me-1"></i> BROKEN
                                     </span>
                                 }

@@ -1,114 +1,137 @@
 @{
-    ViewData["Title"] = "IDE Extensions & Marketplace | CodeScout";
+    ViewData["Title"] = "IDE Extension | CodeScout";
 }
 
 <div class="container py-5">
+    <!-- Header -->
     <div class="text-center mb-5">
-        <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-3 border border-secondary border-opacity-25 bg-dark">
-            <span class="badge bg-primary rounded-pill">Native Client Integrations</span>
-            <span class="small text-secondary">Zero-Friction IDE Ergonomics</span>
+        <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-3 border" style="background: var(--scout-surface-1); border-color: var(--scout-border) !important;">
+            <span class="status-dot"></span>
+            <span class="small font-mono text-light">IDE Client Integration</span>
+            <span class="text-secondary">&bull;</span>
+            <span class="small text-secondary">Zero-Friction In-Editor Ergonomics</span>
         </div>
-        <h2 class="display-5 fw-bold text-white mb-2">CodeScout for Your Code Editor</h2>
-        <p class="text-secondary mx-auto" style="max-width: 600px;">
-            Install the native CodeScout client to get real-time squiggly markers, blast-radius tooltips, and <kbd>Ctrl + S</kbd> auto-sync directly inside your favorite development environment.
+        <h1 class="display-5 fw-bold text-white mb-2">CodeScout in Your Editor</h1>
+        <p class="text-secondary mx-auto" style="max-width: 620px;">
+            Install the native CodeScout client to get real-time AST contract squiggles, blast-radius telemetry tooltips, and pre-commit defense directly in your workflow.
         </p>
     </div>
 
-    <!-- Active Extension: VS Code -->
-    <div class="row justify-content-center mb-5">
-        <div class="col-lg-10">
-            <div class="scout-card p-4 p-md-5 border-primary border-opacity-50" style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.08) 0%, rgba(17, 24, 39, 1) 100%);">
-                <div class="row align-items-center g-4">
-                    <div class="col-md-2 text-center">
-                        <div class="display-3 text-primary"><i class="bi bi-code-slash"></i></div>
+    <!-- Flagship VS Code Extension Card -->
+    <div class="workbench-shell mx-auto mb-5" style="max-width: 960px;">
+        <div class="workbench-bar">
+            <span class="text-light small font-mono fw-bold">
+                <i class="bi bi-box-seam me-1 text-info"></i> Visual Studio Code Marketplace Entry
+            </span>
+            <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25 font-mono">
+                Official Release
+            </span>
+        </div>
+
+        <div class="p-4 p-md-5" style="background: var(--scout-canvas);">
+            <div class="row align-items-center g-4">
+                <div class="col-md-2 text-center">
+                    <div class="brand-icon-box mx-auto" style="width: 64px; height: 64px; font-size: 1.8rem;">
+                        <i class="bi bi-code-slash"></i>
                     </div>
-                    <div class="col-md-6">
-                        <div class="d-flex align-items-center gap-2 mb-2">
-                            <h3 class="fw-bold text-white mb-0">CodeScout for VS Code</h3>
-                            <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50">Official v1.0.4</span>
-                        </div>
-                        <p class="text-secondary small mb-3">
-                            Real-time in-editor AST contract validation, dynamic alert popups, non-blocking multi-file refactoring, and keyboard-driven <kbd>Ctrl + S</kbd> synchronization.
-                        </p>
-                        <div class="d-flex flex-wrap gap-2 text-secondary small">
-                            <span><i class="bi bi-check2 text-success me-1"></i> Sub-200ms Telemetry</span>
-                            <span>&bull;</span>
-                            <span><i class="bi bi-check2 text-success me-1"></i> Zero-Code-Retention</span>
-                            <span>&bull;</span>
-                            <span><i class="bi bi-check2 text-success me-1"></i> Self-Healing Warnings</span>
-                        </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <h3 class="fw-bold text-white mb-0">CodeScout for VS Code</h3>
+                        <span class="badge bg-dark border border-secondary border-opacity-50 text-secondary font-mono">v1.0.4</span>
                     </div>
-                    <div class="col-md-4 text-md-end">
-                        <a href="vscode:extension/codescout.codescout-sentinel" class="btn btn-primary btn-lg w-100 mb-2 rounded-pill shadow" style="background-color: var(--scout-primary); border: none;">
-                            <i class="bi bi-box-arrow-up-right me-1"></i> Install in VS Code
-                        </a>
-                        <button class="btn btn-outline-light w-100 rounded-pill" onclick="alert('Downloading CodeScout-v1.0.4.vsix package...')">
-                            <i class="bi bi-download me-1"></i> Download .VSIX Package
+                    <p class="text-secondary small mb-3">
+                        Real-time in-memory AST contract validation, dynamic inline squiggly markers, transitive blast-radius tree views, and pre-save violation interdiction.
+                    </p>
+                    <!-- Quick Install CLI command box -->
+                    <div class="p-2 rounded bg-dark border border-secondary border-opacity-25 d-flex align-items-center justify-content-between font-mono small mb-3">
+                        <span class="text-info text-truncate me-2">code --install-extension codescout.sentinel</span>
+                        <button class="btn btn-sm btn-dark text-secondary border-0 p-1" onclick="copyCli()" title="Copy command">
+                            <i class="bi bi-clipboard" id="copyIcon"></i>
                         </button>
                     </div>
+                    <div class="d-flex flex-wrap gap-3 text-secondary small font-mono" style="font-size: 0.76rem;">
+                        <span><i class="bi bi-check2 text-info me-1"></i> Sub-5ms Telemetry</span>
+                        <span>&bull;</span>
+                        <span><i class="bi bi-check2 text-info me-1"></i> Zero Code Retention</span>
+                        <span>&bull;</span>
+                        <span><i class="bi bi-check2 text-info me-1"></i> Roslyn AST Engine</span>
+                    </div>
+                </div>
+                <div class="col-md-4 text-md-end">
+                    <a href="/Home/Playground" class="btn-scout-solid w-100 justify-content-center mb-2">
+                        <i class="bi bi-terminal"></i>
+                        <span>Try in Web Studio</span>
+                    </a>
+                    <button class="btn-scout-outline w-100 justify-content-center" onclick="alert('Downloading CodeScout-v1.0.4.vsix package...')">
+                        <i class="bi bi-download"></i>
+                        <span>Download .VSIX</span>
+                    </button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Future Roadmap Integrations -->
-    <h4 class="fw-bold text-white text-center mb-4">Multi-IDE Ecosystem Roadmap</h4>
-    <div class="row g-4 justify-content-center mb-5">
-        <!-- Visual Studio -->
+    <!-- Multi-Editor Ecosystem -->
+    <div class="text-center mb-4">
+        <span class="text-info font-mono small text-uppercase">Cross-Platform Tooling</span>
+        <h3 class="fw-bold text-white mt-1">Multi-IDE Ecosystem Roadmap</h3>
+    </div>
+
+    <div class="row g-3 justify-content-center mb-4">
+        <!-- Visual Studio 2026 -->
         <div class="col-md-4">
-            <div class="scout-card p-4 h-100">
+            <div class="feature-block p-4">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <i class="bi bi-windows text-info fs-2"></i>
-                    <span class="badge bg-secondary bg-opacity-25 text-secondary border border-secondary border-opacity-50">Coming Q1 2027</span>
+                    <i class="bi bi-windows text-info fs-3"></i>
+                    <span class="badge bg-dark border border-secondary border-opacity-50 text-secondary font-mono" style="font-size: 0.68rem;">Q1 2027</span>
                 </div>
                 <h5 class="fw-bold text-white mb-2">Visual Studio 2026</h5>
                 <p class="text-secondary small mb-0">
-                    Deep Roslyn Analyzer VSIX package with native Visual Studio Error List integration and Quick-Fix lightbulb actions.
+                    Deep Roslyn Analyzer VSIX package with native Visual Studio Error List integration and quick-fix lightbulbs.
                 </p>
             </div>
         </div>
 
-        <!-- Android Studio / IntelliJ -->
+        <!-- JetBrains Rider -->
         <div class="col-md-4">
-            <div class="scout-card p-4 h-100">
+            <div class="feature-block p-4">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <i class="bi bi-android2 text-success fs-2"></i>
-                    <span class="badge bg-secondary bg-opacity-25 text-secondary border border-secondary border-opacity-50">Coming Q2 2027</span>
+                    <i class="bi bi-layers text-warning fs-3"></i>
+                    <span class="badge bg-dark border border-secondary border-opacity-50 text-secondary font-mono" style="font-size: 0.68rem;">Q2 2027</span>
                 </div>
-                <h5 class="fw-bold text-white mb-2">Android Studio / IntelliJ</h5>
+                <h5 class="fw-bold text-white mb-2">JetBrains Rider</h5>
                 <p class="text-secondary small mb-0">
-                    JetBrains Marketplace plugin for Kotlin, Java, and Android mobile client contract verification.
+                    ReSharper AST inspection engine plugin providing gutter status indicators and solution-wide contract inspection.
                 </p>
             </div>
         </div>
 
-        <!-- JetBrains Fleet / Neovim -->
+        <!-- Neovim LSP -->
         <div class="col-md-4">
-            <div class="scout-card p-4 h-100">
+            <div class="feature-block p-4">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <i class="bi bi-terminal text-warning fs-2"></i>
-                    <span class="badge bg-secondary bg-opacity-25 text-secondary border border-secondary border-opacity-50">LSP Specification</span>
+                    <i class="bi bi-terminal text-success fs-3"></i>
+                    <span class="badge bg-dark border border-secondary border-opacity-50 text-secondary font-mono" style="font-size: 0.68rem;">Q3 2027</span>
                 </div>
-                <h5 class="fw-bold text-white mb-2">Language Server (LSP)</h5>
+                <h5 class="fw-bold text-white mb-2">Neovim LSP Sentinel</h5>
                 <p class="text-secondary small mb-0">
-                    Headless Language Server Protocol binary compatible with Neovim, Helix, Sublime Text, and Zed.
+                    Lightweight Language Server Protocol (LSP) daemon communicating over stdio for terminal-based developer environments.
                 </p>
             </div>
-        </div>
-    </div>
-
-    <!-- Quick Configuration Snippet -->
-    <div class="scout-card p-4 mx-auto" style="max-width: 800px;">
-        <h5 class="fw-bold text-white mb-2"><i class="bi bi-gear me-2 text-primary"></i> 30-Second Workspace Setup</h5>
-        <p class="text-secondary small mb-3">
-            Drop a <code>.codescout.json</code> configuration file into your repository root so CodeScout automatically binds to your team's project:
-        </p>
-        <div class="p-3 bg-black rounded font-monospace small text-light border border-secondary border-opacity-25">
-            {<br />
-            &nbsp;&nbsp;<span class="text-info">"projectId"</span>: <span class="text-warning">"ECommerce_Core"</span>,<br />
-            &nbsp;&nbsp;<span class="text-info">"serviceName"</span>: <span class="text-warning">"OrderService"</span>,<br />
-            &nbsp;&nbsp;<span class="text-info">"serverUrl"</span>: <span class="text-warning">"http://localhost:5055"</span><br />
-            }
         </div>
     </div>
 </div>
+
+@section Scripts {
+<script>
+    function copyCli() {
+        navigator.clipboard.writeText('code --install-extension codescout.sentinel');
+        const icon = document.getElementById('copyIcon');
+        icon.className = 'bi bi-check2 text-success';
+        setTimeout(() => {
+            icon.className = 'bi bi-clipboard';
+        }, 2000);
+    }
+</script>
+}
