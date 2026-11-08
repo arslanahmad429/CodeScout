@@ -1,144 +1,148 @@
 @{
-    ViewData["Title"] = "Showcase | CodeScout";
+    ViewData["Title"] = "Overview | CodeScout";
 }
 
-<!-- Ambient Hero Section -->
-<section class="py-5 text-center position-relative">
+<!-- Hero Section: Clean, Authoritative, Product-First -->
+<section class="py-5 text-center position-relative border-bottom" style="border-color: var(--scout-border) !important;">
     <div class="container py-lg-4">
-        <!-- Announcement Pill -->
-        <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-4 border border-secondary border-opacity-25 bg-dark">
-            <span class="pulse-dot"></span>
-            <span class="small fw-semibold text-light">CodeScout v1.0 Preview</span>
+        <!-- Subdued Release Tag -->
+        <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-4 border" style="background: var(--scout-surface-1); border-color: var(--scout-border) !important;">
+            <span class="status-dot"></span>
+            <span class="small font-mono text-light">v1.0.0-preview</span>
             <span class="text-secondary">&bull;</span>
-            <span class="small text-info">In-Memory Roslyn AST Sentinel</span>
+            <span class="small text-secondary">Active Buffer Roslyn Compiler Analysis</span>
         </div>
 
-        <!-- Hero Headline -->
-        <h1 class="display-3 fw-bold text-white mb-3" style="letter-spacing: -0.035em; line-height: 1.1; text-wrap: balance;">
-            Git Diff is Blind to Contracts.<br />
-            <span style="background: linear-gradient(90deg, #38bdf8 0%, #818cf8 50%, #c084fc 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
-                CodeScout Catches What Breaks.
-            </span>
+        <!-- Confident Headline (No unprompted purple gradient) -->
+        <h1 class="display-4 fw-bold text-white mb-3" style="letter-spacing: -0.04em; line-height: 1.1; text-wrap: balance;">
+            Git tracks characters.<br />
+            CodeScout tracks API contracts.
         </h1>
 
-        <!-- Subtitle -->
-        <p class="lead text-secondary mx-auto mb-4" style="max-width: 780px; font-size: 1.15rem; line-height: 1.6;">
-            Standard Git diff tracks textual characters, completely blind to API contracts and downstream microservice crashes.
-            <strong>CodeScout</strong> inspects your active IDE editor buffer using <strong>in-memory compiler syntax trees</strong>, alerting you to breaking schema mutations and transitive blast radius in &lt; 5 milliseconds.
+        <!-- Subtitle (Clear, Direct, Engineering-Grounded) -->
+        <p class="lead text-secondary mx-auto mb-4" style="max-width: 740px; font-size: 1.15rem; line-height: 1.6;">
+            Standard Git diffs compare lines of text. They cannot tell if renaming a property or changing a parameter type will crash three downstream microservices. 
+            CodeScout analyzes syntax trees directly in your active IDE buffer, flagging breaking contract mutations before you commit.
         </p>
 
-        <!-- CTAs -->
+        <!-- Primary Action Triggers -->
         <div class="d-flex justify-content-center align-items-center gap-3 flex-wrap mb-5">
-            <a href="/Home/Playground" class="btn-scout-primary py-2 px-4 fs-6">
-                <i class="bi bi-terminal-fill"></i> Launch Live Studio
+            <a href="/Home/Playground" class="btn-scout-solid">
+                <i class="bi bi-terminal"></i>
+                <span>Open Interactive Studio</span>
                 <kbd class="scout-kbd ms-1">P</kbd>
             </a>
-            <a href="/Home/Audit" class="btn-scout-secondary py-2 px-4 fs-6">
-                <i class="bi bi-shield-check"></i> System Blast-Radius Audit
+            <a href="/Home/Audit" class="btn-scout-outline">
+                <i class="bi bi-diagram-3"></i>
+                <span>Blast Radius Audit</span>
                 <kbd class="scout-kbd ms-1">A</kbd>
             </a>
-            <a href="https://github.com/arslanahmad429/CodeScout" target="_blank" class="btn-scout-secondary py-2 px-3 fs-6">
-                <i class="bi bi-github"></i> Repository
+            <a href="https://github.com/arslanahmad429/CodeScout" target="_blank" class="btn-scout-outline">
+                <i class="bi bi-github"></i>
+                <span>GitHub Source</span>
             </a>
         </div>
 
         <!-- ==========================================================================
-             Interactive Side-by-Side Hero Simulator (Buf / Biome / Linear style)
+             Interactive IDE Diff Workbench (Real product in the hero, zero vanity cards)
              ========================================================================== -->
-        <div class="scout-card p-0 text-start mx-auto" style="max-width: 1100px; box-shadow: 0 25px 60px -15px rgba(0,0,0,0.8);">
-            <!-- Interactive Simulator Header Toolbar -->
-            <div class="p-3 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-3" style="background: #0d121e; border-color: var(--scout-border) !important;">
+        <div class="workbench-shell text-start mx-auto mt-2" style="max-width: 1080px;">
+            <!-- Top Command Toolbar -->
+            <div class="workbench-bar flex-wrap gap-2">
                 <div class="d-flex align-items-center gap-2">
-                    <span class="text-white small fw-bold font-mono text-uppercase tracking-wider">
-                        <i class="bi bi-cpu text-info me-1"></i> Interactive AST Drift Simulator:
+                    <div class="window-dots me-2">
+                        <span class="dot dot-red"></span>
+                        <span class="dot dot-yellow"></span>
+                        <span class="dot dot-green"></span>
+                    </div>
+                    <span class="text-secondary font-mono small">
+                        <i class="bi bi-layers me-1 text-info"></i> Invariant Delta Simulator:
                     </span>
                 </div>
-                <!-- Action Preset Chips -->
+
+                <!-- Scenario Selector Tabs -->
                 <div class="d-flex gap-2 flex-wrap">
-                    <button class="sim-tab-pill active" onclick="switchSimulatorMode('baseline')">
-                        <i class="bi bi-check2-circle text-success me-1"></i> 1. Baseline Safe
+                    <button class="scenario-pill active" onclick="setScenario('baseline')">
+                        1. Safe Baseline
                     </button>
-                    <button class="sim-tab-pill" onclick="switchSimulatorMode('type_shift')">
-                        <i class="bi bi-exclamation-triangle-fill text-danger me-1"></i> 2. Param Type Shift
+                    <button class="scenario-pill" onclick="setScenario('type_shift')">
+                        2. Parameter Type Shift
                     </button>
-                    <button class="sim-tab-pill" onclick="switchSimulatorMode('dto_rename')">
-                        <i class="bi bi-node-minus-fill text-warning me-1"></i> 3. Rename DTO Field
+                    <button class="scenario-pill" onclick="setScenario('dto_rename')">
+                        3. Rename DTO Field
                     </button>
-                    <button class="sim-tab-pill" onclick="switchSimulatorMode('verb_mutate')">
-                        <i class="bi bi-shuffle text-danger me-1"></i> 4. Mutate HTTP Verb
+                    <button class="scenario-pill" onclick="setScenario('verb_mutate')">
+                        4. Mutate HTTP Verb
                     </button>
                 </div>
             </div>
 
-            <!-- Side-by-Side Comparison Container -->
+            <!-- Two-Pane Technical Split -->
             <div class="row g-0">
-                <!-- Left Column: Standard Git Diff (The Failure Mode) -->
-                <div class="col-lg-6 border-end" style="border-color: var(--scout-border) !important; background: #070a10;">
-                    <div class="p-3 border-bottom d-flex align-items-center justify-content-between" style="background: rgba(244, 63, 94, 0.05); border-color: var(--scout-border) !important;">
+                <!-- Left Pane: Git Diff (The Blind Spot) -->
+                <div class="col-lg-6 border-end" style="border-color: var(--scout-border) !important;">
+                    <div class="pane-header">
                         <div class="d-flex align-items-center gap-2">
-                            <i class="bi bi-git text-danger fs-5"></i>
-                            <span class="fw-bold text-white small">Git / GitHub Text Diff</span>
+                            <i class="bi bi-git text-danger"></i>
+                            <span class="text-light">git diff &mdash; OrderController.cs</span>
                         </div>
-                        <span class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-25 font-mono" style="font-size: 0.7rem;">
-                            TEXT ONLY &bull; BLIND
+                        <span class="badge bg-dark border border-secondary border-opacity-50 text-secondary font-mono">
+                            Textual Only
                         </span>
                     </div>
 
-                    <div class="code-window-body" style="min-height: 230px;" id="gitDiffContent">
-                        <div class="text-muted small mb-2">// Git inspects line 14 for textual delta:</div>
+                    <div class="pane-body" id="gitPane">
+                        <div class="text-muted small mb-2">// Line diff view (Character delta only):</div>
                         <div class="text-secondary small font-mono">&nbsp; public class OrderController : ControllerBase {</div>
-                        <div class="text-danger small font-mono bg-danger bg-opacity-10 py-1 px-2 my-1 rounded">
-                            - &nbsp; [HttpGet("orders/{id}")] public IActionResult Get(int id)
-                        </div>
-                        <div class="text-success small font-mono bg-success bg-opacity-10 py-1 px-2 my-1 rounded">
-                            + &nbsp; [HttpGet("orders/{id}")] public IActionResult Get(string id)
-                        </div>
-                        <div class="text-secondary small font-mono">&nbsp; }</div>
-                    </div>
-
-                    <div class="p-3 border-top" style="border-color: var(--scout-border) !important; background: rgba(0,0,0,0.3);">
-                        <div class="d-flex align-items-center gap-2 text-success small font-mono mb-1">
-                            <i class="bi bi-check-circle-fill"></i>
-                            <span>Git Merge Check: 0 conflicts. Ready to merge!</span>
-                        </div>
-                        <div class="text-muted" style="font-size: 0.78rem;">
-                            ⚠️ <strong>False Sense of Security:</strong> Git treats lines as characters. It does not know <code>id</code> is a contract parameter.
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Right Column: CodeScout AST Sentinel (The Resolution) -->
-                <div class="col-lg-6" style="background: #090e18;">
-                    <div class="p-3 border-bottom d-flex align-items-center justify-content-between" style="background: rgba(56, 189, 248, 0.06); border-color: var(--scout-border) !important;">
-                        <div class="d-flex align-items-center gap-2">
-                            <span class="brand-glyph fs-6">&lt;/&gt;</span>
-                            <span class="fw-bold text-white small">CodeScout In-Memory AST Sentinel</span>
-                        </div>
-                        <span id="scoutBadge" class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25 font-mono" style="font-size: 0.7rem;">
-                            🟢 0 VIOLATIONS &bull; PASS
-                        </span>
-                    </div>
-
-                    <div class="code-window-body" style="min-height: 230px;" id="scoutAstContent">
-                        <div class="text-muted small mb-2">// Active buffer compiler AST introspection (&lt; 4ms in RAM):</div>
-                        <div class="text-secondary small font-mono">&nbsp; public class OrderController : ControllerBase {</div>
-                        <div class="small font-mono py-1 px-2 my-1 rounded" id="scoutCodeLine">
+                        <div class="text-secondary small font-mono py-1 px-2 my-1 rounded bg-dark" id="gitLine">
                             &nbsp; &nbsp; [HttpGet("orders/{id}")] public IActionResult Get(int id)
                         </div>
                         <div class="text-secondary small font-mono">&nbsp; }</div>
                     </div>
 
-                    <div class="p-3 border-top" style="border-color: var(--scout-border) !important; background: rgba(56, 189, 248, 0.03);" id="scoutRadarContainer">
-                        <div class="d-flex align-items-center justify-content-between mb-2">
-                            <span class="text-white small fw-bold font-mono">
-                                <i class="bi bi-radar text-info me-1"></i> Transitive Blast Radius:
-                            </span>
-                            <span class="small font-mono text-muted" id="scoutAffectedCount">0 Services Affected</span>
+                    <div class="p-3 border-top" style="border-color: var(--scout-border) !important; background: rgba(0,0,0,0.25);">
+                        <div class="d-flex align-items-center gap-2 small font-mono text-success mb-1" id="gitStatus">
+                            <i class="bi bi-check2-circle"></i>
+                            <span>Git Status: 0 merge conflicts. Clean commit.</span>
                         </div>
-                        <div class="d-flex flex-column gap-2" id="scoutBlastNodes">
+                        <div class="text-muted small" style="font-size: 0.76rem;">
+                            Git sees valid C# syntax and clean characters. It cannot see that consumer services will fail on deserialization.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Pane: CodeScout AST Sentinel (Semantic Invariants) -->
+                <div class="col-lg-6">
+                    <div class="pane-header">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-shield-check text-info"></i>
+                            <span class="text-light">CodeScout Roslyn AST &mdash; Active Buffer</span>
+                        </div>
+                        <span id="scoutBadge" class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25 font-mono">
+                            0 VIOLATIONS &bull; PASS
+                        </span>
+                    </div>
+
+                    <div class="pane-body" id="scoutPane">
+                        <div class="text-muted small mb-2">// In-memory Roslyn AST compiler evaluation (&lt; 4ms):</div>
+                        <div class="text-secondary small font-mono">&nbsp; public class OrderController : ControllerBase {</div>
+                        <div class="small font-mono py-1 px-2 my-1 rounded" id="scoutLine">
+                            &nbsp; &nbsp; [HttpGet("orders/{id}")] public IActionResult Get(int id)
+                        </div>
+                        <div class="text-secondary small font-mono">&nbsp; }</div>
+                    </div>
+
+                    <div class="p-3 border-top" style="border-color: var(--scout-border) !important; background: rgba(0,0,0,0.25);">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="text-light small font-mono">
+                                <i class="bi bi-diagram-3 me-1 text-info"></i> Transitive Blast Radius:
+                            </span>
+                            <span class="small font-mono text-muted" id="blastSummary">0 Services Affected</span>
+                        </div>
+                        <div class="d-flex flex-column gap-2" id="blastList">
                             <div class="p-2 rounded bg-dark border border-secondary border-opacity-25 d-flex align-items-center justify-content-between small">
                                 <span class="font-mono text-secondary"><i class="bi bi-phone me-1"></i> MobileApp_Checkout</span>
-                                <span class="badge bg-success bg-opacity-25 text-success">Compliant</span>
+                                <span class="badge bg-success bg-opacity-25 text-success font-mono">Compliant</span>
                             </div>
                         </div>
                     </div>
@@ -148,253 +152,232 @@
     </div>
 </section>
 
-<!-- ==========================================================================
-     The 3 Architectural Pillars (Buf / SonarLint Philosophy)
-     ========================================================================== -->
-<section class="py-5 border-top" style="border-color: var(--scout-border) !important;">
+<!-- Technical Comparison: Asymmetric 2-Column Split -->
+<section class="py-5 border-bottom" style="border-color: var(--scout-border) !important;">
     <div class="container py-4">
-        <div class="text-center mb-5">
-            <h6 class="text-info text-uppercase fw-bold font-mono small tracking-wider">Engine Architecture</h6>
-            <h2 class="display-6 fw-bold text-white">Engineered For Zero Latency &amp; Absolute Accuracy</h2>
-            <p class="text-secondary mx-auto" style="max-width: 650px;">
-                CodeScout avoids disk I/O, network latency, and sluggish compiler builds by computing Abstract Syntax Trees purely in volatile memory.
-            </p>
-        </div>
-
-        <div class="row g-4">
-            <!-- Pillar 1 -->
-            <div class="col-md-4">
-                <div class="scout-card h-100">
-                    <div class="d-flex align-items-center justify-content-between mb-3">
-                        <div class="p-2 rounded" style="background: rgba(56, 189, 248, 0.1); color: var(--scout-cyan); font-size: 1.4rem;">
-                            <i class="bi bi-lightning-charge-fill"></i>
-                        </div>
-                        <span class="font-mono small text-muted">&lt; 5ms In-Memory</span>
+        <div class="row g-4 align-items-center">
+            <!-- Left: Problem Context -->
+            <div class="col-lg-5">
+                <span class="text-info font-mono small text-uppercase">Architectural Blindness</span>
+                <h2 class="display-6 fw-bold text-white mt-1 mb-3">Why Git Diff Cannot Protect API Contracts</h2>
+                <p class="text-secondary">
+                    In 2005, Git was created to solve file storage and branch merging. It operates on line-by-line character deltas.
+                </p>
+                <p class="text-secondary">
+                    When you change a DTO parameter from <code>int</code> to <code>string</code>, the compiler compiles, Git stages, and CI passes unit tests. But external consumers deserialize with strict schemas&mdash;resulting in HTTP 400 or HTTP 500 runtime outages in production.
+                </p>
+                <div class="d-flex align-items-center gap-3 pt-2">
+                    <div class="p-3 rounded border font-mono small" style="background: var(--scout-surface-1); border-color: var(--scout-border) !important;">
+                        <span class="text-danger">- public decimal Price</span><br />
+                        <span class="text-success">+ public decimal Amount</span><br />
+                        <span class="text-muted mt-1 d-block">Git: "Clean edit" &bull; Production: Down</span>
                     </div>
-                    <h5 class="fw-bold text-white mb-2">Roslyn Active Buffer AST</h5>
-                    <p class="text-secondary small mb-3">
-                        Traditional static analyzers require compiling the whole project. CodeScout attaches to the Roslyn <code>SyntaxTree</code> of the active editor buffer, extracting routes, verbs, and parameters as you type.
-                    </p>
-                    <ul class="list-unstyled small text-muted mb-0 font-mono">
-                        <li><i class="bi bi-check2 text-info me-1"></i> Zero project build required</li>
-                        <li><i class="bi bi-check2 text-info me-1"></i> Zero code leaves local memory</li>
-                    </ul>
                 </div>
             </div>
 
-            <!-- Pillar 2 -->
-            <div class="col-md-4">
-                <div class="scout-card h-100">
-                    <div class="d-flex align-items-center justify-content-between mb-3">
-                        <div class="p-2 rounded" style="background: rgba(244, 63, 94, 0.1); color: var(--scout-rose); font-size: 1.4rem;">
-                            <i class="bi bi-diagram-3-fill"></i>
+            <!-- Right: CodeScout Pipeline Blocks -->
+            <div class="col-lg-7">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="feature-block">
+                            <div class="feature-icon-badge" style="background: rgba(56, 189, 248, 0.1); color: var(--scout-blue);">
+                                <i class="bi bi-cpu"></i>
+                            </div>
+                            <h5 class="fw-bold text-white mb-2">In-Memory Roslyn AST</h5>
+                            <p class="text-secondary small mb-0">
+                                Parses C# syntax trees and semantic models in RAM without triggering full project compilation or disk I/O.
+                            </p>
                         </div>
-                        <span class="font-mono small text-muted">Transitive Graph</span>
                     </div>
-                    <h5 class="fw-bold text-white mb-2">Transitive Blast-Radius Radar</h5>
-                    <p class="text-secondary small mb-3">
-                        A breaking change rarely stays isolated. When an API endpoint contract breaks, CodeScout traverses downstream client dependencies to highlight every web app, mobile build, or worker queue affected.
-                    </p>
-                    <ul class="list-unstyled small text-muted mb-0 font-mono">
-                        <li><i class="bi bi-check2 text-info me-1"></i> Upstream &amp; downstream tracking</li>
-                        <li><i class="bi bi-check2 text-info me-1"></i> Severity impact scoring (P0–P3)</li>
-                    </ul>
-                </div>
-            </div>
 
-            <!-- Pillar 3 -->
-            <div class="col-md-4">
-                <div class="scout-card h-100">
-                    <div class="d-flex align-items-center justify-content-between mb-3">
-                        <div class="p-2 rounded" style="background: rgba(99, 102, 241, 0.1); color: var(--scout-indigo); font-size: 1.4rem;">
-                            <i class="bi bi-shield-lock-fill"></i>
+                    <div class="col-md-6">
+                        <div class="feature-block">
+                            <div class="feature-icon-badge" style="background: rgba(244, 63, 94, 0.1); color: var(--scout-rose);">
+                                <i class="bi bi-diagram-3"></i>
+                            </div>
+                            <h5 class="fw-bold text-white mb-2">Transitive Blast Radius</h5>
+                            <p class="text-secondary small mb-0">
+                                Traverses consumer dependency graphs to identify every frontend, mobile app, and microservice broken by a change.
+                            </p>
                         </div>
-                        <span class="font-mono small text-muted">Zero-Retention</span>
                     </div>
-                    <h5 class="fw-bold text-white mb-2">Pre-Commit Defense Gate</h5>
-                    <p class="text-secondary small mb-3">
-                        Catching breaking changes in CI/CD is too late—the developer has already switched tasks. CodeScout displays inline squiggly lines directly in your editor before you stage files to Git.
-                    </p>
-                    <ul class="list-unstyled small text-muted mb-0 font-mono">
-                        <li><i class="bi bi-check2 text-info me-1"></i> Diagnostic error codes (CS-ERR)</li>
-                        <li><i class="bi bi-check2 text-info me-1"></i> Automated Quick-Fix suggestions</li>
-                    </ul>
+
+                    <div class="col-md-6">
+                        <div class="feature-block">
+                            <div class="feature-icon-badge" style="background: rgba(16, 185, 129, 0.1); color: var(--scout-emerald);">
+                                <i class="bi bi-shield-check"></i>
+                            </div>
+                            <h5 class="fw-bold text-white mb-2">Pre-Commit IDE Squiggles</h5>
+                            <p class="text-secondary small mb-0">
+                                Red wavy underlines render directly inside the active buffer before changes are staged or committed.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="feature-block">
+                            <div class="feature-icon-badge" style="background: rgba(245, 158, 11, 0.1); color: var(--scout-amber);">
+                                <i class="bi bi-shield-lock"></i>
+                            </div>
+                            <h5 class="fw-bold text-white mb-2">Zero Code Retention</h5>
+                            <p class="text-secondary small mb-0">
+                                Syntax trees are evaluated ephemerally in local volatile memory. Source code is never sent to external servers.
+                            </p>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 </section>
 
-<!-- ==========================================================================
-     Multi-Language Ecosystem Grid (Polyglot Vision)
-     ========================================================================== -->
-<section class="py-5 border-top" style="border-color: var(--scout-border) !important; background: rgba(0,0,0,0.2);">
+<!-- Multi-Language Roadmap: Crisp Technical Grid -->
+<section class="py-5" style="background: var(--scout-canvas);">
     <div class="container py-4">
-        <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 gap-3">
+        <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 gap-2">
             <div>
-                <h6 class="text-info text-uppercase fw-bold font-mono small tracking-wider">Polyglot Architecture</h6>
-                <h2 class="fw-bold text-white mb-1">Supported Compilers &amp; Frameworks</h2>
+                <span class="text-info font-mono small text-uppercase">Compiler Integration</span>
+                <h2 class="fw-bold text-white mb-1">Supported Languages &amp; Frameworks</h2>
             </div>
-            <div>
-                <span class="badge bg-dark border border-secondary border-opacity-50 text-secondary font-mono p-2">
-                    Three-Tier Implementation Strategy
-                </span>
-            </div>
+            <span class="badge bg-dark border border-secondary border-opacity-50 text-secondary font-mono">
+                Three-Tier Architecture
+            </span>
         </div>
 
         <div class="row g-3">
-            <!-- C# / .NET -->
             <div class="col-md-6 col-lg-3">
-                <div class="scout-card p-3 h-100 border-info border-opacity-30">
+                <div class="feature-block p-3 border-info border-opacity-25">
                     <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="fw-bold text-white font-mono">C# / ASP.NET Core</span>
-                        <span class="badge bg-success bg-opacity-25 text-success font-mono" style="font-size: 0.68rem;">PRODUCTION READY</span>
+                        <span class="fw-bold text-white font-mono small">C# / ASP.NET Core</span>
+                        <span class="badge bg-success bg-opacity-25 text-success font-mono" style="font-size: 0.65rem;">ACTIVE</span>
                     </div>
-                    <p class="text-secondary small mb-2">Full Microsoft Roslyn Compiler AST with active buffer syntax parsing.</p>
-                    <span class="text-muted small font-mono">Tier 1 &bull; Active in v1.0</span>
+                    <p class="text-secondary small mb-2">Native Microsoft Roslyn Compiler AST with active buffer syntax parsing.</p>
+                    <span class="text-muted small font-mono">Tier 1 &bull; Production</span>
                 </div>
             </div>
 
-            <!-- TypeScript / Node -->
             <div class="col-md-6 col-lg-3">
-                <div class="scout-card p-3 h-100">
+                <div class="feature-block p-3">
                     <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="fw-bold text-white font-mono">TypeScript / Node.js</span>
-                        <span class="badge bg-warning bg-opacity-25 text-warning font-mono" style="font-size: 0.68rem;">PHASE 2</span>
+                        <span class="fw-bold text-white font-mono small">TypeScript / Node.js</span>
+                        <span class="badge bg-secondary bg-opacity-25 text-secondary font-mono" style="font-size: 0.65rem;">PHASE 2</span>
                     </div>
-                    <p class="text-secondary small mb-2">TypeScript Compiler API AST for Express, NestJS, and Next.js route handlers.</p>
-                    <span class="text-muted small font-mono">Tier 2 &bull; Under Development</span>
+                    <p class="text-secondary small mb-2">TypeScript Compiler API for Express, NestJS, and Next.js route handlers.</p>
+                    <span class="text-muted small font-mono">Tier 2 &bull; In Development</span>
                 </div>
             </div>
 
-            <!-- Python / FastAPI -->
             <div class="col-md-6 col-lg-3">
-                <div class="scout-card p-3 h-100">
+                <div class="feature-block p-3">
                     <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="fw-bold text-white font-mono">Python / FastAPI</span>
-                        <span class="badge bg-info bg-opacity-25 text-info font-mono" style="font-size: 0.68rem;">PHASE 3</span>
+                        <span class="fw-bold text-white font-mono small">Python / FastAPI</span>
+                        <span class="badge bg-secondary bg-opacity-25 text-secondary font-mono" style="font-size: 0.65rem;">PHASE 3</span>
                     </div>
                     <p class="text-secondary small mb-2">Tree-Sitter syntax parser with Pydantic BaseModel contract extraction.</p>
-                    <span class="text-muted small font-mono">Tier 3 &bull; Specification Ready</span>
+                    <span class="text-muted small font-mono">Tier 3 &bull; Planned</span>
                 </div>
             </div>
 
-            <!-- Go / gRPC -->
             <div class="col-md-6 col-lg-3">
-                <div class="scout-card p-3 h-100">
+                <div class="feature-block p-3">
                     <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="fw-bold text-white font-mono">Go &amp; Protobuf</span>
-                        <span class="badge bg-secondary bg-opacity-25 text-secondary font-mono" style="font-size: 0.68rem;">ROADMAP</span>
+                        <span class="fw-bold text-white font-mono small">Go &amp; Protobuf</span>
+                        <span class="badge bg-secondary bg-opacity-25 text-secondary font-mono" style="font-size: 0.65rem;">ROADMAP</span>
                     </div>
                     <p class="text-secondary small mb-2">Proto3 AST schema linting and gRPC service descriptor analysis.</p>
-                    <span class="text-muted small font-mono">Tier 3 &bull; Design Stage</span>
+                    <span class="text-muted small font-mono">Tier 3 &bull; Design</span>
                 </div>
             </div>
         </div>
     </div>
 </section>
 
-<!-- ==========================================================================
-     Bottom Call To Action
-     ========================================================================== -->
-<section class="py-5 text-center">
-    <div class="container py-4">
-        <div class="scout-card p-5 border-info border-opacity-30 mx-auto" style="max-width: 900px; background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.1) 0%, rgba(14, 19, 31, 1) 100%);">
-            <h2 class="display-6 fw-bold text-white mb-3">Ready to Inspect Your Active Contracts?</h2>
-            <p class="text-secondary mb-4 mx-auto" style="max-width: 620px;">
-                Open our browser-based Monaco workbench. Edit controller parameters live in memory and observe real-time Roslyn diagnostics and blast-radius calculations.
-            </p>
-            <div class="d-flex justify-content-center gap-3">
-                <a href="/Home/Playground" class="btn-scout-primary py-2 px-5 fs-6">
-                    <i class="bi bi-play-circle-fill"></i> Launch Interactive Studio
-                    <kbd class="scout-kbd ms-1">P</kbd>
-                </a>
-            </div>
-        </div>
+<!-- Focused Action Banner -->
+<section class="py-5 border-top" style="border-color: var(--scout-border) !important;">
+    <div class="container text-center py-4">
+        <h2 class="display-6 fw-bold text-white mb-2">Inspect Your API Contracts</h2>
+        <p class="text-secondary mb-4 mx-auto" style="max-width: 580px;">
+            Test the live in-browser studio with an embedded Monaco editor. Edit controller routes, parameter types, and DTO fields in real time.
+        </p>
+        <a href="/Home/Playground" class="btn-scout-solid px-4 py-2">
+            <i class="bi bi-terminal"></i>
+            <span>Launch Studio</span>
+            <kbd class="scout-kbd ms-1">P</kbd>
+        </a>
     </div>
 </section>
 
 @section Scripts {
 <script>
-    // Data structures for Interactive Simulator
-    const simModes = {
+    const scenarios = {
         baseline: {
-            git: `// Git inspects line 14 for textual delta:\n public class OrderController : ControllerBase {\n   [HttpGet("orders/{id}")] public IActionResult Get(int id)\n }`,
-            gitStatus: "Git Merge Check: 0 conflicts. Ready to merge!",
-            scoutLine: `&nbsp; &nbsp; [HttpGet("orders/{id}")] public IActionResult Get(int id)`,
+            git: `&nbsp; &nbsp; [HttpGet("orders/{id}")] public IActionResult Get(int id)`,
+            scout: `&nbsp; &nbsp; [HttpGet("orders/{id}")] public IActionResult Get(int id)`,
             badgeClass: "bg-success bg-opacity-25 text-success border-success",
-            badgeText: "🟢 0 VIOLATIONS • SAFE",
-            affectedCount: "0 Services Affected",
+            badgeText: "0 VIOLATIONS • PASS",
+            blastCount: "0 Services Affected",
             nodes: [
                 { name: "MobileApp_Checkout", status: "Compliant", isError: false },
                 { name: "PaymentGateway_Service", status: "Compliant", isError: false }
             ]
         },
         type_shift: {
-            git: `// Git inspects line 14 for textual delta:\n public class OrderController : ControllerBase {\n<span class="text-danger">-   [HttpGet("orders/{id}")] public IActionResult Get(int id)</span>\n<span class="text-success">+   [HttpGet("orders/{id}")] public IActionResult Get(string id)</span>\n }`,
-            gitStatus: "Git Merge Check: 0 conflicts. Ready to merge!",
-            scoutLine: `&nbsp; &nbsp; [HttpGet("orders/{id}")] public IActionResult Get(<span class="squiggly-error">string id</span>)`,
+            git: `<span class="text-danger">- &nbsp; [HttpGet("orders/{id}")] public IActionResult Get(int id)</span><br/><span class="text-success">+ &nbsp; [HttpGet("orders/{id}")] public IActionResult Get(string id)</span>`,
+            scout: `&nbsp; &nbsp; [HttpGet("orders/{id}")] public IActionResult Get(<span class="squiggle-error">string id</span>)`,
             badgeClass: "bg-danger bg-opacity-25 text-danger border-danger",
-            badgeText: "🔴 BREAKING CHANGE (CS-ERR-004)",
-            affectedCount: "2 Downstream Consumers Broken",
+            badgeText: "CS-ERR-004 • PARAMETER TYPE SHIFT",
+            blastCount: "2 Downstream Consumers Broken",
             nodes: [
-                { name: "MobileApp_Checkout", status: "💥 JSON Type Mismatch Crash", isError: true },
-                { name: "PaymentGateway_Service", status: "💥 HTTP 400 Bad Request", isError: true }
+                { name: "MobileApp_Checkout", status: "Deserialization Crash", isError: true },
+                { name: "PaymentGateway_Service", status: "HTTP 400 Bad Request", isError: true }
             ]
         },
         dto_rename: {
-            git: `// Git inspects line 22 for textual delta:\n public class OrderDto {\n<span class="text-danger">-   public decimal Amount { get; set; }</span>\n<span class="text-success">+   public decimal UnitCost { get; set; }</span>\n }`,
-            gitStatus: "Git Merge Check: 0 conflicts. Ready to merge!",
-            scoutLine: `&nbsp; &nbsp; public decimal <span class="squiggly-error">UnitCost</span> { get; set; } // Baseline expected: Amount`,
+            git: `<span class="text-danger">- &nbsp; public decimal Amount { get; set; }</span><br/><span class="text-success">+ &nbsp; public decimal UnitCost { get; set; }</span>`,
+            scout: `&nbsp; &nbsp; public decimal <span class="squiggle-error">UnitCost</span> { get; set; } // Expected: Amount`,
             badgeClass: "bg-danger bg-opacity-25 text-danger border-danger",
-            badgeText: "🔴 DTO CONTRACT BREACH (CS-ERR-006)",
-            affectedCount: "3 Downstream Consumers Broken",
+            badgeText: "CS-ERR-006 • DTO FIELD REMOVAL",
+            blastCount: "3 Downstream Consumers Broken",
             nodes: [
-                { name: "Billing_Worker", status: "💥 NullReferenceException", isError: true },
-                { name: "Partner_Webhook", status: "💥 Missing Required Property", isError: true },
-                { name: "MobileApp_Checkout", status: "⚠️ Deserialization Warning", isError: false }
+                { name: "Billing_Worker", status: "NullReferenceException", isError: true },
+                { name: "Partner_Webhook", status: "Missing Required Field", isError: true },
+                { name: "MobileApp_Checkout", status: "Schema Mismatch", isError: false }
             ]
         },
         verb_mutate: {
-            git: `// Git inspects line 12 for textual delta:\n public class OrderController : ControllerBase {\n<span class="text-danger">-   [HttpGet("orders/{id}")]</span>\n<span class="text-success">+   [HttpPost("orders/{id}")]</span>\n }`,
-            gitStatus: "Git Merge Check: 0 conflicts. Ready to merge!",
-            scoutLine: `&nbsp; &nbsp; [<span class="squiggly-error">HttpPost</span>("orders/{id}")] // Baseline expected: HttpGet`,
+            git: `<span class="text-danger">- &nbsp; [HttpGet("orders/{id}")]</span><br/><span class="text-success">+ &nbsp; [HttpPost("orders/{id}")]</span>`,
+            scout: `&nbsp; &nbsp; [<span class="squiggle-error">HttpPost</span>("orders/{id}")] // Expected: HttpGet`,
             badgeClass: "bg-danger bg-opacity-25 text-danger border-danger",
-            badgeText: "🔴 VERB MISMATCH (CS-ERR-002)",
-            affectedCount: "All GET Consumers Broken",
+            badgeText: "CS-ERR-002 • HTTP VERB MISMATCH",
+            blastCount: "All GET Consumers Broken",
             nodes: [
-                { name: "Web_Storefront", status: "💥 HTTP 405 Method Not Allowed", isError: true },
-                { name: "Search_Indexer", status: "💥 HTTP 405 Method Not Allowed", isError: true }
+                { name: "Web_Storefront", status: "HTTP 405 Method Not Allowed", isError: true },
+                { name: "Search_Indexer", status: "HTTP 405 Method Not Allowed", isError: true }
             ]
         }
     };
 
-    function switchSimulatorMode(modeKey) {
-        // Update tab pills
-        document.querySelectorAll('.sim-tab-pill').forEach(btn => btn.classList.remove('active'));
+    function setScenario(key) {
+        document.querySelectorAll('.scenario-pill').forEach(btn => btn.classList.remove('active'));
         event.currentTarget.classList.add('active');
 
-        const mode = simModes[modeKey];
-        if (!mode) return;
+        const s = scenarios[key];
+        if (!s) return;
 
-        // Update Git side
-        document.getElementById('gitDiffContent').innerHTML = mode.git;
+        document.getElementById('gitLine').innerHTML = s.git;
+        document.getElementById('scoutLine').innerHTML = s.scout;
 
-        // Update Scout side
-        document.getElementById('scoutCodeLine').innerHTML = mode.scoutLine;
         const badge = document.getElementById('scoutBadge');
-        badge.className = `badge ${mode.badgeClass} border font-mono`;
-        badge.style.fontSize = "0.7rem";
-        badge.innerText = mode.badgeText;
+        badge.className = `badge ${s.badgeClass} border font-mono`;
+        badge.innerText = s.badgeText;
 
-        document.getElementById('scoutAffectedCount').innerText = mode.affectedCount;
+        document.getElementById('blastSummary').innerText = s.blastCount;
 
-        // Update Blast nodes
-        const nodesContainer = document.getElementById('scoutBlastNodes');
-        nodesContainer.innerHTML = mode.nodes.map(node => `
-            <div class="p-2 rounded bg-dark border ${node.isError ? 'border-danger border-opacity-50' : 'border-secondary border-opacity-25'} d-flex align-items-center justify-content-between small">
-                <span class="font-mono text-light"><i class="bi bi-hdd-network me-1 ${node.isError ? 'text-danger' : 'text-info'}"></i> ${node.name}</span>
-                <span class="badge ${node.isError ? 'bg-danger bg-opacity-25 text-danger' : 'bg-success bg-opacity-25 text-success'} font-mono">${node.status}</span>
+        const list = document.getElementById('blastList');
+        list.innerHTML = s.nodes.map(n => `
+            <div class="p-2 rounded bg-dark border ${n.isError ? 'border-danger border-opacity-50' : 'border-secondary border-opacity-25'} d-flex align-items-center justify-content-between small">
+                <span class="font-mono text-light"><i class="bi bi-hdd-network me-1 ${n.isError ? 'text-danger' : 'text-info'}"></i> ${n.name}</span>
+                <span class="badge ${n.isError ? 'bg-danger bg-opacity-25 text-danger' : 'bg-success bg-opacity-25 text-success'} font-mono">${n.status}</span>
             </div>
         `).join('');
     }

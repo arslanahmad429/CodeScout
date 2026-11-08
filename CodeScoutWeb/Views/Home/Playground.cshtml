@@ -516,7 +516,7 @@
                                     Required fields: <code class="text-light">OrderId, Amount</code>
                                 </div>
                                 <div class="small text-danger mt-1 node-error d-none" style="font-size: 11px;">
-                                    💥 FATAL: NullReferenceException on payment charge.
+                                    <span class="badge bg-danger bg-opacity-25 text-danger font-mono me-1">CRITICAL</span> NullReferenceException on payment charge.
                                 </div>
                             </div>
 
@@ -533,7 +533,7 @@
                                     Required fields: <code class="text-light">OrderId, Amount, Status</code>
                                 </div>
                                 <div class="small text-danger mt-1 node-error d-none" style="font-size: 11px;">
-                                    💥 CRASH: JSON deserializer rejects missing primitive.
+                                    <span class="badge bg-danger bg-opacity-25 text-danger font-mono me-1">CRASH</span> JSON deserializer rejects missing primitive.
                                 </div>
                             </div>
 
@@ -550,7 +550,7 @@
                                     Required fields: <code class="text-light">OrderId, UserId</code>
                                 </div>
                                 <div class="small text-danger mt-1 node-error d-none" style="font-size: 11px;">
-                                    ⚠️ DROP: SMS receipt cannot resolve customer UserId.
+                                    <span class="badge bg-warning bg-opacity-25 text-warning font-mono me-1">DROP</span> SMS receipt cannot resolve customer UserId.
                                 </div>
                             </div>
                         </div>
@@ -818,7 +818,7 @@
                 alertBanner.style.borderColor = "#f85149";
                 alertTitle.className = "d-flex align-items-center gap-2 text-danger fw-bold small mb-1";
                 alertTitle.innerHTML = `<i class="bi bi-exclamation-triangle-fill fs-6"></i> ${data.violations.length} Contract Violation(s) Detected`;
-                alertDesc.innerHTML = `<span class="text-white">Downstream Impact:</span> ${data.violations[0].blastRadiusWarning}<br><span class="text-secondary small mt-1 d-block">💡 <strong>Remedy:</strong> ${data.violations[0].remedy}</span>`;
+                alertDesc.innerHTML = `<span class="text-white">Downstream Impact:</span> ${data.violations[0].blastRadiusWarning}<br><span class="text-secondary small mt-1 d-block"><i class="bi bi-lightbulb text-info me-1"></i><strong>Remedy:</strong> ${data.violations[0].remedy}</span>`;
 
                 btnRevert.disabled = false;
 
@@ -962,7 +962,7 @@
             if (document.getElementById('statusbarErrorCount').innerText === "0") {
                 approveAndPromoteContract();
             } else {
-                alert("⚠️ [CodeScout] Save Intercepted: Downstream consumer services are broken! Revert changes or resolve contract violations before saving.");
+                alert("[CodeScout Sentinel] Save Intercepted: Downstream consumer services are broken! Revert changes or resolve contract violations before saving.");
             }
         }
 

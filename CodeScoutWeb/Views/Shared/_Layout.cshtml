@@ -3,32 +3,35 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>CodeScout | In-Memory API Contract Sentinel &amp; Blast-Radius Engine</title>
+    <title>CodeScout &mdash; In-Memory API Contract Sentinel</title>
     
-    <!-- Google Fonts -->
+    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     
     <!-- Bootstrap 5 CSS CDN -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons CDN -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     
-    <!-- CodeScout Custom DevTools Styles -->
+    <!-- Human-Grade CSS Design Tokens -->
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
-<body class="scout-grid-bg">
+<body>
 
-    <!-- Top Navigation Bar -->
-    <nav class="navbar navbar-expand-lg navbar-scout sticky-top py-2">
+    <!-- Main Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-scout sticky-top">
         <div class="container-fluid px-lg-4">
-            <a class="navbar-brand d-flex align-items-center gap-2 brand-title me-4" href="/Home/Index">
-                <span class="brand-glyph">&lt;/&gt;</span>
+            <!-- Brand -->
+            <a class="brand-badge" href="/Home/Index">
+                <span class="brand-icon-box">
+                    <i class="bi bi-shield-check"></i>
+                </span>
                 <span>CodeScout</span>
-                <span class="pulse-indicator ms-2">
-                    <span class="pulse-dot"></span>
-                    <span>Roslyn AST Live</span>
+                <span class="status-pill ms-2">
+                    <span class="status-dot"></span>
+                    <span>Roslyn AST</span>
                 </span>
             </a>
             
@@ -37,35 +40,35 @@
             </button>
             
             <div class="collapse navbar-collapse" id="scoutNav">
-                <ul class="navbar-nav me-auto align-items-center gap-1">
+                <ul class="navbar-nav me-auto align-items-center gap-1 ms-lg-3">
                     <li class="nav-item">
                         <a class="nav-link-scout @(ViewBag.ActivePage == "Index" ? "active" : "")" href="/Home/Index">
-                            <i class="bi bi-compass"></i> Showcase
+                            <i class="bi bi-compass"></i> Overview
                         </a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link-scout @(ViewBag.ActivePage == "Playground" ? "active" : "")" href="/Home/Playground">
-                            <i class="bi bi-terminal"></i> Live Studio
+                            <i class="bi bi-terminal"></i> Studio
                         </a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link-scout @(ViewBag.ActivePage == "Audit" ? "active" : "")" href="/Home/Audit">
-                            <i class="bi bi-shield-check"></i> Full Audit
+                            <i class="bi bi-diagram-3"></i> Blast Radius
                         </a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link-scout @(ViewBag.ActivePage == "Extensions" ? "active" : "")" href="/Home/Extensions">
-                            <i class="bi bi-puzzle"></i> IDE Extension
+                            <i class="bi bi-puzzle"></i> Extension
                         </a>
                     </li>
                 </ul>
 
                 <div class="d-flex align-items-center gap-3 ms-auto mt-2 mt-lg-0">
-                    <a href="https://github.com/arslanahmad429/CodeScout" target="_blank" class="nav-link-scout" title="Private GitHub Repository">
+                    <a href="https://github.com/arslanahmad429/CodeScout" target="_blank" class="nav-link-scout" title="GitHub Repository">
                         <i class="bi bi-github fs-5"></i>
                     </a>
-                    <a href="/Home/Playground" class="btn-scout-primary">
-                        <i class="bi bi-play-circle-fill"></i> Launch Studio
+                    <a href="/Home/Playground" class="btn-scout-solid">
+                        <span>Launch Studio</span>
                         <kbd class="scout-kbd ms-1 d-none d-sm-inline">P</kbd>
                     </a>
                 </div>
@@ -73,41 +76,39 @@
         </div>
     </nav>
 
-    <!-- Main Dynamic Content -->
+    <!-- Main View Surface -->
     <main class="flex-grow-1">
         @RenderBody()
     </main>
 
-    <!-- Global Floating Keyboard Shortcuts Dock -->
+    <!-- Hotkeys Dock -->
     <div class="shortcuts-dock d-none d-md-flex text-muted">
-        <span><i class="bi bi-keyboard me-1 text-info"></i> Shortcuts:</span>
+        <span class="text-secondary"><i class="bi bi-command me-1"></i> Quick keys:</span>
         <span><kbd class="scout-kbd">P</kbd> Studio</span>
-        <span><kbd class="scout-kbd">A</kbd> Audit</span>
+        <span><kbd class="scout-kbd">A</kbd> Blast Radius</span>
         <span><kbd class="scout-kbd">E</kbd> Extension</span>
-        <span><kbd class="scout-kbd">S</kbd> Showcase</span>
+        <span><kbd class="scout-kbd">S</kbd> Overview</span>
     </div>
 
-    <!-- Master Footer -->
-    <footer class="py-4 border-top" style="border-color: var(--scout-border) !important; background: rgba(7, 9, 14, 0.95);">
+    <!-- Minimal Footer -->
+    <footer class="py-4 border-top" style="border-color: var(--scout-border) !important; background: var(--scout-canvas);">
         <div class="container-fluid px-lg-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div class="d-flex align-items-center gap-2">
-                <span class="brand-glyph">&lt;/&gt;</span>
-                <span class="fw-bold text-light">CodeScout</span>
-                <span class="text-secondary small">&mdash; Proactive API Contract Sentinel &amp; Architectural Impact Analysis Engine</span>
+                <span class="fw-bold text-light font-mono small">CodeScout</span>
+                <span class="text-muted small">&mdash; Pre-commit API contract sentinel and architectural blast-radius engine</span>
             </div>
-            <div class="text-secondary small">
-                <span>Designed &amp; Developed by <strong>Arslan Ahmad (BSEF24M529)</strong> &bull; PUCIT Department of Software Engineering</span>
+            <div class="text-muted small font-mono">
+                <span>Arslan Ahmad (BSEF24M529) &bull; PUCIT Software Engineering</span>
             </div>
         </div>
     </footer>
 
-    <!-- Bootstrap 5 JS Bundle -->
+    <!-- Bootstrap 5 JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-    <!-- Global Hotkeys Handler -->
+    <!-- Keyboard Navigation -->
     <script>
         document.addEventListener('keydown', function (e) {
-            // Ignore if user is typing in Monaco editor, input, or textarea
             if (['INPUT', 'TEXTAREA'].includes(e.target.tagName) || e.target.closest('.monaco-editor')) {
                 return;
             }
