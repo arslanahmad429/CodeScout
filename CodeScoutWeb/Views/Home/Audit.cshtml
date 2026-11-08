@@ -1,0 +1,152 @@
+@model CodeScoutWeb.Models.ProjectAuditReport
+@{
+    ViewData["Title"] = "System Audit | CodeScout";
+}
+
+<div class="container py-5">
+    <!-- Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="brand-brackets fs-3">&lt;/&gt;</span>
+                <h2 class="fw-bold text-white mb-0">System-Wide Contract Audit</h2>
+            </div>
+            <p class="text-secondary small mb-0">
+                Full-spectrum architectural invariant analysis across project: <strong class="text-light">@Model.ProjectName</strong>
+            </p>
+        </div>
+        <div>
+            <button class="btn btn-primary rounded-pill px-4 shadow" onclick="reRunAudit()" style="background-color: var(--scout-primary); border: none;">
+                <i class="bi bi-arrow-repeat me-1"></i> Re-Scan All Endpoints
+            </button>
+        </div>
+    </div>
+
+    <!-- Health Metrics Row -->
+    <div class="row g-4 mb-4">
+        <!-- Integrity Score Meter -->
+        <div class="col-md-4">
+            <div class="scout-card p-4 text-center h-100 d-flex flex-column justify-content-center">
+                <h6 class="text-secondary text-uppercase fw-bold small mb-3">Overall Contract Integrity</h6>
+                <div class="display-3 fw-bold @(Model.IntegrityScore >= 90 ? "text-success" : Model.IntegrityScore >= 70 ? "text-warning" : "text-danger") mb-2" id="auditScore">
+                    @Model.IntegrityScore%
+                </div>
+                <div class="progress mb-2" style="height: 8px; background-color: rgba(255,255,255,0.1);">
+                    <div class="progress-bar @(Model.IntegrityScore >= 90 ? "bg-success" : Model.IntegrityScore >= 70 ? "bg-warning" : "bg-danger")" 
+                         role="progressbar" 
+                         style="width: @Model.IntegrityScore%;" 
+                         id="auditProgressBar"></div>
+                </div>
+                <div class="small text-secondary">
+                    @(Model.IntegrityScore == 100 ? "All microservices in perfect contract harmony." : "Action required on broken endpoints.")
+                </div>
+            </div>
+        </div>
+
+        <!-- Scanned Count -->
+        <div class="col-md-4">
+            <div class="scout-card p-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-secondary small text-uppercase fw-bold">Active Endpoints</span>
+                        <i class="bi bi-diagram-3 text-primary fs-4"></i>
+                    </div>
+                    <div class="display-5 fw-bold text-white">@Model.ScannedEndpointsCount</div>
+                </div>
+                <div class="small text-secondary border-top border-secondary border-opacity-25 pt-2">
+                    Indexed DTO signatures across microservices
+                </div>
+            </div>
+        </div>
+
+        <!-- Broken Count -->
+        <div class="col-md-4">
+            <div class="scout-card p-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-secondary small text-uppercase fw-bold">Broken Invariants</span>
+                        <i class="bi bi-exclamation-triangle text-danger fs-4"></i>
+                    </div>
+                    <div class="display-5 fw-bold @(Model.BrokenCount > 0 ? "text-danger" : "text-success")">
+                        @Model.BrokenCount
+                    </div>
+                </div>
+                <div class="small text-secondary border-top border-secondary border-opacity-25 pt-2">
+                    Endpoints requiring consumer synchronization
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Microservices Endpoint Registry Table -->
+    <div class="scout-card p-0 overflow-hidden">
+        <div class="p-3 border-bottom border-secondary border-opacity-25 bg-black bg-opacity-25 d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold text-white mb-0">Microservice Topology &amp; Contract Registry</h5>
+            <span class="badge bg-secondary">@Model.Endpoints.Count Services Monitored</span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-dark table-hover mb-0 align-middle">
+                <thead class="text-secondary small text-uppercase" style="border-bottom: 1px solid var(--scout-border);">
+                    <tr>
+                        <th class="ps-4">Route / Endpoint</th>
+                        <th>Service Name</th>
+                        <th>DTO Signature</th>
+                        <th>Version</th>
+                        <th>Registered Consumers</th>
+                        <th>Contract Status</th>
+                    </tr>
+                </thead>
+                <tbody id="auditTableBody">
+                    @foreach (var ep in Model.Endpoints)
+                    {
+                        <tr>
+                            <td class="ps-4 font-monospace text-info fw-bold">@ep.Route</td>
+                            <td class="text-white">@ep.ServiceName</td>
+                            <td><code class="text-warning">@ep.DtoName</code></td>
+                            <td><span class="badge bg-secondary bg-opacity-25 text-secondary border border-secondary border-opacity-50">@ep.Version</span></td>
+                            <td class="small text-secondary">
+                                @if (ep.ImpactedConsumers.Count > 0)
+                                {
+                                    @string.Join(", ", ep.ImpactedConsumers)
+                                }
+                                else
+                                {
+                                    <span class="text-muted">None (Isolated)</span>
+                                }
+                            </td>
+                            <td>
+                                @if (ep.Status == "IN_SYNC")
+                                {
+                                    <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50 px-2 py-1">
+                                        <i class="bi bi-check-circle me-1"></i> IN_SYNC
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-50 px-2 py-1">
+                                        <i class="bi bi-x-circle me-1"></i> BROKEN
+                                    </span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        async function reRunAudit() {
+            try {
+                const res = await fetch('/api/codescout/audit');
+                const data = await res.json();
+                location.reload();
+            } catch (err) {
+                console.error("Audit error:", err);
+            }
+        }
+    </script>
+}

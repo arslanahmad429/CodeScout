@@ -1,0 +1,162 @@
+@{
+    ViewData["Title"] = "Showcase | CodeScout";
+}
+
+<!-- Hero Section -->
+<section class="py-5 text-center position-relative overflow-hidden" style="background: radial-gradient(circle at 50% 20%, rgba(99, 102, 241, 0.15) 0%, rgba(11, 15, 25, 0) 70%);">
+    <div class="container py-4">
+        <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-4 border border-secondary border-opacity-25 bg-dark">
+            <span class="badge bg-primary rounded-pill">2026 Core Thesis</span>
+            <span class="small text-secondary">The Missing Semantic Layer that Git &amp; GitHub Ignored</span>
+        </div>
+        <h1 class="display-4 fw-bold text-white mb-3 tracking-tight">
+            Proactive API Contract Governance &amp;<br />
+            <span style="background: linear-gradient(90deg, #818cf8, #c084fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                Semantic Blast-Radius Sentry
+            </span>
+        </h1>
+        <p class="lead text-secondary mx-auto mb-4" style="max-width: 760px;">
+            Standard <strong>git diff</strong> tracks text characters, completely blind to downstream microservice crashes.
+            <strong>CodeScout</strong> parses your active code editor buffer into an Abstract Syntax Tree (AST), instantly calculates the downstream damage radius, and stops breaking changes before <kbd>Ctrl + S</kbd>.
+        </p>
+        <div class="d-flex justify-content-center gap-3">
+            <a href="/Home/Playground" class="btn btn-primary btn-lg px-4 rounded-pill shadow-lg" style="background-color: var(--scout-primary); border: none;">
+                <i class="bi bi-play-circle-fill me-2"></i> Launch In-Browser Studio
+            </a>
+            <a href="/Home/Audit" class="btn btn-outline-light btn-lg px-4 rounded-pill">
+                <i class="bi bi-shield-check me-2"></i> Run System Audit
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- The Core Punchline: Git vs CodeScout Comparison -->
+<section class="py-5 border-top border-secondary border-opacity-10">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h6 class="text-primary text-uppercase fw-bold tracking-wider">The Fundamental Blind Spot</h6>
+            <h2 class="fw-bold text-white">Why Modern Microservices Break on GitHub</h2>
+        </div>
+
+        <div class="row g-4">
+            <!-- Left: Standard Git -->
+            <div class="col-md-6">
+                <div class="scout-card p-4 h-100 border-danger border-opacity-25" style="background: rgba(239, 68, 68, 0.03);">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <h4 class="fw-bold text-danger mb-0"><i class="bi bi-git me-2"></i> Standard Git &amp; GitHub Diff</h4>
+                        <span class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-50">Text-Only (Blind)</span>
+                    </div>
+                    <p class="text-secondary small">
+                        Git was built in 2005 to compare raw ASCII characters. It checks if characters were added or removed on line 42.
+                    </p>
+                    <div class="p-3 bg-dark rounded font-monospace small mb-3 border border-secondary border-opacity-25">
+                        <span class="text-secondary">// Git sees only characters:</span><br />
+                        <span class="text-danger">- public decimal Amount { get; set; }</span><br />
+                        <span class="text-success">+ public decimal UnitCost { get; set; }</span><br />
+                        <span class="text-secondary mt-2 d-block">Result: <strong>"1 line removed, 1 line added. Looks clean!"</strong></span>
+                    </div>
+                    <ul class="text-secondary small mb-0 ps-3">
+                        <li class="mb-2">❌ <strong>Zero Semantic Awareness:</strong> Does not know this field is an API contract.</li>
+                        <li class="mb-2">❌ <strong>Zero Consumer Visibility:</strong> Blind to the fact that <code>BillingService</code> expects <code>Amount</code>.</li>
+                        <li>❌ <strong>Post-Mortem:</strong> Warnings only occur after production crashes or manual PR reviews.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Right: CodeScout -->
+            <div class="col-md-6">
+                <div class="scout-card p-4 h-100 border-primary border-opacity-50" style="background: rgba(99, 102, 241, 0.05);">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <h4 class="fw-bold text-white mb-0"><span class="brand-brackets">&lt;/&gt;</span> CodeScout AST Sentry</h4>
+                        <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50">Semantic &amp; Relational</span>
+                    </div>
+                    <p class="text-secondary small">
+                        Parses the code into an in-memory Abstract Syntax Tree, checking public DTO invariants against registered consumers.
+                    </p>
+                    <div class="p-3 bg-dark rounded font-monospace small mb-3 border border-primary border-opacity-50">
+                        <span class="text-primary">// CodeScout AST Engine:</span><br />
+                        <span class="text-warning">⚠️ Delta: [FIELD_REMOVED: 'Amount']</span><br />
+                        <span class="text-danger">💥 Blast Radius: BillingService (CRASH on credit card charge)</span><br />
+                        <span class="text-danger">💥 Blast Radius: MobileApp (JSON Deserialization Failure)</span>
+                    </div>
+                    <ul class="text-secondary small mb-0 ps-3">
+                        <li class="mb-2">✅ <strong>Active Keystroke Interception:</strong> Red squiggly line rendered in &lt; 20ms in RAM.</li>
+                        <li class="mb-2">✅ <strong>Deterministic Relational Traversal:</strong> Directly identifies which microservice breaks.</li>
+                        <li>✅ <strong>Zero-Code-Retention:</strong> Code is processed in volatile RAM and never stored on disk.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- The 4 Failure Modes Taxonomy -->
+<section class="py-5 bg-black bg-opacity-25 border-top border-secondary border-opacity-10">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h6 class="text-primary text-uppercase fw-bold tracking-wider">Failure Prevention Taxonomy</h6>
+            <h2 class="fw-bold text-white">4 Catastrophic Breaking Changes CodeScout Prevents</h2>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div class="scout-card p-4 h-100">
+                    <div class="fs-1 text-danger mb-3"><i class="bi bi-file-earmark-x"></i></div>
+                    <h5 class="fw-bold text-white">1. Deserialization Crash</h5>
+                    <p class="text-secondary small mb-2">Changing a primitive type (e.g. <code>decimal</code> to <code>string</code>).</p>
+                    <div class="small p-2 bg-dark rounded text-danger border border-danger border-opacity-25">
+                        Native iOS/Android JSON deserializers crash immediately on launch.
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="scout-card p-4 h-100">
+                    <div class="fs-1 text-warning mb-3"><i class="bi bi-link-45deg"></i></div>
+                    <h5 class="fw-bold text-white">2. Silent Null Cascade</h5>
+                    <p class="text-secondary small mb-2">Renaming or deleting a public property without consumer sync.</p>
+                    <div class="small p-2 bg-dark rounded text-warning border border-warning border-opacity-25">
+                        Downstream workers silently receive <code>null</code>, corrupting databases over weeks.
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="scout-card p-4 h-100">
+                    <div class="fs-1 text-info mb-3"><i class="bi bi-exclamation-octagon"></i></div>
+                    <h5 class="fw-bold text-white">3. Nullability Strictness</h5>
+                    <p class="text-secondary small mb-2">Making a previously optional field required (<code>string?</code> to <code>[Required]</code>).</p>
+                    <div class="small p-2 bg-dark rounded text-info border border-info border-opacity-25">
+                        Existing client requests omitting the field get rejected with HTTP 400.
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="scout-card p-4 h-100">
+                    <div class="fs-1 text-primary mb-3"><i class="bi bi-robot"></i></div>
+                    <h5 class="fw-bold text-white">4. AI-Agent Bulk Regression</h5>
+                    <p class="text-secondary small mb-2">AI assistants refactoring 300+ lines in seconds with local context only.</p>
+                    <div class="small p-2 bg-dark rounded text-primary border border-primary border-opacity-25">
+                        CodeScout intercepts mass AI drops, flagging all broken contract invariants.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Call to Action Banner -->
+<section class="py-5 text-center">
+    <div class="container py-4">
+        <div class="scout-card p-5 border-primary border-opacity-25" style="background: radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.1) 0%, rgba(17, 24, 39, 1) 100%);">
+            <h2 class="fw-bold text-white mb-3">Experience CodeScout Live Right Now</h2>
+            <p class="text-secondary mb-4 mx-auto" style="max-width: 600px;">
+                Test our in-browser studio powered by the official Monaco Editor. Delete an API field live in the browser and watch the AST engine calculate the blast radius in real time.
+            </p>
+            <a href="/Home/Playground" class="btn btn-primary btn-lg px-5 rounded-pill" style="background-color: var(--scout-primary); border: none;">
+                <i class="bi bi-play-circle-fill me-2"></i> Launch In-Browser Studio
+            </a>
+        </div>
+    </div>
+</section>
