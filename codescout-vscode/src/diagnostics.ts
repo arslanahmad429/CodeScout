@@ -16,7 +16,8 @@ export class DiagnosticsManager {
     }
 
     public async updateDiagnostics(document: vscode.TextDocument): Promise<ValidationResult | null> {
-        if (document.languageId !== 'csharp') {
+        const isCSharp = document.languageId === 'csharp' || document.fileName.toLowerCase().endsWith('.cs');
+        if (!isCSharp) {
             return null;
         }
 

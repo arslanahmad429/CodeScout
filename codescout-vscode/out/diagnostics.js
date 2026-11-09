@@ -44,7 +44,8 @@ class DiagnosticsManager {
         this.evaluator = new evaluator_1.InvariantEvaluator();
     }
     async updateDiagnostics(document) {
-        if (document.languageId !== 'csharp') {
+        const isCSharp = document.languageId === 'csharp' || document.fileName.toLowerCase().endsWith('.cs');
+        if (!isCSharp) {
             return null;
         }
         // Dynamically resolve contracts.json relative to active document if needed

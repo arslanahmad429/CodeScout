@@ -84,23 +84,36 @@ export function activate(context: vscode.ExtensionContext) {
     // Debounce timer for real-time document typing
     let changeTimer: NodeJS.Timeout | null = null;
 
+    const isCSharpDoc = (doc: vscode.TextDocument) => {
+        return doc.languageId === 'csharp' || doc.fileName.toLowerCase().endsWith('.cs');
+    };
+
     // Listen to active document edits
     context.subscriptions.push(
         vscode.workspace.onDidChangeTextDocument((event) => {
-            if (event.document.languageId !== 'csharp') return;
+            if (!isCSharpDoc(event.document)) return;
 
             if (changeTimer) clearTimeout(changeTimer);
             changeTimer = setTimeout(async () => {
                 const res = await diagnosticsManager.updateDiagnostics(event.document);
                 statusBarManager.updateState(res);
-            }, 250);
+            }, 100);
+        })
+    );
+
+    // Listen to document opens
+    context.subscriptions.push(
+        vscode.workspace.onDidOpenTextDocument(async (doc) => {
+            if (!isCSharpDoc(doc)) return;
+            const res = await diagnosticsManager.updateDiagnostics(doc);
+            statusBarManager.updateState(res);
         })
     );
 
     // Listen to active editor switches
     context.subscriptions.push(
         vscode.window.onDidChangeActiveTextEditor(async (editor) => {
-            if (editor && editor.document.languageId === 'csharp') {
+            if (editor && isCSharpDoc(editor.document)) {
                 const res = await diagnosticsManager.updateDiagnostics(editor.document);
                 statusBarManager.updateState(res);
             } else {
@@ -110,7 +123,7 @@ export function activate(context: vscode.ExtensionContext) {
     );
 
     // Initial validation if a C# file is already open
-    if (vscode.window.activeTextEditor && vscode.window.activeTextEditor.document.languageId === 'csharp') {
+    if (vscode.window.activeTextEditor && isCSharpDoc(vscode.window.activeTextEditor.document)) {
         diagnosticsManager.updateDiagnostics(vscode.window.activeTextEditor.document).then((res) => {
             statusBarManager.updateState(res);
         });
@@ -120,7 +133,7 @@ export function activate(context: vscode.ExtensionContext) {
     context.subscriptions.push(
         vscode.commands.registerCommand('codescout.analyzeInvariants', async () => {
             const editor = vscode.window.activeTextEditor;
-            if (!editor || editor.document.languageId !== 'csharp') {
+            if (!editor || !isCSharpDoc(editor.document)) {
                 vscode.window.showInformationMessage('CodeScout: Please open a C# contract file to analyze.');
                 return;
             }

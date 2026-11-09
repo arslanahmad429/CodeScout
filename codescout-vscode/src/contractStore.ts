@@ -172,6 +172,57 @@ export class ContractStoreManager {
         }
     }
 
+    public extractMembers(text: string): { [name: string]: PropertyDef } {
+        const members: { [name: string]: PropertyDef } = {};
+        const lines = text.split(/\r?\n/);
+        const keywords = new Set([
+            'return', 'throw', 'using', 'namespace', 'class', 'struct', 'interface', 'enum',
+            'record', 'if', 'else', 'while', 'for', 'foreach', 'switch', 'case', 'break',
+            'continue', 'default', 'new', 'public', 'private', 'protected', 'internal',
+            'static', 'void', 'async', 'await', 'get', 'set', 'init', 'true', 'false', 'null'
+        ]);
+
+        for (let i = 0; i < lines.length; i++) {
+            const line = lines[i].trim();
+            if (!line || line.startsWith('//') || line.startsWith('/*') || line.startsWith('*')) {
+                continue;
+            }
+
+            // 1. Property: [access] [mods] <Type> <Name> { ... } or => ...
+            const propMatch = line.match(/^(?:public|private|protected|internal)?\s*(?:(?:virtual|override|required|new|readonly|static)\s+)*([A-Za-z0-9_<>?\[\], ]+?)\s+([A-Za-z0-9_]+)\s*(?:\{|=>)/);
+            if (propMatch) {
+                const pType = propMatch[1].trim();
+                const pName = propMatch[2].trim();
+                if (!keywords.has(pType.toLowerCase()) && !keywords.has(pName.toLowerCase()) && !line.includes(`(${pName}`) && !line.includes(`${pName}(`)) {
+                    members[pName] = {
+                        name: pName,
+                        type: pType,
+                        isNullable: pType.includes('?'),
+                        lineNumber: i + 1
+                    };
+                    continue;
+                }
+            }
+
+            // 2. Field / Variable: [access] [mods] <Type> <Name> [= ...]; or ;
+            const varMatch = line.match(/^(?:public|private|protected|internal)?\s*(?:(?:readonly|static|volatile|const)\s+)*([A-Za-z0-9_<>?\[\]]+)\s+([A-Za-z0-9_]+)\s*(?:=[\s\S]*?;|;)/);
+            if (varMatch) {
+                const vType = varMatch[1].trim();
+                const vName = varMatch[2].trim();
+                if (!keywords.has(vType.toLowerCase()) && !keywords.has(vName.toLowerCase()) && !line.includes(`(${vName}`) && !line.includes(`${vName}(`)) {
+                    members[vName] = {
+                        name: vName,
+                        type: vType,
+                        isNullable: vType.includes('?'),
+                        lineNumber: i + 1
+                    };
+                }
+            }
+        }
+
+        return members;
+    }
+
     public async autoDiscoverWorkspaceContracts(): Promise<number> {
         if (!vscode.workspace.workspaceFolders || vscode.workspace.workspaceFolders.length === 0) {
             return 0;
@@ -186,39 +237,19 @@ export class ContractStoreManager {
         for (const file of files) {
             try {
                 const content = fs.readFileSync(file.fsPath, 'utf-8');
-                const classMatch = content.match(/\b(?:class|record)\s+([A-Za-z0-9_]+)\b/);
-                if (!classMatch) continue;
-
-                const className = classMatch[1];
-                if (['Program', 'Startup', 'AssemblyInfo', 'ApplicationDbContext', 'ErrorViewModel'].includes(className)) {
+                const classMatch = content.match(/\b(?:class|record|struct|interface)\s+([A-Za-z0-9_]+)\b/);
+                const className = classMatch ? classMatch[1] : path.basename(file.fsPath, '.cs');
+                if (!className || ['AssemblyInfo', 'ApplicationDbContext', 'ErrorViewModel'].includes(className)) {
                     continue;
                 }
 
                 const route = `/api/${className.toLowerCase()}`;
                 if (currentStore.endpoints[route]) continue;
 
-                // Extract public properties
-                const lines = content.split(/\r?\n/);
-                const props: { [name: string]: PropertyDef } = {};
+                // Extract all members (variables and properties)
+                const members = this.extractMembers(content);
 
-                for (let i = 0; i < lines.length; i++) {
-                    const line = lines[i];
-                    const propMatch = line.match(/^\s*public\s+(?:(?:virtual|override|required|new|readonly)\s+)*([A-Za-z0-9_<>?\[\], ]+?)\s+([A-Za-z0-9_]+)\s*(?:\{|=>)/);
-                    if (propMatch) {
-                        const pType = propMatch[1].trim();
-                        const pName = propMatch[2].trim();
-                        if (!line.includes(`(${pName}`) && !line.includes(`${pName}(`)) {
-                            props[pName] = {
-                                name: pName,
-                                type: pType,
-                                isNullable: pType.includes('?'),
-                                lineNumber: i + 1
-                            };
-                        }
-                    }
-                }
-
-                if (Object.keys(props).length > 0) {
+                if (Object.keys(members).length > 0) {
                     currentStore.endpoints[route] = {
                         route: route,
                         httpMethod: 'POST',
@@ -230,8 +261,8 @@ export class ContractStoreManager {
                         version: 'v1.0',
                         rawCode: content,
                         parameters: {},
-                        properties: props,
-                        impactedConsumers: [`${className}ConsumerClient`],
+                        properties: members,
+                        impactedConsumers: [`${className}ConsumerModule`],
                         status: 'IN_SYNC'
                     };
                     discoveredCount++;

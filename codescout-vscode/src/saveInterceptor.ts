@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import * as fs from 'fs';
+import * as path from 'path';
 import { DiagnosticsManager } from './diagnostics';
 import { ContractStoreManager } from './contractStore';
 import { EndpointContract, PropertyDef } from './types';
@@ -14,7 +15,8 @@ export class SaveInterceptor {
         // 1. Hook into document will-save event
         context.subscriptions.push(
             vscode.workspace.onWillSaveTextDocument(async (event) => {
-                if (event.document.languageId !== 'csharp') return;
+                const isCSharp = event.document.languageId === 'csharp' || event.document.fileName.toLowerCase().endsWith('.cs');
+                if (!isCSharp) return;
 
                 const config = vscode.workspace.getConfiguration('codescout');
                 if (!config.get<boolean>('interceptOnSave', true)) return;
@@ -51,8 +53,10 @@ export class SaveInterceptor {
         context.subscriptions.push(
             vscode.commands.registerCommand('codescout.forceAcceptBaseline', async () => {
                 const editor = vscode.window.activeTextEditor;
-                if (!editor || editor.document.languageId !== 'csharp') {
-                    vscode.window.showInformationMessage('CodeScout: Open an active C# contract file to promote baseline.');
+                if (!editor) return;
+                const isCSharp = editor.document.languageId === 'csharp' || editor.document.fileName.toLowerCase().endsWith('.cs');
+                if (!isCSharp) {
+                    vscode.window.showInformationMessage('CodeScout: Open an active C# file to promote baseline.');
                     return;
                 }
                 await this.forceAcceptBaseline(editor.document);
@@ -63,7 +67,9 @@ export class SaveInterceptor {
         context.subscriptions.push(
             vscode.commands.registerCommand('codescout.revertBaseline', async () => {
                 const editor = vscode.window.activeTextEditor;
-                if (!editor || editor.document.languageId !== 'csharp') return;
+                if (!editor) return;
+                const isCSharp = editor.document.languageId === 'csharp' || editor.document.fileName.toLowerCase().endsWith('.cs');
+                if (!isCSharp) return;
                 await this.revertToBaseline(editor.document);
             })
         );
@@ -71,11 +77,9 @@ export class SaveInterceptor {
 
     public async syncCleanBaseline(document: vscode.TextDocument) {
         const text = document.getText();
-        const classMatch = text.match(/\b(?:class|record)\s+([A-Za-z0-9_]+)\b/);
-        if (!classMatch) return;
-
-        const className = classMatch[1];
-        if (['Program', 'Startup', 'AssemblyInfo', 'ApplicationDbContext', 'ErrorViewModel'].includes(className)) return;
+        const classMatch = text.match(/\b(?:class|record|struct|interface)\s+([A-Za-z0-9_]+)\b/);
+        const className = classMatch ? classMatch[1] : path.basename(document.fileName, '.cs');
+        if (!className || ['AssemblyInfo', 'ApplicationDbContext', 'ErrorViewModel'].includes(className)) return;
 
         const store = this.storeManager.getStore();
         if (!store) return;
@@ -83,8 +87,8 @@ export class SaveInterceptor {
         const route = `/api/${className.toLowerCase()}`;
         const existing = store.endpoints[route];
 
-        const newProperties = this.extractProperties(text);
-        if (Object.keys(newProperties).length === 0) return;
+        const newMembers = this.extractMembers(text);
+        if (Object.keys(newMembers).length === 0) return;
 
         const updatedContract: Partial<EndpointContract> = {
             route: route,
@@ -94,8 +98,8 @@ export class SaveInterceptor {
             actionName: 'Post',
             httpMethod: 'POST',
             rawCode: text,
-            properties: newProperties,
-            impactedConsumers: existing?.impactedConsumers || [`${className}ConsumerClient`],
+            properties: newMembers,
+            impactedConsumers: existing?.impactedConsumers || [`${className}ConsumerModule`],
             status: 'IN_SYNC'
         };
 
@@ -104,13 +108,13 @@ export class SaveInterceptor {
 
     public async forceAcceptBaseline(document: vscode.TextDocument) {
         const text = document.getText();
-        const classMatch = text.match(/\b(?:class|record)\s+([A-Za-z0-9_]+)\b/);
-        if (!classMatch) {
-            vscode.window.showErrorMessage('CodeScout: Could not locate DTO/Model class name in document.');
+        const classMatch = text.match(/\b(?:class|record|struct|interface)\s+([A-Za-z0-9_]+)\b/);
+        const className = classMatch ? classMatch[1] : path.basename(document.fileName, '.cs');
+        if (!className) {
+            vscode.window.showErrorMessage('CodeScout: Could not locate class or filename in document.');
             return;
         }
 
-        const className = classMatch[1];
         const store = this.storeManager.getStore();
         if (!store) {
             vscode.window.showErrorMessage('CodeScout: No .codescout/contract.json baseline found in workspace.');
@@ -127,7 +131,7 @@ export class SaveInterceptor {
             }
         }
 
-        const newProperties = this.extractProperties(text);
+        const newMembers = this.extractMembers(text);
 
         const updatedContract: Partial<EndpointContract> = {
             route: targetRoute,
@@ -137,8 +141,8 @@ export class SaveInterceptor {
             actionName: 'Post',
             httpMethod: 'POST',
             rawCode: text,
-            properties: newProperties,
-            impactedConsumers: store.endpoints[targetRoute]?.impactedConsumers || [`${className}ConsumerClient`]
+            properties: newMembers,
+            impactedConsumers: store.endpoints[targetRoute]?.impactedConsumers || [`${className}ConsumerModule`]
         };
 
         const success = this.storeManager.promoteContract(targetRoute, updatedContract, !isNew);
@@ -162,10 +166,10 @@ export class SaveInterceptor {
 
     public async revertToBaseline(document: vscode.TextDocument) {
         const text = document.getText();
-        const classMatch = text.match(/\b(?:class|record)\s+([A-Za-z0-9_]+)\b/);
-        if (!classMatch) return;
+        const classMatch = text.match(/\b(?:class|record|struct|interface)\s+([A-Za-z0-9_]+)\b/);
+        const className = classMatch ? classMatch[1] : path.basename(document.fileName, '.cs');
+        if (!className) return;
 
-        const className = classMatch[1];
         const contract = this.storeManager.getContractForDto(className);
 
         let safeCode: string | null = null;
@@ -201,27 +205,54 @@ export class SaveInterceptor {
         vscode.window.showInformationMessage(`🛡️ CodeScout: Reverted '${className}' to approved baseline (${versionLabel}).`);
     }
 
-    private extractProperties(text: string): { [name: string]: PropertyDef } {
-        const properties: { [name: string]: PropertyDef } = {};
+    private extractMembers(text: string): { [name: string]: PropertyDef } {
+        const members: { [name: string]: PropertyDef } = {};
         const lines = text.split(/\r?\n/);
+        const keywords = new Set([
+            'return', 'throw', 'using', 'namespace', 'class', 'struct', 'interface', 'enum',
+            'record', 'if', 'else', 'while', 'for', 'foreach', 'switch', 'case', 'break',
+            'continue', 'default', 'new', 'public', 'private', 'protected', 'internal',
+            'static', 'void', 'async', 'await', 'get', 'set', 'init', 'true', 'false', 'null'
+        ]);
 
         for (let i = 0; i < lines.length; i++) {
-            const line = lines[i];
-            const propMatch = line.match(/^\s*public\s+(?:(?:virtual|override|required|new|readonly)\s+)*([A-Za-z0-9_<>?\[\], ]+?)\s+([A-Za-z0-9_]+)\s*(?:\{|=>)/);
+            const line = lines[i].trim();
+            if (!line || line.startsWith('//') || line.startsWith('/*') || line.startsWith('*')) {
+                continue;
+            }
+
+            // 1. Property: [access] [mods] <Type> <Name> { ... } or => ...
+            const propMatch = line.match(/^(?:public|private|protected|internal)?\s*(?:(?:virtual|override|required|new|readonly|static)\s+)*([A-Za-z0-9_<>?\[\], ]+?)\s+([A-Za-z0-9_]+)\s*(?:\{|=>)/);
             if (propMatch) {
                 const pType = propMatch[1].trim();
                 const pName = propMatch[2].trim();
-                if (!line.includes(`(${pName}`) && !line.includes(`${pName}(`)) {
-                    properties[pName] = {
+                if (!keywords.has(pType.toLowerCase()) && !keywords.has(pName.toLowerCase()) && !line.includes(`(${pName}`) && !line.includes(`${pName}(`)) {
+                    members[pName] = {
                         name: pName,
                         type: pType,
                         isNullable: pType.includes('?'),
+                        lineNumber: i + 1
+                    };
+                    continue;
+                }
+            }
+
+            // 2. Field / Variable: [access] [mods] <Type> <Name> [= ...]; or ;
+            const varMatch = line.match(/^(?:public|private|protected|internal)?\s*(?:(?:readonly|static|volatile|const)\s+)*([A-Za-z0-9_<>?\[\]]+)\s+([A-Za-z0-9_]+)\s*(?:=[\s\S]*?;|;)/);
+            if (varMatch) {
+                const vType = varMatch[1].trim();
+                const vName = varMatch[2].trim();
+                if (!keywords.has(vType.toLowerCase()) && !keywords.has(vName.toLowerCase()) && !line.includes(`(${vName}`) && !line.includes(`${vName}(`)) {
+                    members[vName] = {
+                        name: vName,
+                        type: vType,
+                        isNullable: vType.includes('?'),
                         lineNumber: i + 1
                     };
                 }
             }
         }
 
-        return properties;
+        return members;
     }
 }

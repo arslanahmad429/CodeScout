@@ -57,22 +57,80 @@ class ProjectInitializer {
             if (!fs.existsSync(hooksDir)) {
                 fs.mkdirSync(hooksDir, { recursive: true });
             }
-            // 1. contract.json and contracts.json (clean, empty baseline)
+            // 1. Scan folder for existing C# files and baseline their members (variables & properties)
+            const csFiles = ProjectInitializer.scanForCSharpFiles(folderPath, 150);
+            const endpoints = {};
+            for (const file of csFiles) {
+                try {
+                    const content = fs.readFileSync(file, 'utf-8');
+                    const classMatch = content.match(/\b(?:class|record|struct|interface)\s+([A-Za-z0-9_]+)\b/);
+                    const className = classMatch ? classMatch[1] : path.basename(file, '.cs');
+                    if (!className)
+                        continue;
+                    const members = ProjectInitializer.extractMembers(content);
+                    if (Object.keys(members).length > 0) {
+                        const route = `/api/${className.toLowerCase()}`;
+                        endpoints[route] = {
+                            route: route,
+                            httpMethod: 'POST',
+                            serviceName: `${className}Service`,
+                            controllerName: className,
+                            actionName: 'Post',
+                            dtoName: className,
+                            returnType: 'IActionResult',
+                            version: 'v1.0',
+                            rawCode: content,
+                            parameters: {},
+                            properties: members,
+                            impactedConsumers: [`${className}ConsumerModule`],
+                            status: 'IN_SYNC'
+                        };
+                    }
+                }
+                catch {
+                    // Ignore read error
+                }
+            }
             const initialStore = {
                 schemaVersion: "1.0.0",
                 projectName: path.basename(folderPath),
                 lastSyncTimestamp: new Date().toISOString(),
-                endpoints: {},
+                endpoints: endpoints,
                 consumerTopology: []
             };
             const jsonText = JSON.stringify(initialStore, null, 2);
             const contractPath = path.join(codescoutDir, 'contract.json');
+            // If contract.json does not exist or has empty endpoints, write discovered baseline
             if (!fs.existsSync(contractPath)) {
                 fs.writeFileSync(contractPath, jsonText, 'utf-8');
+            }
+            else {
+                try {
+                    const existing = JSON.parse(fs.readFileSync(contractPath, 'utf-8'));
+                    if (!existing.endpoints || Object.keys(existing.endpoints).length === 0) {
+                        existing.endpoints = endpoints;
+                        fs.writeFileSync(contractPath, JSON.stringify(existing, null, 2), 'utf-8');
+                    }
+                }
+                catch {
+                    fs.writeFileSync(contractPath, jsonText, 'utf-8');
+                }
             }
             const contractsPath = path.join(codescoutDir, 'contracts.json');
             if (!fs.existsSync(contractsPath)) {
                 fs.writeFileSync(contractsPath, jsonText, 'utf-8');
+            }
+            else {
+                try {
+                    const existing = JSON.parse(fs.readFileSync(contractsPath, 'utf-8'));
+                    if (!existing.endpoints || Object.keys(existing.endpoints).length === 0) {
+                        existing.endpoints = endpoints;
+                        fs.writeFileSync(contractsPath, JSON.stringify(existing, null, 2), 'utf-8');
+                    }
+                }
+                catch {
+                    fs.writeFileSync(contractsPath, jsonText, 'utf-8');
+                }
             }
             // 2. codescout-agent-guard.yml (GitHub Actions workflow and AI Agent Directive)
             const ymlPath = path.join(codescoutDir, 'codescout-agent-guard.yml');
@@ -241,14 +299,13 @@ Write-Host "CodeScout Git hooks active! Pre-commit verification is now enabled."
 `;
             fs.writeFileSync(installPs1Path, installPs1Content, 'utf-8');
             // 8. hooks/install-hooks.bat
-            const installBatPath = path.join(hooksDir, 'install-hooks.bat');
             const installBatContent = `@echo off
 echo [CodeScout] Configuring Git to use .codescout/hooks...
 git config core.hooksPath .codescout/hooks
 echo [CodeScout] Git hooks active! Pre-commit contract verification enabled.
 pause
 `;
-            fs.writeFileSync(installBatPath, installBatContent, 'utf-8');
+            fs.writeFileSync(path.join(hooksDir, 'install-hooks.bat'), installBatContent, 'utf-8');
             // 9. README.md
             const readmePath = path.join(codescoutDir, 'README.md');
             const readmeContent = `# CodeScout Workspace Directory (.codescout)
@@ -268,12 +325,6 @@ This directory contains all sovereign configuration, API contract baselines, Git
 | **\`hooks/pre-commit\`** | Git pre-commit intercept hook to block breaking mutations before commit. |
 | **\`hooks/install-hooks.ps1\`** | PowerShell script to enable \`core.hooksPath .codescout/hooks\`. |
 | **\`hooks/install-hooks.bat\`** | Windows batch installer for Git hooks. |
-
-## How It Works
-
-1. **Clean Baseline**: Projects start with an empty \`"endpoints": {}\` dictionary, ensuring zero false-positive errors on existing code.
-2. **Contract Snapshotting**: When you save with \`Ctrl + Alt + S\` in VS Code, CodeScout snapshots active DTO schemas into \`contract.json\`.
-3. **AI Agent Guard**: Before an AI agent or developer commits or pushes, \`agent-verify.ps1\` inspects the code to guarantee backwards compatibility.
 `;
             fs.writeFileSync(readmePath, readmeContent, 'utf-8');
             return true;
@@ -282,6 +333,77 @@ This directory contains all sovereign configuration, API contract baselines, Git
             console.error('[CodeScout] Failed to initialize project:', err);
             return false;
         }
+    }
+    static scanForCSharpFiles(dir, maxFiles = 100, results = []) {
+        if (!fs.existsSync(dir))
+            return results;
+        try {
+            const entries = fs.readdirSync(dir, { withFileTypes: true });
+            for (const entry of entries) {
+                if (results.length >= maxFiles)
+                    break;
+                const fullPath = path.join(dir, entry.name);
+                if (entry.isDirectory()) {
+                    if (['bin', 'obj', '.git', 'node_modules', '.vscode', 'out'].includes(entry.name)) {
+                        continue;
+                    }
+                    ProjectInitializer.scanForCSharpFiles(fullPath, maxFiles, results);
+                }
+                else if (entry.isFile() && entry.name.toLowerCase().endsWith('.cs')) {
+                    results.push(fullPath);
+                }
+            }
+        }
+        catch {
+            // Ignore folder read errors
+        }
+        return results;
+    }
+    static extractMembers(text) {
+        const members = {};
+        const lines = text.split(/\r?\n/);
+        const keywords = new Set([
+            'return', 'throw', 'using', 'namespace', 'class', 'struct', 'interface', 'enum',
+            'record', 'if', 'else', 'while', 'for', 'foreach', 'switch', 'case', 'break',
+            'continue', 'default', 'new', 'public', 'private', 'protected', 'internal',
+            'static', 'void', 'async', 'await', 'get', 'set', 'init', 'true', 'false', 'null'
+        ]);
+        for (let i = 0; i < lines.length; i++) {
+            const line = lines[i].trim();
+            if (!line || line.startsWith('//') || line.startsWith('/*') || line.startsWith('*')) {
+                continue;
+            }
+            // 1. Property: [access] [mods] <Type> <Name> { ... } or => ...
+            const propMatch = line.match(/^(?:public|private|protected|internal)?\s*(?:(?:virtual|override|required|new|readonly|static)\s+)*([A-Za-z0-9_<>?\[\], ]+?)\s+([A-Za-z0-9_]+)\s*(?:\{|=>)/);
+            if (propMatch) {
+                const pType = propMatch[1].trim();
+                const pName = propMatch[2].trim();
+                if (!keywords.has(pType.toLowerCase()) && !keywords.has(pName.toLowerCase()) && !line.includes(`(${pName}`) && !line.includes(`${pName}(`)) {
+                    members[pName] = {
+                        name: pName,
+                        type: pType,
+                        isNullable: pType.includes('?'),
+                        lineNumber: i + 1
+                    };
+                    continue;
+                }
+            }
+            // 2. Field / Variable: [access] [mods] <Type> <Name> [= ...]; or ;
+            const varMatch = line.match(/^(?:public|private|protected|internal)?\s*(?:(?:readonly|static|volatile|const)\s+)*([A-Za-z0-9_<>?\[\]]+)\s+([A-Za-z0-9_]+)\s*(?:=[\s\S]*?;|;)/);
+            if (varMatch) {
+                const vType = varMatch[1].trim();
+                const vName = varMatch[2].trim();
+                if (!keywords.has(vType.toLowerCase()) && !keywords.has(vName.toLowerCase()) && !line.includes(`(${vName}`) && !line.includes(`${vName}(`)) {
+                    members[vName] = {
+                        name: vName,
+                        type: vType,
+                        isNullable: vType.includes('?'),
+                        lineNumber: i + 1
+                    };
+                }
+            }
+        }
+        return members;
     }
 }
 exports.ProjectInitializer = ProjectInitializer;
