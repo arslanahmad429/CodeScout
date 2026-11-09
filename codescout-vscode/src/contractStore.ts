@@ -14,24 +14,55 @@ export class ContractStoreManager {
         this.setupWatcher();
     }
 
-    public discoverContractsFile(): string | null {
-        if (!vscode.workspace.workspaceFolders || vscode.workspace.workspaceFolders.length === 0) {
-            return null;
-        }
-
-        for (const folder of vscode.workspace.workspaceFolders) {
-            const candidatePath = path.join(folder.uri.fsPath, '.codescout', 'contracts.json');
-            if (fs.existsSync(candidatePath)) {
-                this.contractsFilePath = candidatePath;
-                this.loadBaseline();
-                return candidatePath;
+    public discoverContractsFile(fromDocumentUri?: vscode.Uri): string | null {
+        // Strategy 1: Walk upwards from the active text document (if provided)
+        if (fromDocumentUri && fromDocumentUri.scheme === 'file') {
+            let currentDir = path.dirname(fromDocumentUri.fsPath);
+            for (let i = 0; i < 6; i++) {
+                const candidate = path.join(currentDir, '.codescout', 'contracts.json');
+                if (fs.existsSync(candidate)) {
+                    this.contractsFilePath = candidate;
+                    this.loadBaseline();
+                    return candidate;
+                }
+                const parent = path.dirname(currentDir);
+                if (parent === currentDir) break;
+                currentDir = parent;
             }
         }
 
-        // Default to first workspace folder
-        const defaultFolder = vscode.workspace.workspaceFolders[0].uri.fsPath;
-        this.contractsFilePath = path.join(defaultFolder, '.codescout', 'contracts.json');
-        return this.contractsFilePath;
+        // Strategy 2: Check workspace folders and common subdirectories
+        if (vscode.workspace.workspaceFolders && vscode.workspace.workspaceFolders.length > 0) {
+            for (const folder of vscode.workspace.workspaceFolders) {
+                const root = folder.uri.fsPath;
+                const candidates = [
+                    path.join(root, '.codescout', 'contracts.json'),
+                    path.join(root, 'CodeScout', '.codescout', 'contracts.json'),
+                    path.join(root, 'codescout', '.codescout', 'contracts.json'),
+                ];
+                for (const candidate of candidates) {
+                    if (fs.existsSync(candidate)) {
+                        this.contractsFilePath = candidate;
+                        this.loadBaseline();
+                        return candidate;
+                    }
+                }
+            }
+        }
+
+        // Strategy 3: Fast async findFiles search
+        vscode.workspace.findFiles('**/.codescout/contracts.json', '**/node_modules/**', 1).then((files) => {
+            if (files && files.length > 0) {
+                this.contractsFilePath = files[0].fsPath;
+                this.loadBaseline();
+            }
+        });
+
+        if (this.contractsFilePath && fs.existsSync(this.contractsFilePath)) {
+            return this.contractsFilePath;
+        }
+
+        return null;
     }
 
     public loadBaseline(): ContractStore | null {
@@ -52,9 +83,14 @@ export class ContractStoreManager {
 
     public getStore(): ContractStore | null {
         if (!this.store) {
+            this.discoverContractsFile();
             this.loadBaseline();
         }
         return this.store;
+    }
+
+    public getContractsFilePath(): string | null {
+        return this.contractsFilePath;
     }
 
     public getContractForDto(dtoName: string): EndpointContract | null {
@@ -113,7 +149,13 @@ export class ContractStoreManager {
 
     private setupWatcher() {
         const watcher = vscode.workspace.createFileSystemWatcher('**/.codescout/contracts.json');
-        watcher.onDidChange(() => this.loadBaseline());
-        watcher.onDidCreate(() => this.loadBaseline());
+        watcher.onDidChange((e) => {
+            this.contractsFilePath = e.fsPath;
+            this.loadBaseline();
+        });
+        watcher.onDidCreate((e) => {
+            this.contractsFilePath = e.fsPath;
+            this.loadBaseline();
+        });
     }
 }

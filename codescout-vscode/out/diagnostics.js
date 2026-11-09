@@ -47,6 +47,8 @@ class DiagnosticsManager {
         if (document.languageId !== 'csharp') {
             return null;
         }
+        // Dynamically resolve contracts.json relative to active document if needed
+        this.storeManager.discoverContractsFile(document.uri);
         const store = this.storeManager.getStore();
         const result = await this.evaluator.evaluateDocument(document, store);
         this.latestResults.set(document.uri.toString(), result);

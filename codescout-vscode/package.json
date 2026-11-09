@@ -22,8 +22,14 @@
     "invariants"
   ],
   "activationEvents": [
+    "onStartupFinished",
     "onLanguage:csharp",
-    "workspaceContains:**/.codescout/contracts.json"
+    "onView:codescoutContractsView",
+    "onCommand:codescout.analyzeInvariants",
+    "onCommand:codescout.showBlastRadius",
+    "onCommand:codescout.forceAcceptBaseline",
+    "onCommand:codescout.revertBaseline",
+    "onCommand:codescout.openContractsJson"
   ],
   "main": "./out/extension.js",
   "contributes": {
