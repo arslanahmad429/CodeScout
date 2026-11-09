@@ -762,6 +762,10 @@
         let activeFile = 'OrderDto.cs';
         let initialOrderCode = `@Html.Raw(Model.RawCode.Replace("`", "\\`"))`;
         let lastValidationData = null;
+        let isSwitchingFile = false;
+        let isBillingSynchronized = false;
+
+        const initialBillingCode = `// BillingService Consumer Contract\n// STRICT REQUIREMENT: OrderDto.Amount (decimal) is required to process Visa/Mastercard payments!\n\npublic class BillingService\n{\n    public async Task ProcessPayment(OrderDto order)\n    {\n        // If 'Amount' is missing or mutated to string, this will throw NullReferenceException!\n        decimal charge = order.Amount;\n        await PaymentGateway.ChargeAsync(order.OrderId, charge);\n    }\n}`;
 
         // Virtual Filesystem in Mini VS Code
         const virtualFiles = {
@@ -772,7 +776,7 @@
             },
             'BillingService.cs': {
                 language: 'csharp',
-                code: `// BillingService Consumer Contract\n// STRICT REQUIREMENT: OrderDto.Amount (decimal) is required to process Visa/Mastercard payments!\n\npublic class BillingService\n{\n    public async Task ProcessPayment(OrderDto order)\n    {\n        // If 'Amount' is missing or mutated to string, this will throw NullReferenceException!\n        decimal charge = order.Amount;\n        await PaymentGateway.ChargeAsync(order.OrderId, charge);\n    }\n}`,
+                code: initialBillingCode,
                 readOnly: false // Enabled: Developers can synchronize consumer code directly!
             },
             'MobileAppClient.json': {
@@ -821,6 +825,8 @@
 
             // Listen to real-time keystrokes (debounced 250ms)
             editorInstance.onDidChangeModelContent(() => {
+                if (isSwitchingFile) return; // Ignore programmatic setValue from tab switches!
+
                 const currentVal = editorInstance.getValue();
                 virtualFiles[activeFile].code = currentVal;
                 showDirtyState(true);
@@ -828,6 +834,7 @@
                 clearTimeout(debounceTimer);
                 debounceTimer = setTimeout(() => {
                     if (activeFile === 'OrderDto.cs') {
+                        isBillingSynchronized = false; // Reset consumer sync state when DTO is edited
                         validateActiveBuffer();
                     } else if (activeFile === 'BillingService.cs') {
                         checkCrossModuleHarmony();
@@ -872,15 +879,19 @@
         function switchOpenFile(fileName) {
             if (activeFile === fileName) return;
 
-            // Save active code buffer if OrderDto
-            if (activeFile === 'OrderDto.cs') {
-                virtualFiles['OrderDto.cs'].code = editorInstance.getValue();
+            // 1. Flag isSwitchingFile to suppress model change events during tab switch
+            isSwitchingFile = true;
+            clearTimeout(debounceTimer);
+
+            // 2. Save active code buffer for previous active file
+            if (editorInstance) {
+                virtualFiles[activeFile].code = editorInstance.getValue();
             }
 
             activeFile = fileName;
             const fileData = virtualFiles[fileName];
 
-            // Update UI tabs
+            // 3. Update UI tabs and tree highlights
             document.querySelectorAll('.editor-tab').forEach(t => t.classList.remove('active'));
             document.querySelectorAll('.file-tree-item').forEach(i => i.classList.remove('active'));
 
@@ -900,7 +911,7 @@
             document.getElementById('breadcrumbActiveFile').innerText = fileName;
             document.getElementById('statusbarLanguage').innerText = fileData.language === 'csharp' ? 'C#' : 'JSON';
 
-            // Set content in Monaco
+            // 4. Set content in Monaco
             monaco.editor.setModelLanguage(editorInstance.getModel(), fileData.language);
             editorInstance.setValue(fileData.code);
             editorInstance.updateOptions({ readOnly: fileData.readOnly });
@@ -908,9 +919,14 @@
             if (fileName === 'OrderDto.cs') {
                 validateActiveBuffer();
             } else {
-                // Clear markers when viewing read-only reference files
+                // Clear markers when viewing consumer / read-only reference files
                 monaco.editor.setModelMarkers(editorInstance.getModel(), "codescout", []);
             }
+
+            // Release switching suppression flag after editor finishes loading
+            setTimeout(() => {
+                isSwitchingFile = false;
+            }, 80);
         }
 
         // Real-Time Telemetry Call to ASP.NET Core Engine
@@ -1061,10 +1077,21 @@
 
         function handleSaveAttempt() {
             // Save active buffer content
-            virtualFiles[activeFile].code = editorInstance.getValue();
+            if (editorInstance) {
+                virtualFiles[activeFile].code = editorInstance.getValue();
+            }
 
-            // If violations exist on save, show Top Dialog with Blast Radius & Choices
+            // If violations exist on save, check if developer harmonized the consumers
             if (lastValidationData && lastValidationData.hasViolation) {
+                if (isBillingSynchronized) {
+                    // Developer explicitly synchronized BillingService to match the new DTO!
+                    approveAndPromoteContract(true);
+                    closeWarningDialog();
+                    showSaveToast('success', 'All Modules Synchronized', 'File saved and .codescout/contracts.json updated with approved baseline.');
+                    return;
+                }
+
+                // Invariant violations still exist and consumers are broken: show Top Dialog with Blast Radius & Choices
                 showWarningDialog(lastValidationData);
                 showSaveToast('warning', 'Save Intercepted', 'Contract invariants breached. Choose Revert or Force Accept.');
             } else {
@@ -1153,35 +1180,63 @@
 
         // Cross-Module Harmonization: Checks if consumer code is updated to match DTO
         function checkCrossModuleHarmony() {
+            // ONLY execute when the user is actively typing in BillingService.cs
+            if (activeFile !== 'BillingService.cs') return;
+
             const orderCode = virtualFiles['OrderDto.cs'].code;
             const billingCode = virtualFiles['BillingService.cs'].code;
 
-            // Extract property names declared in OrderDto
-            const propRegex = /public\s+[^\s]+\s+([a-zA-Z0-9_]+)\s*\{\s*get;\s*set;\s*\}/g;
-            const dtoProps = [];
+            // If BillingService code has NOT been modified from initial code, it is not synchronized yet
+            if (billingCode.trim() === initialBillingCode.trim()) {
+                isBillingSynchronized = false;
+                markNode("nodeBillingService", "CRITICAL", true);
+                return;
+            }
+
+            // Extract property names and types declared in OrderDto
+            const propRegex = /public\s+([^\s]+)\s+([a-zA-Z0-9_]+)\s*\{\s*get;\s*set;\s*\}/g;
+            const dtoProps = {};
             let match;
             while ((match = propRegex.exec(orderCode)) !== null) {
-                dtoProps.push(match[1]);
+                dtoProps[match[2]] = match[1];
             }
 
-            // Extract order.<Property> references in BillingService
-            const consumerAccessRegex = /order\.([a-zA-Z0-9_]+)/g;
-            const referencedProps = [];
-            while ((match = consumerAccessRegex.exec(billingCode)) !== null) {
-                referencedProps.push(match[1]);
-            }
+            // Check if BillingService is updated to match the changes made to OrderDto
+            let harmonious = false;
 
-            // Check if every referenced property in BillingService exists in OrderDto
-            const allSatisfied = referencedProps.length > 0 && referencedProps.every(p => dtoProps.includes(p));
-
-            if (allSatisfied) {
-                markNode("nodeBillingService", "IN-SYNC", false);
-                
-                // If OrderDto had violations, but BillingService has now been synchronized with it
-                if (lastValidationData && lastValidationData.hasViolation) {
-                    showSaveToast('success', 'Harmonious Sync Detected', 'BillingService synchronized with OrderDto! Updating contracts.json baseline...');
-                    forceApproveFromDialog();
+            if (dtoProps["Amount"] === "string") {
+                // If Amount was mutated to string, BillingService is harmonious if it handles string or converts it
+                if (billingCode.includes("string charge") || 
+                    billingCode.includes("decimal.Parse") || 
+                    billingCode.includes("Convert.ToDecimal")) {
+                    harmonious = true;
                 }
+            } else if (dtoProps["TotalAmount"]) {
+                // If Amount was renamed to TotalAmount, BillingService is harmonious if it accesses order.TotalAmount
+                if (billingCode.includes("order.TotalAmount")) {
+                    harmonious = true;
+                }
+            } else if (dtoProps["Amount"] === "decimal") {
+                // Normal decimal Amount
+                if (billingCode.includes("order.Amount")) {
+                    harmonious = true;
+                }
+            }
+
+            if (harmonious) {
+                isBillingSynchronized = true;
+                markNode("nodeBillingService", "OK", false);
+                showSaveToast('success', 'BillingService Synchronized', 'Consumer signature aligned! Press Ctrl+S to save changes to baseline.');
+                document.getElementById('statusbarSentryText').innerText = "CodeScout: BillingService Harmonized (Press Ctrl+S to save)";
+
+                // Update dialog text without saving automatically
+                const summaryEl = document.getElementById('dlgViolationSummary');
+                if (summaryEl) {
+                    summaryEl.innerHTML = "<span class='text-success fw-bold'><i class='bi bi-check-circle me-1'></i> BillingService.cs is synchronized!</span> All modules in harmony. Press <strong>Ctrl+S</strong> to save.";
+                }
+            } else {
+                isBillingSynchronized = false;
+                markNode("nodeBillingService", "CRITICAL", true);
             }
         }
 
