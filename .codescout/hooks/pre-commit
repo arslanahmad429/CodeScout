@@ -1,21 +1,18 @@
 #!/bin/sh
-# CodeScout Pre-Commit Hook
-# Automatically blocks Git commits that violate API contract invariants (CS-ERR-001 to CS-ERR-007)
+# CodeScout Pre-Commit Intercept Hook
+# Intercepts any human or AI agent commit that violates contract invariants.
 
-RESPONSE=$(curl -s -X POST http://localhost:5055/api/codescout/verify-staged -H "Content-Type: application/json" --connect-timeout 2)
-
-if [ $? -eq 0 ] && [ -n "$RESPONSE" ]; then
-    CAN_COMMIT=$(echo "$RESPONSE" | grep -o '"canCommit":[^,}]*' | cut -d':' -f2 | tr -d ' ')
-    if [ "$CAN_COMMIT" = "false" ]; then
-        echo ""
-        echo "==========================================================="
-        echo " [CodeScout] BLOCKED: Breaking API Contract Violation!    "
-        echo "==========================================================="
-        echo "$RESPONSE"
-        echo ""
-        echo "Aborting commit. Review violations or approve baseline in CodeScout."
-        exit 1
+if command -v powershell.exe >/dev/null 2>&1; then
+    powershell.exe -ExecutionPolicy Bypass -File "$PWD/.codescout/agent-verify.ps1"
+    EXIT_CODE=$?
+    if [ $EXIT_CODE -ne 0 ]; then
+        exit $EXIT_CODE
     fi
-    echo "[CodeScout] Invariant check passed: Clean."
+elif [ -f "$PWD/.codescout/agent-verify.sh" ]; then
+    sh "$PWD/.codescout/agent-verify.sh"
+    EXIT_CODE=$?
+    if [ $EXIT_CODE -ne 0 ]; then
+        exit $EXIT_CODE
+    fi
 fi
 exit 0

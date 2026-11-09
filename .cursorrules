@@ -1,0 +1,6 @@
+# CodeScout Invariant Guard for Cursor
+# Read and follow AGENTS.md before making any code edits to Controllers or DTOs.
+You are operating in a CodeScout-monitored repository.
+1. Check `.codescout/contracts.json` before modifying any C# DTO or Controller.
+2. Invariants CS-ERR-001 through CS-ERR-007 are strictly enforced. Never delete or mutate existing contract properties.
+3. Always verify changes using `.codescout/agent-verify.ps1` or `.codescout/agent-verify.sh`.
