@@ -1,0 +1,20 @@
+name: CodeScout Invariant Guard
+
+on:
+  pull_request:
+    branches: [ main ]
+  push:
+    branches: [ main ]
+
+jobs:
+  verify-contracts:
+    name: Verify API Contract Invariants
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Run CodeScout Agent Intercept Guard
+        run: |
+          chmod +x .codescout/agent-verify.sh
+          bash .codescout/agent-verify.sh
