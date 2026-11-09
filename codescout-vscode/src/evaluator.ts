@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import * as http from 'http';
-import { ContractStore, EndpointContract, InvariantViolation, ValidationResult, PropertyDef } from './types';
+import { ContractStore, EndpointContract, InvariantViolation, ValidationResult } from './types';
 
 export class InvariantEvaluator {
     constructor(private serverUrl: string = 'http://localhost:5055') {}
@@ -10,9 +10,46 @@ export class InvariantEvaluator {
         const config = vscode.workspace.getConfiguration('codescout');
         const customUrl = config.get<string>('serverUrl') || this.serverUrl;
 
-        // 1. Try Roslyn Server API first if available
+        // Default clean result (0 violations)
+        const cleanResult: ValidationResult = {
+            activeRoute: '',
+            hasViolation: false,
+            violations: [],
+            impactedServices: []
+        };
+
+        // If no baseline exists, or if endpoints dictionary is empty:
+        // ZERO ERRORS on clean / existing projects!
+        if (!baselineStore || !baselineStore.endpoints || Object.keys(baselineStore.endpoints).length === 0) {
+            return cleanResult;
+        }
+
+        // Find C# class declaration in document
+        const classMatch = text.match(/\bclass\s+([A-Za-z0-9_]+)\b/);
+        if (!classMatch) {
+            return cleanResult;
+        }
+
+        const className = classMatch[1];
+        let baselineEndpoint: EndpointContract | null = null;
+
+        for (const route in baselineStore.endpoints) {
+            const ep = baselineStore.endpoints[route];
+            if (ep.dtoName && ep.dtoName.toLowerCase() === className.toLowerCase()) {
+                baselineEndpoint = ep;
+                break;
+            }
+        }
+
+        // If this class is NOT tracked in this project's contracts.json:
+        // Do NOT flag any errors or false positives!
+        if (!baselineEndpoint) {
+            return cleanResult;
+        }
+
+        // 1. Try Roslyn Server API first if available, passing the exact route
         try {
-            const apiResult = await this.queryRoslynApi(customUrl, text);
+            const apiResult = await this.queryRoslynApi(customUrl, baselineEndpoint.route, text);
             if (apiResult) {
                 return apiResult;
             }
@@ -20,14 +57,14 @@ export class InvariantEvaluator {
             // Roslyn server offline, fall back to native offline parser
         }
 
-        // 2. Offline Static Invariant Parser
-        return this.evaluateOffline(document, text, baselineStore);
+        // 2. Offline Invariant Evaluation against the matching baseline endpoint
+        return this.evaluateOffline(document, text, baselineEndpoint);
     }
 
-    private queryRoslynApi(url: string, codeText: string): Promise<ValidationResult | null> {
+    private queryRoslynApi(url: string, route: string, codeText: string): Promise<ValidationResult | null> {
         return new Promise((resolve) => {
             const payload = JSON.stringify({
-                route: '/api/orders/checkout',
+                route: route,
                 codeText: codeText
             });
 
@@ -71,38 +108,17 @@ export class InvariantEvaluator {
         });
     }
 
-    private evaluateOffline(document: vscode.TextDocument, text: string, store: ContractStore | null): ValidationResult {
+    private evaluateOffline(document: vscode.TextDocument, text: string, baselineEndpoint: EndpointContract): ValidationResult {
         const result: ValidationResult = {
-            activeRoute: '/api/orders/checkout',
+            activeRoute: baselineEndpoint.route,
             hasViolation: false,
             violations: [],
             impactedServices: []
         };
 
-        if (!store || !store.endpoints) {
-            return result;
-        }
+        const className = baselineEndpoint.dtoName;
 
-        // Detect DTO class in document
-        const classMatch = text.match(/\bclass\s+([A-Za-z0-9_]+)\b/);
-        if (!classMatch) return result;
-
-        const className = classMatch[1];
-        let baselineEndpoint: EndpointContract | null = null;
-
-        for (const r in store.endpoints) {
-            if (store.endpoints[r].dtoName === className) {
-                baselineEndpoint = store.endpoints[r];
-                break;
-            }
-        }
-
-        if (!baselineEndpoint) return result;
-
-        result.activeRoute = baselineEndpoint.route;
-
-        // Parse properties in the document
-        // public <type> <name> { get; set; }
+        // Parse properties declared in current document: public <type> <name> { get; set; }
         const propRegex = /public\s+([A-Za-z0-9_<>?]+)\s+([A-Za-z0-9_]+)\s*\{\s*get;\s*set;\s*\}/g;
         const candidateProps: { [name: string]: { type: string; line: number } } = {};
         let match: RegExpExecArray | null;
@@ -114,7 +130,7 @@ export class InvariantEvaluator {
             candidateProps[pName] = { type: pType, line: pos.line + 1 };
         }
 
-        // Check against baseline properties
+        // Compare against baseline properties
         for (const propName in baselineEndpoint.properties) {
             const baseProp = baselineEndpoint.properties[propName];
 

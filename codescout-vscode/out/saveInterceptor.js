@@ -92,10 +92,12 @@ class SaveInterceptor {
             vscode.window.showErrorMessage('CodeScout: No .codescout/contracts.json baseline found in workspace.');
             return;
         }
-        let targetRoute = '/api/orders/checkout';
+        let targetRoute = `/api/${className.toLowerCase()}`;
+        let isNew = true;
         for (const r in store.endpoints) {
-            if (store.endpoints[r].dtoName === className) {
+            if (store.endpoints[r].dtoName && store.endpoints[r].dtoName.toLowerCase() === className.toLowerCase()) {
                 targetRoute = r;
+                isNew = false;
                 break;
             }
         }
@@ -115,13 +117,22 @@ class SaveInterceptor {
             };
         }
         const updatedContract = {
+            route: targetRoute,
+            dtoName: className,
+            serviceName: className,
+            httpMethod: 'POST',
             rawCode: text,
             properties: newProperties,
-            dtoName: className
+            impactedConsumers: store.endpoints[targetRoute]?.impactedConsumers || []
         };
-        const success = this.storeManager.promoteContract(targetRoute, updatedContract, true);
+        const success = this.storeManager.promoteContract(targetRoute, updatedContract, !isNew);
         if (success) {
-            vscode.window.showInformationMessage(`🚀 CodeScout: Contract promoted to new baseline! .codescout/contracts.json updated.`);
+            if (isNew) {
+                vscode.window.showInformationMessage(`🛡️ CodeScout: New contract baseline recorded for '${className}' (${targetRoute}) in .codescout/contracts.json.`);
+            }
+            else {
+                vscode.window.showInformationMessage(`🚀 CodeScout: Contract promoted to new baseline version! .codescout/contracts.json updated.`);
+            }
             // Re-run diagnostics to clear warnings
             await this.diagnostics.updateDiagnostics(document);
         }

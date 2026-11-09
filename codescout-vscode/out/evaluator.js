@@ -44,9 +44,40 @@ class InvariantEvaluator {
         const text = document.getText();
         const config = vscode.workspace.getConfiguration('codescout');
         const customUrl = config.get('serverUrl') || this.serverUrl;
-        // 1. Try Roslyn Server API first if available
+        // Default clean result (0 violations)
+        const cleanResult = {
+            activeRoute: '',
+            hasViolation: false,
+            violations: [],
+            impactedServices: []
+        };
+        // If no baseline exists, or if endpoints dictionary is empty:
+        // ZERO ERRORS on clean / existing projects!
+        if (!baselineStore || !baselineStore.endpoints || Object.keys(baselineStore.endpoints).length === 0) {
+            return cleanResult;
+        }
+        // Find C# class declaration in document
+        const classMatch = text.match(/\bclass\s+([A-Za-z0-9_]+)\b/);
+        if (!classMatch) {
+            return cleanResult;
+        }
+        const className = classMatch[1];
+        let baselineEndpoint = null;
+        for (const route in baselineStore.endpoints) {
+            const ep = baselineStore.endpoints[route];
+            if (ep.dtoName && ep.dtoName.toLowerCase() === className.toLowerCase()) {
+                baselineEndpoint = ep;
+                break;
+            }
+        }
+        // If this class is NOT tracked in this project's contracts.json:
+        // Do NOT flag any errors or false positives!
+        if (!baselineEndpoint) {
+            return cleanResult;
+        }
+        // 1. Try Roslyn Server API first if available, passing the exact route
         try {
-            const apiResult = await this.queryRoslynApi(customUrl, text);
+            const apiResult = await this.queryRoslynApi(customUrl, baselineEndpoint.route, text);
             if (apiResult) {
                 return apiResult;
             }
@@ -54,13 +85,13 @@ class InvariantEvaluator {
         catch {
             // Roslyn server offline, fall back to native offline parser
         }
-        // 2. Offline Static Invariant Parser
-        return this.evaluateOffline(document, text, baselineStore);
+        // 2. Offline Invariant Evaluation against the matching baseline endpoint
+        return this.evaluateOffline(document, text, baselineEndpoint);
     }
-    queryRoslynApi(url, codeText) {
+    queryRoslynApi(url, route, codeText) {
         return new Promise((resolve) => {
             const payload = JSON.stringify({
-                route: '/api/orders/checkout',
+                route: route,
                 codeText: codeText
             });
             const parsed = new URL(`${url}/api/codescout/validate-draft`);
@@ -99,33 +130,15 @@ class InvariantEvaluator {
             req.end();
         });
     }
-    evaluateOffline(document, text, store) {
+    evaluateOffline(document, text, baselineEndpoint) {
         const result = {
-            activeRoute: '/api/orders/checkout',
+            activeRoute: baselineEndpoint.route,
             hasViolation: false,
             violations: [],
             impactedServices: []
         };
-        if (!store || !store.endpoints) {
-            return result;
-        }
-        // Detect DTO class in document
-        const classMatch = text.match(/\bclass\s+([A-Za-z0-9_]+)\b/);
-        if (!classMatch)
-            return result;
-        const className = classMatch[1];
-        let baselineEndpoint = null;
-        for (const r in store.endpoints) {
-            if (store.endpoints[r].dtoName === className) {
-                baselineEndpoint = store.endpoints[r];
-                break;
-            }
-        }
-        if (!baselineEndpoint)
-            return result;
-        result.activeRoute = baselineEndpoint.route;
-        // Parse properties in the document
-        // public <type> <name> { get; set; }
+        const className = baselineEndpoint.dtoName;
+        // Parse properties declared in current document: public <type> <name> { get; set; }
         const propRegex = /public\s+([A-Za-z0-9_<>?]+)\s+([A-Za-z0-9_]+)\s*\{\s*get;\s*set;\s*\}/g;
         const candidateProps = {};
         let match;
@@ -135,7 +148,7 @@ class InvariantEvaluator {
             const pos = document.positionAt(match.index);
             candidateProps[pName] = { type: pType, line: pos.line + 1 };
         }
-        // Check against baseline properties
+        // Compare against baseline properties
         for (const propName in baselineEndpoint.properties) {
             const baseProp = baselineEndpoint.properties[propName];
             // 1. Property Deletion / Renaming (CS-ERR-004)

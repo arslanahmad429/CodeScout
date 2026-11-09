@@ -27,9 +27,13 @@ export class StatusBarManager {
             this.item.text = `$(alert) CodeScout: ${result.violations.length} Invariant Breached (${result.impactedServices.length} at risk)`;
             this.item.tooltip = `CRITICAL: ${result.violations[0].summary}\nBlast Radius: ${result.impactedServices.join(', ')}\nClick to inspect blast radius.`;
             this.item.backgroundColor = new vscode.ThemeColor('statusBarItem.errorBackground');
-        } else {
+        } else if (result.activeRoute) {
             this.item.text = '$(shield-check) CodeScout: 100% In-Sync';
-            this.item.tooltip = 'All API contracts match baseline. Consumers are in structural harmony.';
+            this.item.tooltip = `Active contract '${result.activeRoute}' matches baseline. All consumers in harmony.`;
+            this.item.backgroundColor = undefined;
+        } else {
+            this.item.text = '$(shield) CodeScout: Ready';
+            this.item.tooltip = 'Active file is untracked. Press Ctrl+Alt+S to snapshot as a contract baseline.';
             this.item.backgroundColor = undefined;
         }
     }
