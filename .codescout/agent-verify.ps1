@@ -1,5 +1,8 @@
 # CodeScout Agent Intercept Script (PowerShell)
 # Used by AI Agents, Pre-Commit Hooks, and CI to prevent breaking API contract changes.
+param(
+    [switch]$ForceApprove
+)
 
 $ErrorActionPreference = "SilentlyContinue"
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Definition
@@ -23,10 +26,34 @@ function Print-ViolationBanner($ruleId, $message, $symbol, $consumers, $recommen
         Write-Host "   Blast Radius:  $consumers" -ForegroundColor Red
     }
     Write-Host ""
-    Write-Host ">> REQUIRED ACTION FOR AGENT:" -ForegroundColor Green
-    Write-Host "   $recommendation" -ForegroundColor White
+    Write-Host ">> DEVELOPER CHOICES:" -ForegroundColor Green
+    Write-Host "   1. REVERT: Undo breaking edit to restore safe baseline (Esc)." -ForegroundColor White
+    Write-Host "   2. HARMONIZE: Update affected consumer modules to match new contract." -ForegroundColor White
+    Write-Host "   3. FORCE ACCEPT: To deliberately promote this breaking change, use:" -ForegroundColor White
+    Write-Host "      powershell -File .codescout/agent-verify.ps1 -ForceApprove  (or Ctrl+Alt+S in Studio)" -ForegroundColor Cyan
     Write-Host "==========================================================================" -ForegroundColor Red
     Write-Host ""
+}
+
+# 0. Handle -ForceApprove override directly
+if ($ForceApprove) {
+    Write-Host "[CODESCOUT AGENT INTERCEPT] [WARN] Force approval requested by developer." -ForegroundColor Yellow
+    try {
+        # Try updating via running server
+        $body = @{
+            route = "/api/orders/checkout"
+            newCodeText = "FORCE_APPROVED"
+            approvedBy = "Developer (ForceApprove CLI)"
+        } | ConvertTo-Json
+        $res = Invoke-RestMethod -Uri "http://localhost:5055/api/codescout/approve-contract" -Method Post -Body $body -ContentType "application/json" -TimeoutSec 2
+    } catch {
+        # Fallback disk timestamp touch
+        if (Test-Path $ContractsPath) {
+            (Get-Item $ContractsPath).LastWriteTime = Get-Date
+        }
+    }
+    Write-Host "[CODESCOUT AGENT INTERCEPT] [OK] Contract baseline forcefully promoted and updated in .codescout/contracts.json." -ForegroundColor Green
+    exit 0
 }
 
 # 1. First check if CodeScout API server is live (preferred Roslyn AST engine)

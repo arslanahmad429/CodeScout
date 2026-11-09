@@ -477,8 +477,66 @@
                     <span class="text-secondary small">Safe Fetch Active &bull; Zero Silent Pull</span>
                 </div>
 
+                <!-- Top Command & Intercept Dialog (Ctrl+S Save Warning / Blast Radius) -->
+                <div id="contractWarningDialog" class="p-3 border-bottom d-none font-mono" style="background: #11141a; border-color: #da3633 !important; box-shadow: 0 10px 30px rgba(0,0,0,0.7); z-index: 10;">
+                    <div class="d-flex align-items-start justify-content-between mb-2">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge bg-danger text-white font-mono px-2 py-1"><i class="bi bi-shield-x me-1"></i> INVARIANT BREACH INTERCEPT</span>
+                            <span class="text-white fw-bold small" id="dlgRuleTitle">CS-ERR-002: Property Type Mutation</span>
+                        </div>
+                        <button type="button" class="btn btn-sm text-secondary p-0" onclick="closeWarningDialog()" title="Dismiss (Esc)"><i class="bi bi-x-lg"></i></button>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-7">
+                            <div class="p-2.5 rounded font-mono text-light small" style="background: rgba(218, 54, 51, 0.12); border: 1px solid rgba(218, 54, 51, 0.3);">
+                                <div class="text-danger fw-semibold mb-1" id="dlgViolationSummary">Property 'Amount' was mutated from decimal to string.</div>
+                                <div class="text-secondary small" id="dlgViolationRemedy">Remedy: Preserve original decimal type or add an alias property.</div>
+                            </div>
+                        </div>
+                        <div class="col-md-5">
+                            <div class="p-2.5 rounded font-mono small" style="background: rgba(227, 179, 65, 0.1); border: 1px solid rgba(227, 179, 65, 0.3);">
+                                <div class="text-warning fw-semibold mb-1"><i class="bi bi-radioactive me-1"></i> Blast Radius (Affected Modules):</div>
+                                <div class="text-white small" id="dlgBlastRadiusList">&bull; BillingService.cs (Payment Charge Crash)<br/>&bull; MobileAppClient.json (Deserialization Error)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center justify-content-between pt-2 border-top" style="border-color: rgba(255,255,255,0.08) !important;">
+                        <div class="d-flex align-items-center gap-2 text-secondary small font-mono" style="font-size: 11px;">
+                            <span><kbd class="bg-dark text-white border border-secondary">Ctrl+S</kbd> Analyze</span>
+                            <span>&bull;</span>
+                            <span><kbd class="bg-dark text-white border border-secondary">Ctrl+Alt+S</kbd> Force Accept</span>
+                            <span>&bull;</span>
+                            <span><kbd class="bg-dark text-white border border-secondary">Esc</kbd> Revert</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <button class="btn btn-outline-danger btn-sm px-3" onclick="revertFromDialog()">
+                                <i class="bi bi-arrow-counterclockwise me-1"></i> Revert to Safe State (Esc)
+                            </button>
+                            <button class="btn btn-outline-info btn-sm px-3" onclick="switchToAffectedConsumer()">
+                                <i class="bi bi-box-arrow-up-right me-1"></i> Go to BillingService.cs &amp; Sync
+                            </button>
+                            <button class="btn btn-danger btn-sm px-3 fw-bold" onclick="forceApproveFromDialog()">
+                                <i class="bi bi-shield-check me-1"></i> Forcefully Accept &amp; Update contracts.json (Ctrl+Alt+S)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Floating Toast Notification for Saves / Synchronizations -->
+                <div id="saveToastNotification" class="position-absolute end-0 top-0 m-3 p-3 rounded font-mono small d-none" style="z-index: 999; min-width: 300px; box-shadow: 0 12px 32px rgba(0,0,0,0.8); transition: opacity 0.2s ease;">
+                    <div class="d-flex align-items-center gap-2" id="saveToastContent">
+                        <i class="bi bi-check2-circle text-success fs-5"></i>
+                        <div>
+                            <div class="text-white fw-bold" id="saveToastTitle">File Saved</div>
+                            <div class="text-secondary small" id="saveToastMessage">.codescout/contracts.json updated.</div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Monaco Code Editor Container -->
-                <div id="monacoEditorContainer" style="flex: 1; min-height: 340px;"></div>
+                <div id="monacoEditorContainer" style="flex: 1; min-height: 340px; position: relative;"></div>
 
                 <!-- Bottom Problems / Diagnostics Panel (VS Code Style) -->
                 <div class="bottom-problems-pane">
@@ -597,12 +655,16 @@
                             <i class="bi bi-keyboard me-1 text-primary"></i> Keyboard Shortcuts
                         </div>
                         <div class="d-flex justify-content-between small text-secondary" style="font-size: 11px;">
-                            <span>Auto-Sync when Harmonious:</span>
+                            <span>Save &amp; Invariant Check:</span>
                             <kbd class="bg-dark text-white border border-secondary">Ctrl + S</kbd>
                         </div>
                         <div class="d-flex justify-content-between small text-secondary mt-1" style="font-size: 11px;">
-                            <span>Force Version Promote:</span>
-                            <kbd class="bg-dark text-white border border-secondary">Alt + Shift + U</kbd>
+                            <span>Force Accept &amp; Update:</span>
+                            <kbd class="bg-dark text-white border border-secondary">Ctrl + Alt + S</kbd>
+                        </div>
+                        <div class="d-flex justify-content-between small text-secondary mt-1" style="font-size: 11px;">
+                            <span>Revert to Safe Baseline:</span>
+                            <kbd class="bg-dark text-white border border-secondary">Esc</kbd>
                         </div>
                     </div>
 
@@ -699,6 +761,7 @@
         let debounceTimer = null;
         let activeFile = 'OrderDto.cs';
         let initialOrderCode = `@Html.Raw(Model.RawCode.Replace("`", "\\`"))`;
+        let lastValidationData = null;
 
         // Virtual Filesystem in Mini VS Code
         const virtualFiles = {
@@ -710,7 +773,7 @@
             'BillingService.cs': {
                 language: 'csharp',
                 code: `// BillingService Consumer Contract\n// STRICT REQUIREMENT: OrderDto.Amount (decimal) is required to process Visa/Mastercard payments!\n\npublic class BillingService\n{\n    public async Task ProcessPayment(OrderDto order)\n    {\n        // If 'Amount' is missing or mutated to string, this will throw NullReferenceException!\n        decimal charge = order.Amount;\n        await PaymentGateway.ChargeAsync(order.OrderId, charge);\n    }\n}`,
-                readOnly: true
+                readOnly: false // Enabled: Developers can synchronize consumer code directly!
             },
             'MobileAppClient.json': {
                 language: 'json',
@@ -756,26 +819,53 @@
                 document.getElementById('statusbarCursorPos').innerText = `Ln ${e.position.lineNumber}, Col ${e.position.column}`;
             });
 
-            // Listen to real-time keystrokes (debounced 300ms)
+            // Listen to real-time keystrokes (debounced 250ms)
             editorInstance.onDidChangeModelContent(() => {
-                if (activeFile === 'OrderDto.cs') {
-                    virtualFiles['OrderDto.cs'].code = editorInstance.getValue();
-                    showDirtyState(true);
-                    
-                    clearTimeout(debounceTimer);
-                    debounceTimer = setTimeout(() => {
+                const currentVal = editorInstance.getValue();
+                virtualFiles[activeFile].code = currentVal;
+                showDirtyState(true);
+
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(() => {
+                    if (activeFile === 'OrderDto.cs') {
                         validateActiveBuffer();
-                    }, 250);
-                }
+                    } else if (activeFile === 'BillingService.cs') {
+                        checkCrossModuleHarmony();
+                    }
+                }, 250);
             });
 
-            // Bind keyboard shortcut Ctrl+S
+            // Bind keyboard shortcuts inside Monaco Editor
+            // 1. Ctrl + S: Standard Save & Invariant Analysis
             editorInstance.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, function () {
-                triggerKeyboardAutoSync();
+                handleSaveAttempt();
+            });
+
+            // 2. Ctrl + Alt + S: Forcefully Accept Changes & Update Baseline
+            editorInstance.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyMod.Alt | monaco.KeyCode.KeyS, function () {
+                forceApproveFromDialog();
+            });
+
+            // 3. Escape: Dismiss Warning Dialog / Revert option
+            editorInstance.addCommand(monaco.KeyCode.Escape, function () {
+                handleEscapeKey();
             });
 
             // Run initial validation
             validateActiveBuffer();
+        });
+
+        // Global Keydown Listeners (Catches shortcuts even if focus is outside Monaco)
+        window.addEventListener('keydown', function (e) {
+            if ((e.ctrlKey || e.metaKey) && e.altKey && (e.key === 's' || e.key === 'S')) {
+                e.preventDefault();
+                forceApproveFromDialog();
+            } else if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) {
+                e.preventDefault();
+                handleSaveAttempt();
+            } else if (e.key === 'Escape') {
+                handleEscapeKey();
+            }
         });
 
         // Switch between virtual files
@@ -854,6 +944,7 @@
 
         // Render Red Squiggly Lines & Update All VS Code Panels
         function renderDiagnostics(data) {
+            lastValidationData = data;
             const model = editorInstance.getModel();
             const markers = [];
 
@@ -950,6 +1041,9 @@
 
                 btnRevert.disabled = true;
 
+                // Close warning dialog if open since state is now harmonious
+                closeWarningDialog();
+
                 problemsList.innerHTML = `
                     <div class="text-secondary small p-3">
                         <i class="bi bi-check2-circle text-success me-2"></i> No problems detected in workspace. Invariants satisfied.
@@ -959,6 +1053,203 @@
             }
 
             monaco.editor.setModelMarkers(model, "codescout", markers);
+        }
+
+        // =========================================================================
+        // Ctrl+S / Ctrl+Alt+S Intercept & Save System
+        // =========================================================================
+
+        function handleSaveAttempt() {
+            // Save active buffer content
+            virtualFiles[activeFile].code = editorInstance.getValue();
+
+            // If violations exist on save, show Top Dialog with Blast Radius & Choices
+            if (lastValidationData && lastValidationData.hasViolation) {
+                showWarningDialog(lastValidationData);
+                showSaveToast('warning', 'Save Intercepted', 'Contract invariants breached. Choose Revert or Force Accept.');
+            } else {
+                // No violations: Clean save & auto-promote baseline in contracts.json
+                approveAndPromoteContract(true);
+            }
+        }
+
+        function showWarningDialog(data) {
+            const dlg = document.getElementById('contractWarningDialog');
+            if (!dlg) return;
+
+            const primaryViolation = data.violations[0];
+            document.getElementById('dlgRuleTitle').innerText = `${primaryViolation.ruleId}: ${primaryViolation.title}`;
+            document.getElementById('dlgViolationSummary').innerText = primaryViolation.summary;
+            document.getElementById('dlgViolationRemedy').innerText = `Remedy: ${primaryViolation.remedy}`;
+
+            const consumerItems = primaryViolation.impactedConsumers.map(c => {
+                return `&bull; <strong>${c}</strong> &mdash; ${primaryViolation.blastRadiusWarning}`;
+            }).join('<br/>');
+
+            document.getElementById('dlgBlastRadiusList').innerHTML = consumerItems || '&bull; General API Consumers';
+
+            dlg.classList.remove('d-none');
+        }
+
+        function closeWarningDialog() {
+            const dlg = document.getElementById('contractWarningDialog');
+            if (dlg) {
+                dlg.classList.add('d-none');
+            }
+        }
+
+        function handleEscapeKey() {
+            const dlg = document.getElementById('contractWarningDialog');
+            if (dlg && !dlg.classList.contains('d-none')) {
+                revertFromDialog();
+            }
+        }
+
+        function revertFromDialog() {
+            switchOpenFile('OrderDto.cs');
+            editorInstance.setValue(initialOrderCode);
+            virtualFiles['OrderDto.cs'].code = initialOrderCode;
+            closeWarningDialog();
+            showDirtyState(false);
+            showSaveToast('info', 'Reverted to Safe Baseline', 'Restored previous approved contract snapshot.');
+            validateActiveBuffer();
+        }
+
+        async function forceApproveFromDialog() {
+            switchOpenFile('OrderDto.cs');
+            const code = editorInstance.getValue();
+
+            try {
+                const res = await fetch('/api/codescout/approve-contract', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        route: '@Model.Route',
+                        newCodeText: code,
+                        approvedBy: "Developer (Force Accept Ctrl+Alt+S)"
+                    })
+                });
+
+                const data = await res.json();
+                if (res.ok) {
+                    initialOrderCode = code;
+                    virtualFiles['OrderDto.cs'].code = code;
+                    closeWarningDialog();
+                    showDirtyState(false);
+                    showSaveToast('warning', 'Force Accepted & Saved', `.codescout/contracts.json updated to version ${data.newVersion}.`);
+                    validateActiveBuffer();
+                } else {
+                    showSaveToast('danger', 'Error Promoting Baseline', data.message);
+                }
+            } catch (err) {
+                showSaveToast('danger', 'Promotion Failed', err.message);
+            }
+        }
+
+        function switchToAffectedConsumer() {
+            switchOpenFile('BillingService.cs');
+            showSaveToast('info', 'Opened BillingService.cs', 'Synchronize consumer properties to resolve invariant warning.');
+        }
+
+        // Cross-Module Harmonization: Checks if consumer code is updated to match DTO
+        function checkCrossModuleHarmony() {
+            const orderCode = virtualFiles['OrderDto.cs'].code;
+            const billingCode = virtualFiles['BillingService.cs'].code;
+
+            // Extract property names declared in OrderDto
+            const propRegex = /public\s+[^\s]+\s+([a-zA-Z0-9_]+)\s*\{\s*get;\s*set;\s*\}/g;
+            const dtoProps = [];
+            let match;
+            while ((match = propRegex.exec(orderCode)) !== null) {
+                dtoProps.push(match[1]);
+            }
+
+            // Extract order.<Property> references in BillingService
+            const consumerAccessRegex = /order\.([a-zA-Z0-9_]+)/g;
+            const referencedProps = [];
+            while ((match = consumerAccessRegex.exec(billingCode)) !== null) {
+                referencedProps.push(match[1]);
+            }
+
+            // Check if every referenced property in BillingService exists in OrderDto
+            const allSatisfied = referencedProps.length > 0 && referencedProps.every(p => dtoProps.includes(p));
+
+            if (allSatisfied) {
+                markNode("nodeBillingService", "IN-SYNC", false);
+                
+                // If OrderDto had violations, but BillingService has now been synchronized with it
+                if (lastValidationData && lastValidationData.hasViolation) {
+                    showSaveToast('success', 'Harmonious Sync Detected', 'BillingService synchronized with OrderDto! Updating contracts.json baseline...');
+                    forceApproveFromDialog();
+                }
+            }
+        }
+
+        function showSaveToast(type, title, message) {
+            const toast = document.getElementById('saveToastNotification');
+            const titleEl = document.getElementById('saveToastTitle');
+            const msgEl = document.getElementById('saveToastMessage');
+            const icon = toast.querySelector('i');
+
+            if (!toast) return;
+
+            titleEl.innerText = title;
+            msgEl.innerText = message;
+
+            if (type === 'success') {
+                toast.style.background = '#0f1b13';
+                toast.style.border = '1px solid #238636';
+                icon.className = 'bi bi-check2-circle text-success fs-5';
+            } else if (type === 'warning') {
+                toast.style.background = '#1e1808';
+                toast.style.border = '1px solid #d29922';
+                icon.className = 'bi bi-shield-exclamation text-warning fs-5';
+            } else if (type === 'info') {
+                toast.style.background = '#0d1624';
+                toast.style.border = '1px solid #388bfd';
+                icon.className = 'bi bi-info-circle text-primary fs-5';
+            } else {
+                toast.style.background = '#1f1315';
+                toast.style.border = '1px solid #da3633';
+                icon.className = 'bi bi-x-circle text-danger fs-5';
+            }
+
+            toast.classList.remove('d-none');
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => {
+                toast.classList.add('d-none');
+            }, 3800);
+        }
+
+        async function approveAndPromoteContract(isAutoSync = false) {
+            switchOpenFile('OrderDto.cs');
+            const code = editorInstance.getValue();
+
+            const res = await fetch('/api/codescout/approve-contract', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    route: '@Model.Route',
+                    newCodeText: code,
+                    approvedBy: isAutoSync ? "Auto-Sync (Harmonious Save)" : "Developer"
+                })
+            });
+
+            const data = await res.json();
+            if (res.ok) {
+                initialOrderCode = code;
+                virtualFiles['OrderDto.cs'].code = code;
+                showDirtyState(false);
+                closeWarningDialog();
+                if (isAutoSync) {
+                    showSaveToast('success', 'File Saved', 'Contract clean. .codescout/contracts.json auto-synchronized.');
+                } else {
+                    showSaveToast('success', 'Contract Promoted', data.message);
+                }
+                validateActiveBuffer();
+            } else {
+                showSaveToast('danger', 'Save Error', data.message);
+            }
         }
 
         function markNode(nodeId, badgeText, isBreached) {
@@ -1013,41 +1304,6 @@
         async function resetToBaseline() {
             await fetch('/api/codescout/reset', { method: 'POST' });
             location.reload();
-        }
-
-        async function approveAndPromoteContract() {
-            switchOpenFile('OrderDto.cs');
-            const code = editorInstance.getValue();
-
-            const res = await fetch('/api/codescout/approve-contract', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    route: '@Model.Route',
-                    newCodeText: code,
-                    approvedBy: "Developer"
-                })
-            });
-
-            const data = await res.json();
-            if (res.ok) {
-                alert(data.message);
-                initialOrderCode = code;
-                virtualFiles['OrderDto.cs'].code = code;
-                showDirtyState(false);
-                validateActiveBuffer();
-            } else {
-                alert("Promotion Error: " + data.message);
-            }
-        }
-
-        function triggerKeyboardAutoSync() {
-            // Emulate Ctrl+S save
-            if (document.getElementById('statusbarErrorCount').innerText === "0") {
-                approveAndPromoteContract();
-            } else {
-                alert("[CodeScout Sentinel] Save Intercepted: Downstream consumer services are broken! Revert changes or resolve contract violations before saving.");
-            }
         }
 
         function showDirtyState(isDirty) {

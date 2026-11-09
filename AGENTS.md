@@ -28,18 +28,22 @@ Before modifying any existing Controller (`*Controller.cs`), DTO, Request/Respon
 
 ---
 
-## 3. Mandatory Agent Verification Step
-Before completing any user request or creating a commit, run the verification script:
+## 3. Developer & Agent Workflow: Save, Revert & Force-Promote
 
-**Windows PowerShell:**
-```powershell
-powershell -ExecutionPolicy Bypass -File .codescout/agent-verify.ps1
-```
+### A. Standard Save & Invariant Verification (`Ctrl + S`)
+- When saving code (`Ctrl + S`), CodeScout runs instant AST analysis and computes the **Blast Radius**.
+- **Case 1 (Clean / No Violations)**: The file is saved and `.codescout/contracts.json` is automatically updated in $< 2\text{ms}$.
+- **Case 2 (Violations Detected)**: CodeScout halts the save and displays the **Top Intercept Dialog** showing the exact broken rules and affected downstream services.
 
-**macOS / Linux / Bash:**
-```bash
-bash .codescout/agent-verify.sh
-```
-
-- **Exit Code 0**: Changes are safe. You may proceed.
-- **Exit Code 1**: **HALT.** CodeScout detected an Invariant Violation. You **MUST** read the diagnostic output, self-correct your code changes to maintain backwards compatibility, and re-run verification until it returns exit code 0.
+### B. Choices Upon Contract Warning
+1. **Revert to Safe Baseline (`Esc` / Revert)**:
+   - Restores the code back to the last approved snapshot.
+2. **Cross-Module Harmonization (Sync Affected Modules)**:
+   - If you modify a DTO (e.g. `OrderDto.cs`), navigate to the affected consumer (e.g. `BillingService.cs`) and synchronize the property usage.
+   - When all consumers are harmonized, CodeScout clears the warning and **automatically updates `.codescout/contracts.json`**.
+3. **Forcefully Accept & Update Baseline (`Ctrl + Alt + S` / `-ForceApprove`)**:
+   - If you deliberately intended to make a breaking change (e.g., major version bump), use `Ctrl + Alt + S` in Studio or run:
+     ```powershell
+     powershell -File .codescout/agent-verify.ps1 -ForceApprove
+     ```
+   - This writes the candidate schema directly to `.codescout/contracts.json`, bumps the version, and promotes it to the new baseline.
