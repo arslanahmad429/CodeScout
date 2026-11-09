@@ -1,14 +1,26 @@
-using CodeScoutWeb.Services;
+using CodeScout.Core.Git;
+using CodeScout.Core.Roslyn;
+using CodeScout.Core.Storage;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// Add MVC & Razor services
 builder.Services.AddControllersWithViews();
 
-// Register CodeScout Engine Services
-builder.Services.AddSingleton<IAstParserService, AstParserService>();
-builder.Services.AddSingleton<IContractRegistryService, ContractRegistryService>();
-builder.Services.AddSingleton<IContractDiffEngine, ContractDiffEngine>();
+// Resolve repository root directory (parent of CodeScoutWeb if running locally)
+var workspaceRoot = Directory.GetParent(builder.Environment.ContentRootPath)?.FullName ?? builder.Environment.ContentRootPath;
+
+// Register CodeScout Core Engine Services
+builder.Services.AddSingleton<IRoslynContractExtractor, RoslynContractExtractor>();
+builder.Services.AddSingleton<IInvariantRuleEngine, InvariantRuleEngine>();
+builder.Services.AddSingleton<IBaselineStorageService>(sp => new BaselineStorageService(workspaceRoot));
+builder.Services.AddSingleton<IGitIntegrationService>(sp =>
+{
+    var storage = sp.GetRequiredService<IBaselineStorageService>();
+    var roslyn = sp.GetRequiredService<IRoslynContractExtractor>();
+    var ruleEngine = sp.GetRequiredService<IInvariantRuleEngine>();
+    return new GitIntegrationService(storage, roslyn, ruleEngine, workspaceRoot);
+});
 
 var app = builder.Build();
 
@@ -23,7 +35,7 @@ app.UseStaticFiles();
 app.UseRouting();
 app.UseAuthorization();
 
-app.MapControllers(); // For API endpoints (/api/codescout/...)
+app.MapControllers();
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");

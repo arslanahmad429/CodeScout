@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="CodeScout.Core/CodeScout.Core.csproj" />
   <Project Path="CodeScoutWeb/CodeScoutWeb.csproj" />
 </Solution>

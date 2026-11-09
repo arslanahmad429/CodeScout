@@ -1,4 +1,4 @@
-@model CodeScoutWeb.Models.EndpointContract
+@model CodeScout.Core.Models.EndpointContract
 @{
     ViewData["Title"] = "Studio | CodeScout";
     ViewBag.ActivePage = "Playground";
@@ -321,10 +321,37 @@
                 <span class="status-pill neutral" style="font-size: 10px;">
                     Target: @Model.Route
                 </span>
+                @{
+                    var gitStatus = ViewBag.GitStatus as CodeScout.Core.Models.GitRemoteStatus;
+                }
+                @if (gitStatus != null && gitStatus.IsGitRepository)
+                {
+                    <span class="status-pill neutral d-none d-lg-inline-flex" style="font-size: 10px;" title="Current Git Branch">
+                        <span>git: @gitStatus.CurrentBranch</span>
+                    </span>
+                    @if (gitStatus.HasRemoteDrift)
+                    {
+                        <span class="status-pill" style="background: var(--scout-amber-bg); color: var(--scout-amber); border-color: var(--scout-amber-border); font-size: 10px;" title="@gitStatus.DriftNotice">
+                            <span class="status-dot" style="background: var(--scout-amber);"></span>
+                            <span>Remote Drift (@gitStatus.BehindCount behind)</span>
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="status-pill" style="font-size: 10px;" title="Synced with tracking branch">
+                            <span class="status-dot"></span>
+                            <span>@gitStatus.RemoteTrackingBranch: synced</span>
+                        </span>
+                    }
+                }
             </div>
 
-            <!-- VS Code Command Palette Scenarios (Clean Segmented Control) -->
+            <!-- VS Code Command Palette Scenarios & Git Tools -->
             <div class="d-flex align-items-center gap-2">
+                <button class="btn-scout-subtle py-0 px-2 d-none d-sm-inline-flex" onclick="openGitDiffModal()" title="View Semantic Git Diff (Character vs Contract)">
+                    <i class="bi bi-git me-1"></i>
+                    <span class="font-mono" style="font-size: 0.72rem;">Git Diff</span>
+                </button>
                 <div class="segmented-control">
                     <button class="segment-btn active" onclick="loadScenario('delete-amount', this)">
                         1. Delete 'Amount'
@@ -439,6 +466,15 @@
                     <span class="text-white" id="breadcrumbActiveFile">OrderDto.cs</span>
                     <i class="bi bi-chevron-right" style="font-size: 8px;"></i>
                     <span class="text-info">class OrderDto</span>
+                </div>
+
+                <!-- Git Remote Drift Banner (Safe notification, zero silent pull) -->
+                <div id="gitDriftAlert" class="px-3 py-1 font-mono small border-bottom d-none align-items-center justify-content-between" style="background: var(--scout-amber-bg); color: #f0c674; border-color: var(--scout-amber-border); font-size: 0.74rem;">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="status-dot" style="background: var(--scout-amber);"></span>
+                        <span id="gitDriftAlertText">Remote tracking branch has unpulled commits. Run 'git pull' to synchronize.</span>
+                    </div>
+                    <span class="text-secondary small">Safe Fetch Active &bull; Zero Silent Pull</span>
                 </div>
 
                 <!-- Monaco Code Editor Container -->
@@ -626,6 +662,35 @@
     </div>
 </div>
 
+<!-- Semantic Git Diff Modal -->
+<div class="modal fade" id="gitDiffModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content" style="background: var(--scout-surface-1); border: 1px solid var(--scout-border); border-radius: 8px;">
+            <div class="modal-header py-2.5 px-3" style="background: var(--scout-surface-2); border-bottom: 1px solid var(--scout-border);">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="brand-glyph" style="width: 20px; height: 20px; font-size: 10px;">CS</span>
+                    <span class="modal-title font-mono small text-light fw-semibold">Semantic Git Diff &bull; Working Tree vs Baseline</span>
+                </div>
+                <button type="button" class="btn-close btn-close-white small" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-3 font-mono" style="font-size: 0.8rem;">
+                <div class="p-2.5 rounded border mb-3" style="background: var(--scout-surface-2); border-color: var(--scout-border);">
+                    <div class="text-secondary small mb-1">// Textual vs. Contract Delta Summary:</div>
+                    <div id="gitDiffStat" class="text-light">Calculating diff...</div>
+                </div>
+                <div class="mb-2 text-secondary small fw-semibold text-uppercase">Contract Invariants Evaluation:</div>
+                <div id="gitDiffContent" class="p-2 rounded border" style="background: var(--scout-canvas); border-color: var(--scout-border); max-height: 280px; overflow-y: auto;">
+                    <div class="text-secondary small">Loading semantic diff...</div>
+                </div>
+            </div>
+            <div class="modal-footer py-2 px-3 border-top" style="border-color: var(--scout-border) !important;">
+                <button type="button" class="btn-scout-outline py-1 px-3" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn-scout-solid py-1 px-3" onclick="triggerPreCommitCheck()">Run Pre-Commit Verification</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 @section Scripts {
     <!-- Monaco Editor Loader from CDN -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs/loader.min.js"></script>
@@ -791,6 +856,20 @@
         function renderDiagnostics(data) {
             const model = editorInstance.getModel();
             const markers = [];
+
+            // Git Remote Drift Notification
+            const driftAlert = document.getElementById('gitDriftAlert');
+            const driftText = document.getElementById('gitDriftAlertText');
+            if (driftAlert && driftText) {
+                if (data.gitDriftWarning) {
+                    driftText.innerText = data.gitDriftWarning;
+                    driftAlert.classList.remove('d-none');
+                    driftAlert.classList.add('d-flex');
+                } else {
+                    driftAlert.classList.add('d-none');
+                    driftAlert.classList.remove('d-flex');
+                }
+            }
 
             const statusbar = document.getElementById('workbenchStatusbar');
             const errorCount = document.getElementById('statusbarErrorCount');
@@ -980,6 +1059,58 @@
             } else {
                 tabDot.classList.add('d-none');
                 treeDot.classList.add('d-none');
+            }
+        }
+
+        async function openGitDiffModal() {
+            const modalEl = document.getElementById('gitDiffModal');
+            const modal = new bootstrap.Modal(modalEl);
+            modal.show();
+
+            document.getElementById('gitDiffStat').innerText = "Inspecting Git working tree...";
+            document.getElementById('gitDiffContent').innerHTML = "<div class='text-secondary small'>Running Roslyn semantic diff...</div>";
+
+            try {
+                const res = await fetch('/api/codescout/git-diff');
+                const diff = await res.json();
+
+                document.getElementById('gitDiffStat').innerHTML = `
+                    <span class="text-white">${diff.summary || 'Working tree clean'}</span><br/>
+                    <span class="text-secondary small">Files checked: ${diff.totalFilesChanged} &bull; Safe to merge: <span class="${diff.isSafeToMerge ? 'text-success' : 'text-danger'}">${diff.isSafeToMerge ? 'YES' : 'NO (Breaking Invariants)'}</span></span>
+                `;
+
+                if (diff.contractMutations && diff.contractMutations.length > 0) {
+                    let html = '<div class="text-danger small mb-2 fw-semibold">Breaking Contract Invariants:</div>';
+                    diff.contractMutations.forEach(m => {
+                        html += `
+                            <div class="p-2 mb-1.5 rounded border border-danger border-opacity-50" style="background: rgba(248, 81, 73, 0.08);">
+                                <span class="badge bg-danger bg-opacity-25 text-danger font-mono me-1">${m.ruleId}</span>
+                                <span class="text-light fw-semibold">${m.title}:</span>
+                                <span class="text-secondary">${m.summary}</span>
+                                <div class="text-warning small mt-1 font-mono">${m.blastRadiusWarning}</div>
+                            </div>
+                        `;
+                    });
+                    document.getElementById('gitDiffContent').innerHTML = html;
+                } else {
+                    document.getElementById('gitDiffContent').innerHTML = `
+                        <div class="text-success small p-2">
+                            <i class="bi bi-check2-circle me-1"></i> No breaking contract invariant mutations detected in Git working tree.
+                        </div>
+                    `;
+                }
+            } catch (err) {
+                document.getElementById('gitDiffContent').innerHTML = `<div class="text-danger small">Error running git diff: ${err}</div>`;
+            }
+        }
+
+        async function triggerPreCommitCheck() {
+            try {
+                const res = await fetch('/api/codescout/verify-staged', { method: 'POST' });
+                const result = await res.json();
+                alert(result.outputMessage);
+            } catch (err) {
+                alert("Pre-commit check error: " + err);
             }
         }
     </script>

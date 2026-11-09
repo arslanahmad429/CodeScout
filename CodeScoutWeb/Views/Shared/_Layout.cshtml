@@ -61,9 +61,25 @@
                 </ul>
 
                 <div class="d-flex align-items-center gap-2 ms-auto">
-                    <span class="status-pill neutral d-none d-xl-inline-flex">
-                        <span>git: main</span>
-                    </span>
+                    @{
+                        var gitStatus = ViewBag.GitStatus as CodeScout.Core.Models.GitRemoteStatus;
+                    }
+                    @if (gitStatus != null && gitStatus.IsGitRepository)
+                    {
+                        <span class="status-pill @(gitStatus.HasRemoteDrift ? "" : "neutral") d-none d-xl-inline-flex" style="@(gitStatus.HasRemoteDrift ? "background: var(--scout-amber-bg); color: var(--scout-amber); border-color: var(--scout-amber-border);" : "")" title="@gitStatus.DriftNotice">
+                            <span>git: @gitStatus.CurrentBranch</span>
+                            @if (gitStatus.HasRemoteDrift)
+                            {
+                                <span>&bull; @gitStatus.BehindCount behind</span>
+                            }
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="status-pill neutral d-none d-xl-inline-flex" title="Operating in 100% offline local-first mode">
+                            <span>local-first</span>
+                        </span>
+                    }
                     <a href="https://github.com/arslanahmad429/CodeScout" target="_blank" class="btn-scout-subtle" title="View Source on GitHub">
                         <i class="bi bi-github"></i>
                         <span class="d-none d-sm-inline">GitHub</span>

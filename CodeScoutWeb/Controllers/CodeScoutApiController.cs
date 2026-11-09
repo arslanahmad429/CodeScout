@@ -1,6 +1,9 @@
+using System;
 using System.Linq;
-using CodeScoutWeb.Models;
-using CodeScoutWeb.Services;
+using CodeScout.Core.Git;
+using CodeScout.Core.Models;
+using CodeScout.Core.Roslyn;
+using CodeScout.Core.Storage;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CodeScoutWeb.Controllers
@@ -9,21 +12,24 @@ namespace CodeScoutWeb.Controllers
     [Route("api/codescout")]
     public class CodeScoutApiController : ControllerBase
     {
-        private readonly IContractDiffEngine _diffEngine;
-        private readonly IContractRegistryService _registry;
-        private readonly IAstParserService _astParser;
+        private readonly IBaselineStorageService _storage;
+        private readonly IRoslynContractExtractor _roslyn;
+        private readonly IInvariantRuleEngine _ruleEngine;
+        private readonly IGitIntegrationService _git;
 
         public CodeScoutApiController(
-            IContractDiffEngine diffEngine,
-            IContractRegistryService registry,
-            IAstParserService astParser)
+            IBaselineStorageService storage,
+            IRoslynContractExtractor roslyn,
+            IInvariantRuleEngine ruleEngine,
+            IGitIntegrationService git)
         {
-            _diffEngine = diffEngine;
-            _registry = registry;
-            _astParser = astParser;
+            _storage = storage;
+            _roslyn = roslyn;
+            _ruleEngine = ruleEngine;
+            _git = git;
         }
 
-        // 1. Live real-time inspection endpoint (called from VS Code or Monaco Playground)
+        // 1. Live real-time inspection endpoint (called per keystroke from VS Code or Monaco Studio)
         [HttpPost("validate-draft")]
         public IActionResult ValidateDraft([FromBody] ValidationRequest request)
         {
@@ -32,11 +38,50 @@ namespace CodeScoutWeb.Controllers
                 return BadRequest(new { message = "Code buffer cannot be empty." });
             }
 
-            var result = _diffEngine.ValidateCandidate(request.Route, request.CodeText);
+            var store = _storage.GetCurrentStore();
+            var baseline = _storage.GetContract(request.Route);
+
+            // In-Memory Roslyn AST Extraction (<3ms)
+            var candidate = _roslyn.ExtractFromSourceText(request.CodeText, request.Route);
+
+            // Invariant evaluation across CS-ERR-001 through CS-ERR-007
+            var result = _ruleEngine.EvaluateContractDelta(baseline, candidate, store.ConsumerTopology);
+
+            // Check if remote tracking branch has contract drift
+            var gitStatus = _git.CheckRemoteDriftStatus();
+            if (gitStatus.HasRemoteDrift)
+            {
+                result.GitDriftWarning = gitStatus.DriftNotice;
+            }
+
             return Ok(result);
         }
 
-        // 2. Approve and promote candidate contract to database baseline
+        // 2. Safe Git Remote Drift Radar (checks origin/main without destructive git pull)
+        [HttpGet("git-status")]
+        public IActionResult GetGitStatus()
+        {
+            var status = _git.CheckRemoteDriftStatus();
+            return Ok(status);
+        }
+
+        // 3. Semantic Git Diff Engine (character delta vs contract delta)
+        [HttpGet("git-diff")]
+        public IActionResult GetSemanticGitDiff()
+        {
+            var diff = _git.ComputeSemanticGitDiff();
+            return Ok(diff);
+        }
+
+        // 4. Pre-Commit Verification Hook (simulates .git/hooks/pre-commit execution)
+        [HttpPost("verify-staged")]
+        public IActionResult VerifyStagedChanges()
+        {
+            var result = _git.VerifyStagedChanges();
+            return Ok(result);
+        }
+
+        // 5. Approve and promote candidate contract into .codescout/contracts.json
         [HttpPost("approve-contract")]
         public IActionResult ApproveContract([FromBody] ApproveContractRequest request)
         {
@@ -45,14 +90,9 @@ namespace CodeScoutWeb.Controllers
                 return BadRequest(new { message = "Approved code buffer cannot be empty." });
             }
 
-            // Extract properties from approved candidate code
-            var props = _astParser.ExtractProperties(request.NewCodeText, out string className);
-            if (props.Count == 0)
-            {
-                return BadRequest(new { message = "Could not parse any valid public properties from candidate code." });
-            }
+            var candidate = _roslyn.ExtractFromSourceText(request.NewCodeText, request.Route);
+            var current = _storage.GetContract(request.Route);
 
-            var current = _registry.GetContract(request.Route);
             string nextVersion = "v2.0";
             if (current != null && current.Version.StartsWith("v"))
             {
@@ -62,7 +102,7 @@ namespace CodeScoutWeb.Controllers
                 }
             }
 
-            _registry.UpdateContract(request.Route, nextVersion, props, request.NewCodeText);
+            _storage.PromoteContract(request.Route, nextVersion, candidate);
 
             return Ok(new
             {
@@ -73,20 +113,44 @@ namespace CodeScoutWeb.Controllers
             });
         }
 
-        // 3. System-wide Audit endpoint
+        // 6. System-wide Audit Report
         [HttpGet("audit")]
         public IActionResult GetAuditReport()
         {
-            var report = _diffEngine.RunFullAudit();
-            return Ok(report);
+            var store = _storage.GetCurrentStore();
+            var total = store.Endpoints.Count;
+            var broken = store.Endpoints.Values.Count(e => e.Status != "IN_SYNC");
+            var score = total > 0 ? (int)Math.Round(((double)(total - broken) / total) * 100) : 100;
+
+            return Ok(new
+            {
+                projectName = store.ProjectName,
+                integrityScore = score,
+                scannedEndpointsCount = total,
+                brokenCount = broken,
+                endpoints = store.Endpoints.Values.ToList()
+            });
         }
 
-        // 4. Reset endpoint for demo purposes
+        // 7. Reset endpoint
         [HttpPost("reset")]
         public IActionResult ResetDemo()
         {
-            _registry.ResetToDefault();
-            return Ok(new { success = true, message = "Demo state reset to default approved baseline." });
+            _storage.ResetToDefault();
+            return Ok(new { success = true, message = "Contracts baseline reset to initial approved state." });
         }
+    }
+
+    public class ValidationRequest
+    {
+        public string Route { get; set; } = "/api/orders/checkout";
+        public string CodeText { get; set; } = string.Empty;
+    }
+
+    public class ApproveContractRequest
+    {
+        public string Route { get; set; } = "/api/orders/checkout";
+        public string NewCodeText { get; set; } = string.Empty;
+        public string ApprovedBy { get; set; } = "Developer";
     }
 }
