@@ -15,15 +15,19 @@ export class ContractStoreManager {
     }
 
     public discoverContractsFile(fromDocumentUri?: vscode.Uri): string | null {
+        const fileNames = ['contract.json', 'contracts.json'];
+
         // Strategy 1: Walk upwards from the active text document (if provided)
         if (fromDocumentUri && fromDocumentUri.scheme === 'file') {
             let currentDir = path.dirname(fromDocumentUri.fsPath);
             for (let i = 0; i < 6; i++) {
-                const candidate = path.join(currentDir, '.codescout', 'contracts.json');
-                if (fs.existsSync(candidate)) {
-                    this.contractsFilePath = candidate;
-                    this.loadBaseline();
-                    return candidate;
+                for (const name of fileNames) {
+                    const candidate = path.join(currentDir, '.codescout', name);
+                    if (fs.existsSync(candidate)) {
+                        this.contractsFilePath = candidate;
+                        this.loadBaseline();
+                        return candidate;
+                    }
                 }
                 const parent = path.dirname(currentDir);
                 if (parent === currentDir) break;
@@ -35,11 +39,12 @@ export class ContractStoreManager {
         if (vscode.workspace.workspaceFolders && vscode.workspace.workspaceFolders.length > 0) {
             for (const folder of vscode.workspace.workspaceFolders) {
                 const root = folder.uri.fsPath;
-                const candidates = [
-                    path.join(root, '.codescout', 'contracts.json'),
-                    path.join(root, 'CodeScout', '.codescout', 'contracts.json'),
-                    path.join(root, 'codescout', '.codescout', 'contracts.json'),
-                ];
+                const candidates: string[] = [];
+                for (const name of fileNames) {
+                    candidates.push(path.join(root, '.codescout', name));
+                    candidates.push(path.join(root, 'CodeScout', '.codescout', name));
+                    candidates.push(path.join(root, 'codescout', '.codescout', name));
+                }
                 for (const candidate of candidates) {
                     if (fs.existsSync(candidate)) {
                         this.contractsFilePath = candidate;
@@ -51,7 +56,7 @@ export class ContractStoreManager {
         }
 
         // Strategy 3: Fast async findFiles search
-        vscode.workspace.findFiles('**/.codescout/contracts.json', '**/node_modules/**', 1).then((files) => {
+        vscode.workspace.findFiles('**/.codescout/contract*.json', '**/node_modules/**', 2).then((files) => {
             if (files && files.length > 0) {
                 this.contractsFilePath = files[0].fsPath;
                 this.loadBaseline();
@@ -137,18 +142,26 @@ export class ContractStoreManager {
             if (!fs.existsSync(dir)) {
                 fs.mkdirSync(dir, { recursive: true });
             }
-            fs.writeFileSync(this.contractsFilePath, JSON.stringify(currentStore, null, 2), 'utf-8');
+            const data = JSON.stringify(currentStore, null, 2);
+            fs.writeFileSync(this.contractsFilePath, data, 'utf-8');
+
+            // Mirror save to both contract.json and contracts.json
+            const companionPath = path.basename(this.contractsFilePath) === 'contract.json'
+                ? path.join(dir, 'contracts.json')
+                : path.join(dir, 'contract.json');
+            fs.writeFileSync(companionPath, data, 'utf-8');
+
             this.store = currentStore;
             this.onBaselineChangedEmitter.fire(currentStore);
             return true;
         } catch (err) {
-            console.error('[CodeScout] Failed to save contracts.json:', err);
+            console.error('[CodeScout] Failed to save contract baseline:', err);
             return false;
         }
     }
 
     private setupWatcher() {
-        const watcher = vscode.workspace.createFileSystemWatcher('**/.codescout/contracts.json');
+        const watcher = vscode.workspace.createFileSystemWatcher('**/.codescout/contract*.json');
         watcher.onDidChange((e) => {
             this.contractsFilePath = e.fsPath;
             this.loadBaseline();

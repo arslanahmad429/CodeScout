@@ -35,6 +35,11 @@
   "contributes": {
     "commands": [
       {
+        "command": "codescout.initProject",
+        "title": "CodeScout: Initialize .codescout Folder in Project",
+        "category": "CodeScout"
+      },
+      {
         "command": "codescout.analyzeInvariants",
         "title": "CodeScout: Analyze Active Contract Invariants",
         "category": "CodeScout"
@@ -56,7 +61,7 @@
       },
       {
         "command": "codescout.openContractsJson",
-        "title": "CodeScout: Open contracts.json Baseline",
+        "title": "CodeScout: Open contract.json Baseline",
         "category": "CodeScout"
       }
     ],

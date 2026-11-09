@@ -7,7 +7,11 @@ param(
 $ErrorActionPreference = "SilentlyContinue"
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Definition
 $RepoRoot = Split-Path -Parent $ScriptDir
-$ContractsPath = Join-Path $ScriptDir "contracts.json"
+
+$ContractsPath = Join-Path $ScriptDir "contract.json"
+if (-not (Test-Path $ContractsPath)) {
+    $ContractsPath = Join-Path $ScriptDir "contracts.json"
+}
 
 function Print-ViolationBanner($ruleId, $message, $symbol, $consumers, $recommendation) {
     Write-Host ""
@@ -30,7 +34,7 @@ function Print-ViolationBanner($ruleId, $message, $symbol, $consumers, $recommen
     Write-Host "   1. REVERT: Undo breaking edit to restore safe baseline (Esc)." -ForegroundColor White
     Write-Host "   2. HARMONIZE: Update affected consumer modules to match new contract." -ForegroundColor White
     Write-Host "   3. FORCE ACCEPT: To deliberately promote this breaking change, use:" -ForegroundColor White
-    Write-Host "      powershell -File .codescout/agent-verify.ps1 -ForceApprove  (or Ctrl+Alt+S in Studio)" -ForegroundColor Cyan
+    Write-Host "      powershell -File .codescout/agent-verify.ps1 -ForceApprove  (or Ctrl+Alt+S in Studio/VSCode)" -ForegroundColor Cyan
     Write-Host "==========================================================================" -ForegroundColor Red
     Write-Host ""
 }
@@ -39,7 +43,6 @@ function Print-ViolationBanner($ruleId, $message, $symbol, $consumers, $recommen
 if ($ForceApprove) {
     Write-Host "[CODESCOUT AGENT INTERCEPT] [WARN] Force approval requested by developer." -ForegroundColor Yellow
     try {
-        # Try updating via running server
         $body = @{
             route = "/api/orders/checkout"
             newCodeText = "FORCE_APPROVED"
@@ -47,12 +50,14 @@ if ($ForceApprove) {
         } | ConvertTo-Json
         $res = Invoke-RestMethod -Uri "http://localhost:5055/api/codescout/approve-contract" -Method Post -Body $body -ContentType "application/json" -TimeoutSec 2
     } catch {
-        # Fallback disk timestamp touch
-        if (Test-Path $ContractsPath) {
-            (Get-Item $ContractsPath).LastWriteTime = Get-Date
+        if (Test-Path (Join-Path $ScriptDir "contract.json")) {
+            (Get-Item (Join-Path $ScriptDir "contract.json")).LastWriteTime = Get-Date
+        }
+        if (Test-Path (Join-Path $ScriptDir "contracts.json")) {
+            (Get-Item (Join-Path $ScriptDir "contracts.json")).LastWriteTime = Get-Date
         }
     }
-    Write-Host "[CODESCOUT AGENT INTERCEPT] [OK] Contract baseline forcefully promoted and updated in .codescout/contracts.json." -ForegroundColor Green
+    Write-Host "[CODESCOUT AGENT INTERCEPT] [OK] Contract baseline forcefully promoted and updated." -ForegroundColor Green
     exit 0
 }
 
@@ -75,14 +80,24 @@ try {
     # Server offline; fall back to local contract baseline scanner
 }
 
-# 2. Local Fallback Scanner using .codescout/contracts.json
+# 2. Local Fallback Scanner using contract.json / contracts.json
 if (-not (Test-Path $ContractsPath)) {
-    Write-Host "[CODESCOUT AGENT INTERCEPT] [INFO] No contracts.json found at $ContractsPath. Skipping check." -ForegroundColor Gray
+    Write-Host "[CODESCOUT AGENT INTERCEPT] [INFO] No contract.json found at $ContractsPath. Skipping check." -ForegroundColor Gray
     exit 0
 }
 
 $rawJson = Get-Content -Raw -Path $ContractsPath
 $contracts = ConvertFrom-Json $rawJson
+
+$endpointsCount = 0
+if ($contracts.endpoints) {
+    $endpointsCount = ($contracts.endpoints.PSObject.Properties | Measure-Object).Count
+}
+
+if ($endpointsCount -eq 0) {
+    Write-Host "[CODESCOUT AGENT INTERCEPT] [OK] Clean: No contracts registered in baseline yet (0 endpoints tracked)." -ForegroundColor Green
+    exit 0
+}
 
 # Get list of modified or staged C# files
 $gitStatus = git -C $RepoRoot status --porcelain 2>$null

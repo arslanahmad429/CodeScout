@@ -74,7 +74,7 @@ export class SaveInterceptor {
         const className = classMatch[1];
         const store = this.storeManager.getStore();
         if (!store) {
-            vscode.window.showErrorMessage('CodeScout: No .codescout/contracts.json baseline found in workspace.');
+            vscode.window.showErrorMessage('CodeScout: No .codescout/contract.json baseline found in workspace.');
             return;
         }
 
@@ -120,17 +120,17 @@ export class SaveInterceptor {
         if (success) {
             if (isNew) {
                 vscode.window.showInformationMessage(
-                    `🛡️ CodeScout: New contract baseline recorded for '${className}' (${targetRoute}) in .codescout/contracts.json.`
+                    `🛡️ CodeScout: New contract baseline recorded for '${className}' (${targetRoute}) in .codescout/contract.json.`
                 );
             } else {
                 vscode.window.showInformationMessage(
-                    `🚀 CodeScout: Contract promoted to new baseline version! .codescout/contracts.json updated.`
+                    `🚀 CodeScout: Contract promoted to new baseline version! .codescout/contract.json updated.`
                 );
             }
             // Re-run diagnostics to clear warnings
             await this.diagnostics.updateDiagnostics(document);
         } else {
-            vscode.window.showErrorMessage('CodeScout: Failed to update .codescout/contracts.json.');
+            vscode.window.showErrorMessage('CodeScout: Failed to update .codescout/contract.json.');
         }
     }
 

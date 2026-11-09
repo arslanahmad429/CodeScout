@@ -1,19 +1,61 @@
 import * as vscode from 'vscode';
+import * as path from 'path';
+import * as fs from 'fs';
 import { ContractStoreManager } from './contractStore';
 import { DiagnosticsManager } from './diagnostics';
 import { StatusBarManager } from './statusBar';
 import { SaveInterceptor } from './saveInterceptor';
 import { CodeScoutTreeProvider } from './treeProvider';
 import { CodeScoutCodeActionProvider } from './codeActions';
+import { ProjectInitializer } from './projectInitializer';
 
 export function activate(context: vscode.ExtensionContext) {
     console.log('[CodeScout] Sentinel Extension activated.');
+
+    // 1. Auto-check and initialize .codescout in all active workspace folders if missing
+    if (vscode.workspace.workspaceFolders && vscode.workspace.workspaceFolders.length > 0) {
+        for (const folder of vscode.workspace.workspaceFolders) {
+            const scoutDir = path.join(folder.uri.fsPath, '.codescout');
+            if (!fs.existsSync(scoutDir)) {
+                ProjectInitializer.initializeProject(folder.uri.fsPath);
+            }
+        }
+    }
 
     const storeManager = new ContractStoreManager();
     const diagnosticsManager = new DiagnosticsManager(storeManager);
     const statusBarManager = new StatusBarManager();
     const saveInterceptor = new SaveInterceptor(diagnosticsManager, storeManager);
     const treeProvider = new CodeScoutTreeProvider(storeManager);
+
+    // Watch for dynamically added workspace folders
+    context.subscriptions.push(
+        vscode.workspace.onDidChangeWorkspaceFolders((event) => {
+            for (const folder of event.added) {
+                const scoutDir = path.join(folder.uri.fsPath, '.codescout');
+                if (!fs.existsSync(scoutDir)) {
+                    ProjectInitializer.initializeProject(folder.uri.fsPath);
+                }
+            }
+            storeManager.discoverContractsFile();
+            treeProvider.refresh();
+        })
+    );
+
+    // Command: Initialize .codescout folder manually
+    context.subscriptions.push(
+        vscode.commands.registerCommand('codescout.initProject', (targetUri?: vscode.Uri) => {
+            const targetPath = targetUri && targetUri.fsPath ? targetUri.fsPath : undefined;
+            const success = ProjectInitializer.initializeProject(targetPath);
+            if (success) {
+                storeManager.discoverContractsFile();
+                treeProvider.refresh();
+                vscode.window.showInformationMessage('🛡️ CodeScout: Initialized .codescout folder with contract.json, scripts, and workflows.');
+            } else {
+                vscode.window.showErrorMessage('CodeScout: Please open a workspace folder to initialize .codescout.');
+            }
+        })
+    );
 
     // Register Save Interceptor and keybindings
     saveInterceptor.register(context);
@@ -118,7 +160,7 @@ export function activate(context: vscode.ExtensionContext) {
         })
     );
 
-    // Command: Open contracts.json baseline
+    // Command: Open contract.json baseline
     context.subscriptions.push(
         vscode.commands.registerCommand('codescout.openContractsJson', async () => {
             const filePath = storeManager.discoverContractsFile();
@@ -126,7 +168,7 @@ export function activate(context: vscode.ExtensionContext) {
                 const doc = await vscode.workspace.openTextDocument(filePath);
                 await vscode.window.showTextDocument(doc);
             } else {
-                vscode.window.showWarningMessage('CodeScout: No .codescout/contracts.json baseline found in workspace.');
+                vscode.window.showWarningMessage('CodeScout: No .codescout/contract.json baseline found in workspace.');
             }
         })
     );
