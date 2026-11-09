@@ -34,3 +34,7 @@ ehthumbs.db
 Desktop.ini
 $RECYCLE.BIN/
 .DS_Store
+
+## Node / VS Code Extension
+node_modules/
+*.vsix

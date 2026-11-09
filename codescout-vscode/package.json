@@ -1,0 +1,121 @@
+{
+  "name": "codescout",
+  "displayName": "CodeScout: AI-Era Semantic Contract Guard",
+  "description": "AST-Aware API Contract Invariant Guard & Consumer Blast Radius Radar",
+  "version": "1.0.0",
+  "publisher": "codescout",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Linters",
+    "Programming Languages",
+    "Testing"
+  ],
+  "keywords": [
+    "contracts",
+    "csharp",
+    "blast-radius",
+    "anti-slop",
+    "linter",
+    "roslyn",
+    "invariants"
+  ],
+  "activationEvents": [
+    "onLanguage:csharp",
+    "workspaceContains:**/.codescout/contracts.json"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "codescout.analyzeInvariants",
+        "title": "CodeScout: Analyze Active Contract Invariants",
+        "category": "CodeScout"
+      },
+      {
+        "command": "codescout.forceAcceptBaseline",
+        "title": "CodeScout: Forcefully Accept Changes & Update Baseline",
+        "category": "CodeScout"
+      },
+      {
+        "command": "codescout.revertBaseline",
+        "title": "CodeScout: Revert to Safe Baseline Snapshot",
+        "category": "CodeScout"
+      },
+      {
+        "command": "codescout.showBlastRadius",
+        "title": "CodeScout: Show Downstream Consumer Blast Radius",
+        "category": "CodeScout"
+      },
+      {
+        "command": "codescout.openContractsJson",
+        "title": "CodeScout: Open contracts.json Baseline",
+        "category": "CodeScout"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "codescout.forceAcceptBaseline",
+        "key": "ctrl+alt+s",
+        "mac": "cmd+alt+s",
+        "when": "editorTextFocus && editorLangId == csharp"
+      },
+      {
+        "command": "codescout.revertBaseline",
+        "key": "ctrl+alt+r",
+        "mac": "cmd+alt+r",
+        "when": "editorTextFocus && editorLangId == csharp"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "codescout-explorer",
+          "title": "CodeScout Radar",
+          "icon": "resources/shield.svg"
+        }
+      ]
+    },
+    "views": {
+      "codescout-explorer": [
+        {
+          "id": "codescoutContractsView",
+          "name": "Contract Baseline & Blast Radius"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "CodeScout",
+      "properties": {
+        "codescout.enableLiveDiagnostics": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable real-time red squiggly diagnostic markers on contract invariant breaches."
+        },
+        "codescout.interceptOnSave": {
+          "type": "boolean",
+          "default": true,
+          "description": "Intercept Ctrl+S to block saving when breaking invariant mutations are detected."
+        },
+        "codescout.serverUrl": {
+          "type": "string",
+          "default": "http://localhost:5055",
+          "description": "Local CodeScout Roslyn engine API URL (if running)."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.80.0",
+    "@vscode/vsce": "^2.24.0",
+    "typescript": "^5.3.3"
+  }
+}
