@@ -36,6 +36,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.InvariantEvaluator = void 0;
 const vscode = __importStar(require("vscode"));
 const http = __importStar(require("http"));
+const fs = __importStar(require("fs"));
 class InvariantEvaluator {
     constructor(serverUrl = 'http://localhost:5055') {
         this.serverUrl = serverUrl;
@@ -51,42 +52,121 @@ class InvariantEvaluator {
             violations: [],
             impactedServices: []
         };
-        // If no baseline exists, or if endpoints dictionary is empty:
-        // ZERO ERRORS on clean / existing projects!
-        if (!baselineStore || !baselineStore.endpoints || Object.keys(baselineStore.endpoints).length === 0) {
+        // Extract C# class or record declaration in document
+        const className = this.extractClassName(text);
+        if (!className) {
             return cleanResult;
         }
-        // Find C# class declaration in document
-        const classMatch = text.match(/\bclass\s+([A-Za-z0-9_]+)\b/);
-        if (!classMatch) {
+        // Extract properties declared in current editor buffer
+        const currentProperties = this.extractPropertiesFromText(text);
+        // If the document has no properties at all, nothing to enforce
+        if (Object.keys(currentProperties).length === 0) {
             return cleanResult;
         }
-        const className = classMatch[1];
+        // 1. Resolve baseline endpoint
         let baselineEndpoint = null;
-        for (const route in baselineStore.endpoints) {
-            const ep = baselineStore.endpoints[route];
-            if (ep.dtoName && ep.dtoName.toLowerCase() === className.toLowerCase()) {
-                baselineEndpoint = ep;
-                break;
+        // Strategy A: Check baselineStore (contract.json)
+        if (baselineStore && baselineStore.endpoints) {
+            for (const route in baselineStore.endpoints) {
+                const ep = baselineStore.endpoints[route];
+                if (ep.dtoName && ep.dtoName.toLowerCase() === className.toLowerCase()) {
+                    baselineEndpoint = ep;
+                    break;
+                }
             }
         }
-        // If this class is NOT tracked in this project's contracts.json:
-        // Do NOT flag any errors or false positives!
-        if (!baselineEndpoint) {
-            return cleanResult;
+        // Strategy B: If not in contract.json, check on-disk version of this file
+        if (!baselineEndpoint && fs.existsSync(document.uri.fsPath)) {
+            try {
+                const diskText = fs.readFileSync(document.uri.fsPath, 'utf-8');
+                const diskProperties = this.extractPropertiesFromText(diskText);
+                if (Object.keys(diskProperties).length > 0) {
+                    baselineEndpoint = {
+                        route: `/api/${className.toLowerCase()}`,
+                        httpMethod: 'POST',
+                        serviceName: `${className}Service`,
+                        controllerName: className,
+                        actionName: 'Post',
+                        dtoName: className,
+                        returnType: 'IActionResult',
+                        version: 'v1.0 (baseline)',
+                        rawCode: diskText,
+                        parameters: {},
+                        properties: diskProperties,
+                        impactedConsumers: [`${className}ConsumerModule`],
+                        status: 'IN_SYNC'
+                    };
+                }
+            }
+            catch {
+                // Ignore disk read errors
+            }
         }
-        // 1. Try Roslyn Server API first if available, passing the exact route
+        // Strategy C: Session cache for newly typed classes
+        if (!baselineEndpoint) {
+            const cached = InvariantEvaluator.sessionBaselines.get(className);
+            if (cached && Object.keys(cached).length > 0) {
+                baselineEndpoint = {
+                    route: `/api/${className.toLowerCase()}`,
+                    httpMethod: 'POST',
+                    serviceName: `${className}Service`,
+                    controllerName: className,
+                    actionName: 'Post',
+                    dtoName: className,
+                    returnType: 'IActionResult',
+                    version: 'v1.0 (session)',
+                    rawCode: text,
+                    parameters: {},
+                    properties: cached,
+                    impactedConsumers: [`${className}ConsumerModule`],
+                    status: 'IN_SYNC'
+                };
+            }
+            else {
+                // First time seeing this clean class: cache its properties as baseline
+                InvariantEvaluator.sessionBaselines.set(className, currentProperties);
+                return cleanResult;
+            }
+        }
+        // 2. Try Roslyn Server API first if server is reachable
         try {
             const apiResult = await this.queryRoslynApi(customUrl, baselineEndpoint.route, text);
-            if (apiResult) {
+            if (apiResult && apiResult.violations && apiResult.violations.length > 0) {
                 return apiResult;
             }
         }
         catch {
-            // Roslyn server offline, fall back to native offline parser
+            // Roslyn server offline, proceed with high-precision offline evaluation
         }
-        // 2. Offline Invariant Evaluation against the matching baseline endpoint
-        return this.evaluateOffline(document, text, baselineEndpoint);
+        // 3. Offline Invariant Evaluation
+        return this.evaluateOffline(document, text, baselineEndpoint, currentProperties);
+    }
+    extractClassName(text) {
+        const classMatch = text.match(/\b(?:class|record)\s+([A-Za-z0-9_]+)\b/);
+        return classMatch ? classMatch[1] : null;
+    }
+    extractPropertiesFromText(text) {
+        const properties = {};
+        const lines = text.split(/\r?\n/);
+        for (let i = 0; i < lines.length; i++) {
+            const line = lines[i];
+            // Match C# property: public [modifiers] <Type> <Name> { ... } or => ...
+            const propMatch = line.match(/^\s*public\s+(?:(?:virtual|override|required|new|readonly)\s+)*([A-Za-z0-9_<>?\[\], ]+?)\s+([A-Za-z0-9_]+)\s*(?:\{|=>)/);
+            if (propMatch) {
+                const pType = propMatch[1].trim();
+                const pName = propMatch[2].trim();
+                // Exclude method calls or constructors with parentheses
+                if (!line.includes(`(${pName}`) && !line.includes(`${pName}(`)) {
+                    properties[pName] = {
+                        name: pName,
+                        type: pType,
+                        isNullable: pType.includes('?'),
+                        lineNumber: i + 1
+                    };
+                }
+            }
+        }
+        return properties;
     }
     queryRoslynApi(url, route, codeText) {
         return new Promise((resolve) => {
@@ -130,7 +210,7 @@ class InvariantEvaluator {
             req.end();
         });
     }
-    evaluateOffline(document, text, baselineEndpoint) {
+    evaluateOffline(document, text, baselineEndpoint, candidateProps) {
         const result = {
             activeRoute: baselineEndpoint.route,
             hasViolation: false,
@@ -138,23 +218,15 @@ class InvariantEvaluator {
             impactedServices: []
         };
         const className = baselineEndpoint.dtoName;
-        // Parse properties declared in current document: public <type> <name> { get; set; }
-        const propRegex = /public\s+([A-Za-z0-9_<>?]+)\s+([A-Za-z0-9_]+)\s*\{\s*get;\s*set;\s*\}/g;
-        const candidateProps = {};
-        let match;
-        while ((match = propRegex.exec(text)) !== null) {
-            const pType = match[1];
-            const pName = match[2];
-            const pos = document.positionAt(match.index);
-            candidateProps[pName] = { type: pType, line: pos.line + 1 };
-        }
-        // Compare against baseline properties
+        const affectedConsumers = baselineEndpoint.impactedConsumers && baselineEndpoint.impactedConsumers.length > 0
+            ? baselineEndpoint.impactedConsumers
+            : [`${className}ClientConsumer`];
+        // Compare candidate properties against baseline properties
         for (const propName in baselineEndpoint.properties) {
             const baseProp = baselineEndpoint.properties[propName];
-            // 1. Property Deletion / Renaming (CS-ERR-004)
+            // 1. Property Deletion or Renaming (CS-ERR-004)
             if (!candidateProps[propName]) {
-                const affected = baselineEndpoint.impactedConsumers || [];
-                affected.forEach((s) => {
+                affectedConsumers.forEach((s) => {
                     if (!result.impactedServices.includes(s))
                         result.impactedServices.push(s);
                 });
@@ -166,17 +238,16 @@ class InvariantEvaluator {
                     summary: `Property '${propName}' was deleted or renamed in '${className}'.`,
                     propertyName: propName,
                     line: baseProp.lineNumber || 1,
-                    blastRadiusWarning: `Downstream consumers (${affected.join(', ')}) will encounter missing field errors.`,
+                    blastRadiusWarning: `Downstream consumers (${affectedConsumers.join(', ')}) will encounter missing field errors.`,
                     remedy: `Retain '${propName}' and mark with [Obsolete] if retiring.`,
-                    impactedConsumers: affected
+                    impactedConsumers: affectedConsumers
                 });
             }
             else {
                 const candProp = candidateProps[propName];
-                // 2. Property Mutation (CS-ERR-002)
+                // 2. Property Type Mutation (CS-ERR-002)
                 if (candProp.type !== baseProp.type) {
-                    const affected = baselineEndpoint.impactedConsumers || [];
-                    affected.forEach((s) => {
+                    affectedConsumers.forEach((s) => {
                         if (!result.impactedServices.includes(s))
                             result.impactedServices.push(s);
                     });
@@ -187,10 +258,10 @@ class InvariantEvaluator {
                         title: 'Property Type Mutation',
                         summary: `Property '${propName}' changed type from '${baseProp.type}' to '${candProp.type}'.`,
                         propertyName: propName,
-                        line: candProp.line,
-                        blastRadiusWarning: `Downstream consumers (${affected.join(', ')}) will crash with type deserialization mismatch.`,
+                        line: candProp.lineNumber,
+                        blastRadiusWarning: `Downstream consumers (${affectedConsumers.join(', ')}) will crash with type deserialization mismatch.`,
                         remedy: `Preserve '${baseProp.type} ${propName}'. Create a new property name if a different type is needed.`,
-                        impactedConsumers: affected
+                        impactedConsumers: affectedConsumers
                     });
                 }
             }
@@ -199,4 +270,6 @@ class InvariantEvaluator {
     }
 }
 exports.InvariantEvaluator = InvariantEvaluator;
+// Session memory cache to track baseline when editing untracked/dirty files
+InvariantEvaluator.sessionBaselines = new Map();
 //# sourceMappingURL=evaluator.js.map

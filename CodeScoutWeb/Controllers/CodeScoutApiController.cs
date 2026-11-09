@@ -44,6 +44,20 @@ namespace CodeScoutWeb.Controllers
             // In-Memory Roslyn AST Extraction (<3ms)
             var candidate = _roslyn.ExtractFromSourceText(request.CodeText, request.Route);
 
+            // If baseline has no properties or does not match candidate DTO, return clean
+            if (baseline == null || baseline.Properties == null || baseline.Properties.Count == 0 ||
+                (!string.IsNullOrEmpty(baseline.DtoName) && !string.IsNullOrEmpty(candidate.DtoName) &&
+                 !baseline.DtoName.Equals(candidate.DtoName, StringComparison.OrdinalIgnoreCase)))
+            {
+                return Ok(new ValidationResult
+                {
+                    ActiveRoute = request.Route,
+                    HasViolation = false,
+                    Violations = new List<InvariantViolation>(),
+                    ImpactedServices = new List<string>()
+                });
+            }
+
             // Invariant evaluation across CS-ERR-001 through CS-ERR-007
             var result = _ruleEngine.EvaluateContractDelta(baseline, candidate, store.ConsumerTopology);
 

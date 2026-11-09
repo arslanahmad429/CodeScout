@@ -63,6 +63,11 @@
         "command": "codescout.openContractsJson",
         "title": "CodeScout: Open contract.json Baseline",
         "category": "CodeScout"
+      },
+      {
+        "command": "codescout.scanWorkspaceContracts",
+        "title": "CodeScout: Scan & Baseline Workspace Contracts",
+        "category": "CodeScout"
       }
     ],
     "keybindings": [

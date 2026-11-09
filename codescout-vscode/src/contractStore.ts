@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import * as fs from 'fs';
 import * as path from 'path';
-import { ContractStore, EndpointContract } from './types';
+import { ContractStore, EndpointContract, PropertyDef } from './types';
 
 export class ContractStoreManager {
     private store: ContractStore | null = null;
@@ -79,9 +79,15 @@ export class ContractStoreManager {
             const raw = fs.readFileSync(this.contractsFilePath, 'utf-8');
             this.store = JSON.parse(raw) as ContractStore;
             this.onBaselineChangedEmitter.fire(this.store);
+
+            // If store has 0 endpoints, automatically discover workspace models
+            if (!this.store.endpoints || Object.keys(this.store.endpoints).length === 0) {
+                this.autoDiscoverWorkspaceContracts();
+            }
+
             return this.store;
         } catch (err) {
-            console.error('[CodeScout] Failed to parse contracts.json:', err);
+            console.error('[CodeScout] Failed to parse contract baseline:', err);
             return null;
         }
     }
@@ -137,12 +143,18 @@ export class ContractStoreManager {
         currentStore.endpoints[route] = merged;
         currentStore.lastSyncTimestamp = new Date().toISOString();
 
+        return this.saveStoreToDisk(currentStore);
+    }
+
+    public saveStoreToDisk(storeToSave: ContractStore): boolean {
+        if (!this.contractsFilePath) return false;
+
         try {
             const dir = path.dirname(this.contractsFilePath);
             if (!fs.existsSync(dir)) {
                 fs.mkdirSync(dir, { recursive: true });
             }
-            const data = JSON.stringify(currentStore, null, 2);
+            const data = JSON.stringify(storeToSave, null, 2);
             fs.writeFileSync(this.contractsFilePath, data, 'utf-8');
 
             // Mirror save to both contract.json and contracts.json
@@ -151,13 +163,90 @@ export class ContractStoreManager {
                 : path.join(dir, 'contract.json');
             fs.writeFileSync(companionPath, data, 'utf-8');
 
-            this.store = currentStore;
-            this.onBaselineChangedEmitter.fire(currentStore);
+            this.store = storeToSave;
+            this.onBaselineChangedEmitter.fire(storeToSave);
             return true;
         } catch (err) {
             console.error('[CodeScout] Failed to save contract baseline:', err);
             return false;
         }
+    }
+
+    public async autoDiscoverWorkspaceContracts(): Promise<number> {
+        if (!vscode.workspace.workspaceFolders || vscode.workspace.workspaceFolders.length === 0) {
+            return 0;
+        }
+
+        const currentStore = this.getStore();
+        if (!currentStore || !this.contractsFilePath) return 0;
+
+        let discoveredCount = 0;
+        const files = await vscode.workspace.findFiles('**/*.cs', '**/{bin,obj,.git,node_modules,out}/**', 100);
+
+        for (const file of files) {
+            try {
+                const content = fs.readFileSync(file.fsPath, 'utf-8');
+                const classMatch = content.match(/\b(?:class|record)\s+([A-Za-z0-9_]+)\b/);
+                if (!classMatch) continue;
+
+                const className = classMatch[1];
+                if (['Program', 'Startup', 'AssemblyInfo', 'ApplicationDbContext', 'ErrorViewModel'].includes(className)) {
+                    continue;
+                }
+
+                const route = `/api/${className.toLowerCase()}`;
+                if (currentStore.endpoints[route]) continue;
+
+                // Extract public properties
+                const lines = content.split(/\r?\n/);
+                const props: { [name: string]: PropertyDef } = {};
+
+                for (let i = 0; i < lines.length; i++) {
+                    const line = lines[i];
+                    const propMatch = line.match(/^\s*public\s+(?:(?:virtual|override|required|new|readonly)\s+)*([A-Za-z0-9_<>?\[\], ]+?)\s+([A-Za-z0-9_]+)\s*(?:\{|=>)/);
+                    if (propMatch) {
+                        const pType = propMatch[1].trim();
+                        const pName = propMatch[2].trim();
+                        if (!line.includes(`(${pName}`) && !line.includes(`${pName}(`)) {
+                            props[pName] = {
+                                name: pName,
+                                type: pType,
+                                isNullable: pType.includes('?'),
+                                lineNumber: i + 1
+                            };
+                        }
+                    }
+                }
+
+                if (Object.keys(props).length > 0) {
+                    currentStore.endpoints[route] = {
+                        route: route,
+                        httpMethod: 'POST',
+                        serviceName: `${className}Service`,
+                        controllerName: className,
+                        actionName: 'Post',
+                        dtoName: className,
+                        returnType: 'IActionResult',
+                        version: 'v1.0',
+                        rawCode: content,
+                        parameters: {},
+                        properties: props,
+                        impactedConsumers: [`${className}ConsumerClient`],
+                        status: 'IN_SYNC'
+                    };
+                    discoveredCount++;
+                }
+            } catch {
+                // Ignore read errors
+            }
+        }
+
+        if (discoveredCount > 0) {
+            currentStore.lastSyncTimestamp = new Date().toISOString();
+            this.saveStoreToDisk(currentStore);
+        }
+
+        return discoveredCount;
     }
 
     private setupWatcher() {

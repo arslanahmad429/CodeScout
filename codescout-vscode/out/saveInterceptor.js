@@ -35,6 +35,7 @@ var __importStar = (this && this.__importStar) || (function () {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.SaveInterceptor = void 0;
 const vscode = __importStar(require("vscode"));
+const fs = __importStar(require("fs"));
 class SaveInterceptor {
     constructor(diagnostics, storeManager) {
         this.diagnostics = diagnostics;
@@ -48,18 +49,23 @@ class SaveInterceptor {
             const config = vscode.workspace.getConfiguration('codescout');
             if (!config.get('interceptOnSave', true))
                 return;
-            const latest = this.diagnostics.getLatestResult(event.document.uri);
+            // Ensure latest diagnostics are calculated
+            const latest = await this.diagnostics.updateDiagnostics(event.document);
             if (latest && latest.hasViolation) {
-                // Show non-blocking modal dialog to the developer
+                // Show modal intercept dialog to the developer
                 const v = latest.violations[0];
                 const consumers = latest.impactedServices.join(', ');
-                const choice = await vscode.window.showWarningMessage(`[CodeScout] Invariant Breach Intercepted! ${v.summary}\nBlast Radius: ${consumers}`, { modal: true }, 'Force Accept & Update Baseline (Ctrl+Alt+S)', 'Revert to Safe Baseline', 'Cancel');
+                const choice = await vscode.window.showWarningMessage(`💥 [CodeScout] Invariant Breach Intercepted!\nRule: ${v.ruleId} - ${v.title}\n${v.summary}\nBlast Radius: ${consumers}`, { modal: true }, 'Force Accept & Update Baseline (Ctrl+Alt+S)', 'Revert to Safe Baseline', 'Cancel');
                 if (choice === 'Force Accept & Update Baseline (Ctrl+Alt+S)') {
-                    this.forceAcceptBaseline(event.document);
+                    await this.forceAcceptBaseline(event.document);
                 }
                 else if (choice === 'Revert to Safe Baseline') {
-                    this.revertToBaseline(event.document);
+                    await this.revertToBaseline(event.document);
                 }
+            }
+            else {
+                // Clean save: automatically synchronize contract.json baseline
+                await this.syncCleanBaseline(event.document);
             }
         }));
         // 2. Command: Force Accept & Update Baseline (Ctrl+Alt+S)
@@ -79,9 +85,39 @@ class SaveInterceptor {
             await this.revertToBaseline(editor.document);
         }));
     }
+    async syncCleanBaseline(document) {
+        const text = document.getText();
+        const classMatch = text.match(/\b(?:class|record)\s+([A-Za-z0-9_]+)\b/);
+        if (!classMatch)
+            return;
+        const className = classMatch[1];
+        if (['Program', 'Startup', 'AssemblyInfo', 'ApplicationDbContext', 'ErrorViewModel'].includes(className))
+            return;
+        const store = this.storeManager.getStore();
+        if (!store)
+            return;
+        const route = `/api/${className.toLowerCase()}`;
+        const existing = store.endpoints[route];
+        const newProperties = this.extractProperties(text);
+        if (Object.keys(newProperties).length === 0)
+            return;
+        const updatedContract = {
+            route: route,
+            dtoName: className,
+            serviceName: `${className}Service`,
+            controllerName: className,
+            actionName: 'Post',
+            httpMethod: 'POST',
+            rawCode: text,
+            properties: newProperties,
+            impactedConsumers: existing?.impactedConsumers || [`${className}ConsumerClient`],
+            status: 'IN_SYNC'
+        };
+        this.storeManager.promoteContract(route, updatedContract, false);
+    }
     async forceAcceptBaseline(document) {
         const text = document.getText();
-        const classMatch = text.match(/\bclass\s+([A-Za-z0-9_]+)\b/);
+        const classMatch = text.match(/\b(?:class|record)\s+([A-Za-z0-9_]+)\b/);
         if (!classMatch) {
             vscode.window.showErrorMessage('CodeScout: Could not locate DTO/Model class name in document.');
             return;
@@ -101,29 +137,17 @@ class SaveInterceptor {
                 break;
             }
         }
-        // Extract properties from active document
-        const propRegex = /public\s+([A-Za-z0-9_<>?]+)\s+([A-Za-z0-9_]+)\s*\{\s*get;\s*set;\s*\}/g;
-        const newProperties = {};
-        let match;
-        while ((match = propRegex.exec(text)) !== null) {
-            const pType = match[1];
-            const pName = match[2];
-            const pos = document.positionAt(match.index);
-            newProperties[pName] = {
-                name: pName,
-                type: pType,
-                isNullable: pType.includes('?'),
-                lineNumber: pos.line + 1
-            };
-        }
+        const newProperties = this.extractProperties(text);
         const updatedContract = {
             route: targetRoute,
             dtoName: className,
-            serviceName: className,
+            serviceName: `${className}Service`,
+            controllerName: className,
+            actionName: 'Post',
             httpMethod: 'POST',
             rawCode: text,
             properties: newProperties,
-            impactedConsumers: store.endpoints[targetRoute]?.impactedConsumers || []
+            impactedConsumers: store.endpoints[targetRoute]?.impactedConsumers || [`${className}ConsumerClient`]
         };
         const success = this.storeManager.promoteContract(targetRoute, updatedContract, !isNew);
         if (success) {
@@ -142,21 +166,57 @@ class SaveInterceptor {
     }
     async revertToBaseline(document) {
         const text = document.getText();
-        const classMatch = text.match(/\bclass\s+([A-Za-z0-9_]+)\b/);
+        const classMatch = text.match(/\b(?:class|record)\s+([A-Za-z0-9_]+)\b/);
         if (!classMatch)
             return;
         const className = classMatch[1];
         const contract = this.storeManager.getContractForDto(className);
-        if (!contract || !contract.rawCode) {
+        let safeCode = null;
+        let versionLabel = 'baseline';
+        if (contract && contract.rawCode) {
+            safeCode = contract.rawCode;
+            versionLabel = contract.version;
+        }
+        else if (fs.existsSync(document.uri.fsPath)) {
+            try {
+                safeCode = fs.readFileSync(document.uri.fsPath, 'utf-8');
+                versionLabel = 'on-disk version';
+            }
+            catch {
+                // Ignore read error
+            }
+        }
+        if (!safeCode) {
             vscode.window.showWarningMessage(`CodeScout: No saved baseline snapshot found for '${className}'.`);
             return;
         }
         const edit = new vscode.WorkspaceEdit();
         const fullRange = new vscode.Range(document.positionAt(0), document.positionAt(document.getText().length));
-        edit.replace(document.uri, fullRange, contract.rawCode);
+        edit.replace(document.uri, fullRange, safeCode);
         await vscode.workspace.applyEdit(edit);
         await this.diagnostics.updateDiagnostics(document);
-        vscode.window.showInformationMessage(`🛡️ CodeScout: Reverted '${className}' to approved baseline (${contract.version}).`);
+        vscode.window.showInformationMessage(`🛡️ CodeScout: Reverted '${className}' to approved baseline (${versionLabel}).`);
+    }
+    extractProperties(text) {
+        const properties = {};
+        const lines = text.split(/\r?\n/);
+        for (let i = 0; i < lines.length; i++) {
+            const line = lines[i];
+            const propMatch = line.match(/^\s*public\s+(?:(?:virtual|override|required|new|readonly)\s+)*([A-Za-z0-9_<>?\[\], ]+?)\s+([A-Za-z0-9_]+)\s*(?:\{|=>)/);
+            if (propMatch) {
+                const pType = propMatch[1].trim();
+                const pName = propMatch[2].trim();
+                if (!line.includes(`(${pName}`) && !line.includes(`${pName}(`)) {
+                    properties[pName] = {
+                        name: pName,
+                        type: pType,
+                        isNullable: pType.includes('?'),
+                        lineNumber: i + 1
+                    };
+                }
+            }
+        }
+        return properties;
     }
 }
 exports.SaveInterceptor = SaveInterceptor;

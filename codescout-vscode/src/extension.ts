@@ -57,6 +57,15 @@ export function activate(context: vscode.ExtensionContext) {
         })
     );
 
+    // Command: Scan & Baseline Workspace Contracts
+    context.subscriptions.push(
+        vscode.commands.registerCommand('codescout.scanWorkspaceContracts', async () => {
+            const count = await storeManager.autoDiscoverWorkspaceContracts();
+            treeProvider.refresh();
+            vscode.window.showInformationMessage(`🛡️ CodeScout: Discovered and baselined ${count} C# contracts in contract.json.`);
+        })
+    );
+
     // Register Save Interceptor and keybindings
     saveInterceptor.register(context);
 

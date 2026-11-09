@@ -47,9 +47,15 @@ namespace CodeScout.Core.Storage
             if (_cachedStore.Endpoints.TryGetValue(route, out var contract))
                 return contract;
 
-            // Return first endpoint or empty fallback
-            foreach (var ep in _cachedStore.Endpoints.Values)
-                return ep;
+            // Match by DTO name or route pattern
+            var cleanRoute = route.TrimStart('/').ToLowerInvariant();
+            foreach (var kvp in _cachedStore.Endpoints)
+            {
+                if (!string.IsNullOrEmpty(kvp.Value.DtoName) && kvp.Value.DtoName.Equals(cleanRoute, StringComparison.OrdinalIgnoreCase))
+                    return kvp.Value;
+                if (kvp.Key.TrimStart('/').Equals(cleanRoute, StringComparison.OrdinalIgnoreCase))
+                    return kvp.Value;
+            }
 
             return new EndpointContract { Route = route };
         }
