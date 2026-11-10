@@ -131,19 +131,54 @@ jobs:
         run: npm install -g vercel@latest
 
       - name: Pull Vercel Environment Metadata
+        if: env.HAS_VERCEL == 'true'
         working-directory: ./deploy-vercel
         run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
         env:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          HAS_VERCEL: ${{ secrets.VERCEL_TOKEN != '' }}
 
       - name: Build Vercel Project Artifacts
+        if: env.HAS_VERCEL == 'true'
         working-directory: ./deploy-vercel
         run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+        env:
+          HAS_VERCEL: ${{ secrets.VERCEL_TOKEN != '' }}
 
       - name: Deploy to Vercel Production
+        if: env.HAS_VERCEL == 'true'
         working-directory: ./deploy-vercel
         run: vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}
         env:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          HAS_VERCEL: ${{ secrets.VERCEL_TOKEN != '' }}
+
+  # =========================================================================
+  # 5. Railway Suite: Continuous Container Deployment (.NET 10 Docker)
+  # =========================================================================
+  railway-production-deploy:
+    name: Railway Continuous Deployment
+    needs: [postman-contract-governance, google-cloud-container]
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js Runtime
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Railway CLI
+        run: npm install -g @railway/cli
+
+      - name: Deploy C# Docker Container to Railway
+        if: env.HAS_RAILWAY == 'true'
+        run: railway up --service codescout-web --detach
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+          HAS_RAILWAY: ${{ secrets.RAILWAY_TOKEN != '' }}
+
