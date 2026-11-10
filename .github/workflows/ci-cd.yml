@@ -155,30 +155,4 @@ jobs:
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
           HAS_VERCEL: ${{ secrets.VERCEL_TOKEN != '' }}
 
-  # =========================================================================
-  # 5. Railway Suite: Continuous Container Deployment (.NET 10 Docker)
-  # =========================================================================
-  railway-production-deploy:
-    name: Railway Continuous Deployment
-    needs: [postman-contract-governance, google-cloud-container]
-    runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main'
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js Runtime
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-
-      - name: Install Railway CLI
-        run: npm install -g @railway/cli
-
-      - name: Deploy C# Docker Container to Railway
-        if: env.HAS_RAILWAY == 'true'
-        run: railway up --service codescout-web --detach
-        env:
-          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
-          HAS_RAILWAY: ${{ secrets.RAILWAY_TOKEN != '' }}
 
