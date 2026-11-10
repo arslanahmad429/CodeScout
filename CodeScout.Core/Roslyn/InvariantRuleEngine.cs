@@ -30,8 +30,10 @@ namespace CodeScout.Core.Roslyn
 
             // -------------------------------------------------------------
             // Rule 1: CS-ERR-001 - Route Pattern Mutation
+            // Evaluated only when inspecting Controller actions, not pure DTOs
             // -------------------------------------------------------------
-            if (!string.IsNullOrWhiteSpace(candidate.Route) &&
+            if (!string.IsNullOrWhiteSpace(candidate.ActionName) &&
+                !string.IsNullOrWhiteSpace(candidate.Route) &&
                 !string.IsNullOrWhiteSpace(baseline.Route) &&
                 !candidate.Route.Equals(baseline.Route, StringComparison.OrdinalIgnoreCase))
             {
@@ -56,8 +58,10 @@ namespace CodeScout.Core.Roslyn
 
             // -------------------------------------------------------------
             // Rule 2: CS-ERR-002 - HTTP Verb Shift
+            // Evaluated only when inspecting Controller actions, not pure DTOs
             // -------------------------------------------------------------
-            if (!string.IsNullOrWhiteSpace(candidate.HttpMethod) &&
+            if (!string.IsNullOrWhiteSpace(candidate.ActionName) &&
+                !string.IsNullOrWhiteSpace(candidate.HttpMethod) &&
                 !string.IsNullOrWhiteSpace(baseline.HttpMethod) &&
                 !candidate.HttpMethod.Equals(baseline.HttpMethod, StringComparison.OrdinalIgnoreCase))
             {

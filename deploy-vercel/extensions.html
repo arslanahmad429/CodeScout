@@ -1,0 +1,500 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CodeScout &mdash; Pre-Commit In-Memory API Contract Sentinel</title>
+    
+    <!-- Editorial & Developer Typography: Plus Jakarta Sans + Instrument Serif + JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap 5 CSS & Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    
+    <!-- Human-Grade CSS Design System -->
+    <link rel="stylesheet" href="/css/site.css?v=75vPDryIFdkbavc0g2s9uetqbJ0XAQz3Ywwbus2vElo" />
+</head>
+<body>
+
+    <!-- Electric Blue Top Announcement Bar (Volta Design) -->
+    <div b-re8m5wgyvg class="scout-topbar">
+        <span b-re8m5wgyvg>⚡ CodeScout Pre-Commit Sentinel &mdash; Real-time in-memory Roslyn AST invariant protection</span>
+        <a b-re8m5wgyvg href="/playground">Launch Interactive Studio &rarr;</a>
+    </div>
+
+    <!-- Main Navigation Bar (Clean, Dense, Icon-Sober) -->
+    <nav b-re8m5wgyvg class="navbar navbar-expand-lg navbar-scout sticky-top">
+        <div b-re8m5wgyvg class="container-fluid px-3 px-lg-4">
+            <!-- Brand -->
+            <a b-re8m5wgyvg class="brand-badge" href="/">
+                <span b-re8m5wgyvg class="brand-glyph">CS</span>
+                <span b-re8m5wgyvg>CodeScout</span>
+                <span b-re8m5wgyvg class="status-pill ms-2 d-none d-sm-inline-flex">
+                    <span b-re8m5wgyvg class="status-dot"></span>
+                    <span b-re8m5wgyvg>Roslyn AST</span>
+                </span>
+            </a>
+            
+            <button b-re8m5wgyvg class="navbar-toggler border-0 p-1 text-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#scoutNav" aria-label="Toggle navigation">
+                <i b-re8m5wgyvg class="bi bi-list fs-5"></i>
+            </button>
+            
+            <div b-re8m5wgyvg class="collapse navbar-collapse" id="scoutNav">
+                <ul b-re8m5wgyvg class="navbar-nav me-auto align-items-center gap-1 ms-lg-4 my-2 my-lg-0">
+                    <li b-re8m5wgyvg class="nav-item">
+                        <a b-re8m5wgyvg class="nav-link-scout " href="/">
+                            Overview
+                        </a>
+                    </li>
+                    <li b-re8m5wgyvg class="nav-item">
+                        <a b-re8m5wgyvg class="nav-link-scout " href="/playground">
+                            Studio
+                        </a>
+                    </li>
+                    <li b-re8m5wgyvg class="nav-item">
+                        <a b-re8m5wgyvg class="nav-link-scout " href="/audit">
+                            Blast Radius
+                        </a>
+                    </li>
+                    <li b-re8m5wgyvg class="nav-item">
+                        <a b-re8m5wgyvg class="nav-link-scout active" href="/extensions">
+                            Extensions
+                        </a>
+                    </li>
+                </ul>
+
+                <div b-re8m5wgyvg class="d-flex align-items-center gap-2 ms-auto">
+                        <span b-re8m5wgyvg class="status-pill neutral d-none d-xl-inline-flex" title="Operating in 100% offline local-first mode">
+                            <span b-re8m5wgyvg class="status-dot"></span>
+                            <span b-re8m5wgyvg>local-first</span>
+                        </span>
+                    <a b-re8m5wgyvg href="https://github.com/arslanahmad429/CodeScout" target="_blank" class="btn-scout-subtle" title="View Source on GitHub">
+                        <i b-re8m5wgyvg class="bi bi-github"></i>
+                        <span b-re8m5wgyvg class="d-none d-sm-inline">GitHub</span>
+                    </a>
+                    <a b-re8m5wgyvg href="/playground" class="btn-scout-solid">
+                        <span b-re8m5wgyvg>Launch Studio</span>
+                        <kbd b-re8m5wgyvg class="scout-kbd ms-1 d-none d-sm-inline">P</kbd>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main View Surface -->
+    <main b-re8m5wgyvg class="flex-grow-1">
+        
+<style>
+    /* VS Code Window Mockup */
+    .vscode-window-frame {
+        background-color: #1E1E1C;
+        border: 1px solid var(--scout-border);
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6);
+    }
+    .vscode-window-titlebar {
+        background-color: #242422;
+        padding: 8px 14px;
+        border-bottom: 1px solid var(--scout-border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .traffic-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        display: inline-block;
+    }
+    .shortcut-card {
+        background: var(--scout-surface-1);
+        border: 1px solid var(--scout-border);
+        border-radius: 6px;
+        padding: 14px 16px;
+        transition: border-color 150ms ease, background-color 150ms ease;
+    }
+    .shortcut-card:hover {
+        border-color: var(--scout-blue);
+        background: var(--scout-surface-2);
+    }
+</style>
+
+<div class="container py-4 py-lg-5">
+    <!-- Header -->
+    <div class="mb-5">
+        <div class="d-flex align-items-center gap-2 mb-2">
+            <span class="status-pill neutral">integration: editor-native</span>
+            <span class="text-secondary font-mono small">&bull; Zero-Friction Developer Ergonomics</span>
+            <span class="text-secondary font-mono small">&bull; Department of Software Engineering, PUCIT</span>
+        </div>
+        <h1 class="text-white mb-2" style="font-size: 2.1rem; font-weight: 700; letter-spacing: -0.025em;">
+            Native IDE Extensions &amp; <span class="editorial-accent">Developer Tooling</span>
+        </h1>
+        <p class="text-secondary mb-0" style="max-width: 680px; font-size: 1rem; line-height: 1.6;">
+            Shift contract verification from post-mortem PR reviews directly into your active editor buffer. 
+            Receive real-time AST contract squiggles, blast-radius tooltips, and pre-commit circuit breakers at keystroke.
+        </p>
+    </div>
+
+    <!-- Flagship VS Code Extension Card -->
+    <div class="workbench-shell mx-auto mb-5">
+        <div class="workbench-bar d-flex justify-content-between align-items-center">
+            <span class="text-light small font-mono fw-semibold">
+                Visual Studio Code Extension &bull; codescout.sentinel
+            </span>
+            <span class="status-pill">
+                <span class="status-dot"></span> Official Release &bull; v1.0.4
+            </span>
+        </div>
+
+        <div class="p-4 p-lg-5" style="background: var(--scout-canvas);">
+            <div class="row align-items-center g-4">
+                <div class="col-md-7">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <span class="brand-glyph" style="width: 32px; height: 32px; font-size: 14px;">CS</span>
+                        <h3 class="text-white mb-0" style="font-size: 1.5rem; font-weight: 650;">CodeScout for VS Code</h3>
+                    </div>
+                    <p class="text-secondary small mb-3" style="max-width: 620px; line-height: 1.65;">
+                        Analyzes C# syntax trees and ASP.NET Core endpoints in the active editor buffer. Renders inline red squiggly markers, displays affected downstream microservices in interactive hover tooltips, and intercepts accidental breaking saves with <kbd class="scout-kbd">Ctrl+S</kbd> dialog governance.
+                    </p>
+
+                    <!-- Quick Install CLI command box -->
+                    <div class="p-2.5 rounded border d-flex align-items-center justify-content-between font-mono small mb-3" style="background: var(--scout-surface-2); border-color: var(--scout-border); max-width: 520px;">
+                        <span class="text-light text-truncate me-2" style="font-size: 0.82rem;">code --install-extension codescout-sentinel-1.0.4.vsix</span>
+                        <button class="btn-scout-subtle py-1 px-2.5" onclick="copyCliCommand('code --install-extension codescout-sentinel-1.0.4.vsix', this)" title="Copy command">
+                            <i class="bi bi-clipboard"></i>
+                            <span class="small font-mono ms-1">Copy</span>
+                        </button>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-3 text-secondary small font-mono" style="font-size: 0.74rem;">
+                        <span>&bull; &lt; 3ms RAM Telemetry</span>
+                        <span>&bull; Zero Code Retention</span>
+                        <span>&bull; Microsoft Roslyn AST</span>
+                        <span>&bull; MIT License</span>
+                    </div>
+                </div>
+
+                <div class="col-md-5">
+                    <div class="p-3.5 rounded border d-flex flex-column gap-2.5" style="background: var(--scout-surface-1); border-color: var(--scout-border);">
+                        <div class="text-white fw-semibold small font-mono mb-1">
+                            <i class="bi bi-box-seam text-primary me-1"></i> Distribution Gateway
+                        </div>
+                        <a href="/playground" class="btn-scout-solid w-100 justify-content-center">
+                            <span>Open In-Browser Studio</span>
+                            <kbd class="scout-kbd ms-1">P</kbd>
+                        </a>
+                        <button class="btn-scout-outline w-100 justify-content-center" onclick="downloadVsixPackage()">
+                            <i class="bi bi-download me-1"></i>
+                            <span>Download .VSIX Package (v1.0.4)</span>
+                        </button>
+                        <button class="btn-scout-subtle w-100 justify-content-center" onclick="openInstallGuideModal()">
+                            <i class="bi bi-book me-1"></i>
+                            <span>View Installation Guide</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interactive Keyboard Shortcuts & Ergonomics Section -->
+    <div class="mb-5">
+        <div class="mb-3">
+            <span class="text-secondary font-mono small text-uppercase">Ergonomic Muscle Memory</span>
+            <h3 class="text-white mt-1 mb-1" style="font-size: 1.35rem;">Keyboard Shortcuts &amp; In-Flight Governance</h3>
+            <p class="text-secondary small mb-0">Engineered for non-blocking developer flow without breaking cognitive rhythm.</p>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-3">
+                <div class="shortcut-card">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <kbd class="scout-kbd" style="font-size: 0.85rem;">Ctrl + S</kbd>
+                        <span class="status-pill neutral">Standard</span>
+                    </div>
+                    <div class="text-white small fw-semibold mb-1">Active Buffer Save &amp; Audit</div>
+                    <p class="text-secondary small mb-0 font-mono" style="font-size: 0.74rem;">
+                        If contract invariants match, auto-promotes baseline. If breached, presents Top Warning Dialog with Blast Radius choices.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="shortcut-card">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <kbd class="scout-kbd" style="font-size: 0.85rem;">Ctrl + Alt + S</kbd>
+                        <span class="status-pill active">Force</span>
+                    </div>
+                    <div class="text-white small fw-semibold mb-1">Force Promote Contract</div>
+                    <p class="text-secondary small mb-0 font-mono" style="font-size: 0.74rem;">
+                        Bypasses warnings to intentionally promote candidate schema into <code class="text-light">.codescout/contracts.json</code> as next version.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="shortcut-card">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <kbd class="scout-kbd" style="font-size: 0.85rem;">Alt + Shift + U</kbd>
+                        <span class="status-pill neutral">Direct</span>
+                    </div>
+                    <div class="text-white small fw-semibold mb-1">Manual Version Increment</div>
+                    <p class="text-secondary small mb-0 font-mono" style="font-size: 0.74rem;">
+                        Direct shortcut binding to promote active candidate contract to v2.0 without navigating dialogs.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="shortcut-card">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <kbd class="scout-kbd" style="font-size: 0.85rem;">Esc</kbd>
+                        <span class="status-pill">Safety</span>
+                    </div>
+                    <div class="text-white small fw-semibold mb-1">Revert to Safe Baseline</div>
+                    <p class="text-secondary small mb-0 font-mono" style="font-size: 0.74rem;">
+                        Dismisses warning dialog and immediately rolls back active buffer to the last harmonious baseline snapshot.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Simulated VS Code IDE Window Mockup -->
+    <div class="mb-5">
+        <div class="mb-3">
+            <span class="text-secondary font-mono small text-uppercase">In-Editor Experience</span>
+            <h3 class="text-white mt-1 mb-1" style="font-size: 1.35rem;">What Engineers See Inside VS Code</h3>
+            <p class="text-secondary small mb-0">Contextual diagnostics, hover blast-radius tooltips, and pre-commit hooks.</p>
+        </div>
+
+        <div class="vscode-window-frame">
+            <div class="vscode-window-titlebar">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="traffic-dot" style="background-color: var(--scout-blue);"></span>
+                    <span class="traffic-dot" style="background-color: var(--scout-sand);"></span>
+                    <span class="traffic-dot" style="background-color: var(--scout-surface-3);"></span>
+                    <span class="text-secondary font-mono small ms-2">OrderDto.cs &mdash; CodeScout Protected Workspace</span>
+                </div>
+                <span class="status-pill" style="font-size: 10px;">
+                    <span class="status-dot"></span> Roslyn Extension Active
+                </span>
+            </div>
+
+            <div class="p-4 font-mono text-light" style="background-color: #1E1E1C; font-size: 0.82rem; line-height: 1.7;">
+                <div><span class="text-secondary">// CodeScout Real-Time AST Inspection in VS Code Active Buffer</span></div>
+                <div><span class="text-primary">public class</span> <span class="text-info">OrderDto</span></div>
+                <div>{</div>
+                <div class="ps-3"><span class="text-primary">public int</span> OrderId { <span class="text-primary">get</span>; <span class="text-primary">set</span>; }</div>
+                <div class="ps-3" style="background: rgba(47, 107, 255, 0.12); border-left: 3px solid #2F6BFF; padding: 2px 8px; margin: 2px 0;">
+                    <span class="text-primary">public string</span> <span class="fw-bold text-decoration-underline" style="color: var(--scout-blue); text-decoration-style: wavy !important;">Amount</span> { <span class="text-primary">get</span>; <span class="text-primary">set</span>; } 
+                    <span class="status-pill active ms-2" style="font-size: 10px;">CS-ERR-004: Type Mutation (decimal &rarr; string)</span>
+                </div>
+                <div class="ps-3"><span class="text-primary">public string</span> UserId { <span class="text-primary">get</span>; <span class="text-primary">set</span>; }</div>
+                <div class="ps-3"><span class="text-primary">public string</span> Status { <span class="text-primary">get</span>; <span class="text-primary">set</span>; }</div>
+                <div>}</div>
+
+                <!-- Hover Tooltip Simulator -->
+                <div class="p-3 mt-3 rounded border font-mono small" style="background: var(--scout-surface-2); border-color: var(--scout-border); max-width: 580px;">
+                    <div class="d-flex align-items-center gap-2 fw-semibold mb-1" style="font-size: 0.78rem; color: var(--scout-blue);">
+                        <i class="bi bi-shield-x"></i> CodeScout Invariant Violation: [CS-ERR-004]
+                    </div>
+                    <div class="text-secondary mb-2" style="font-size: 0.74rem;">
+                        Property 'Amount' was mutated from <code class="text-light">decimal</code> to <code class="text-light">string</code>.
+                    </div>
+                    <div class="small mb-2" style="font-size: 0.72rem; color: var(--scout-sand);">
+                        <i class="bi bi-diagram-3 me-1" style="color: var(--scout-blue);"></i> Blast Radius: 2 Downstream Services Broken:
+                        <ul class="mb-0 ps-3 mt-1 text-light">
+                            <li>BillingService.cs (Payment Charge Crash)</li>
+                            <li>MobileAppClient.json (Client Deserializer Rejection)</li>
+                        </ul>
+                    </div>
+                    <div class="d-flex gap-2 pt-1 border-top border-secondary border-opacity-25" style="font-size: 0.72rem;">
+                        <span class="fw-semibold cursor-pointer" style="color: var(--scout-blue);" onclick="window.location.href='/playground'">&bull; Quick Fix: Revert Property to decimal</span>
+                        <span class="text-secondary">&bull;</span>
+                        <span class="text-secondary cursor-pointer" onclick="window.location.href='/playground'">&bull; Quick Fix: Force Accept (Ctrl+Alt+S)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Multi-Editor Ecosystem Roadmap -->
+    <div class="mb-4">
+        <span class="text-secondary font-mono small text-uppercase">Roadmap Matrix</span>
+        <h3 class="text-white mt-1 mb-1" style="font-size: 1.25rem;">Cross-Platform Language Server Support</h3>
+        <p class="text-secondary small mb-0">Native language server protocol and analyzer packages planned across platforms.</p>
+    </div>
+
+    <div class="row g-3">
+        <!-- Visual Studio 2026 -->
+        <div class="col-md-4">
+            <div class="spec-card">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="font-mono text-light fw-semibold small">Visual Studio 2026</span>
+                    <span class="status-pill neutral">Q1 2027</span>
+                </div>
+                <p class="text-secondary small mb-0">
+                    Roslyn Analyzer VSIX package with native Visual Studio Error List integration and automated contract synchronization code fixes.
+                </p>
+            </div>
+        </div>
+
+        <!-- JetBrains Rider -->
+        <div class="col-md-4">
+            <div class="spec-card">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="font-mono text-light fw-semibold small">JetBrains Rider</span>
+                    <span class="status-pill neutral">Q2 2027</span>
+                </div>
+                <p class="text-secondary small mb-0">
+                    ReSharper AST inspection engine plugin providing editor gutter indicators, solution-wide consumer maps, and quick-fix lightbulbs.
+                </p>
+            </div>
+        </div>
+
+        <!-- Neovim / Terminal LSP -->
+        <div class="col-md-4">
+            <div class="spec-card">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="font-mono text-light fw-semibold small">Neovim LSP Daemon</span>
+                    <span class="status-pill neutral">Q3 2027</span>
+                </div>
+                <p class="text-secondary small mb-0">
+                    Lightweight Language Server Protocol (LSP) daemon communicating over stdio for terminal and modal developer environments.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Installation Guide Modal -->
+<div class="modal fade" id="installGuideModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content" style="background: var(--scout-surface-1); border: 1px solid var(--scout-border); border-radius: 8px;">
+            <div class="modal-header py-2.5 px-3" style="background: var(--scout-surface-2); border-bottom: 1px solid var(--scout-border);">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="brand-glyph" style="width: 22px; height: 22px; font-size: 11px;">CS</span>
+                    <span class="modal-title font-mono small text-light fw-semibold">CodeScout VS Code Extension Installation Guide</span>
+                </div>
+                <button type="button" class="btn-close btn-close-white small" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4 font-mono small" style="font-size: 0.82rem;">
+                <h6 class="text-white fw-bold mb-2">Option 1: Install via VS Code Command Palette</h6>
+                <ol class="text-secondary ps-3 mb-4">
+                    <li class="mb-1">Open Visual Studio Code.</li>
+                    <li class="mb-1">Press <kbd class="scout-kbd">Ctrl + Shift + P</kbd> (or <kbd class="scout-kbd">Cmd + Shift + P</kbd> on macOS).</li>
+                    <li class="mb-1">Type <code>Extensions: Install from VSIX...</code> and press Enter.</li>
+                    <li>Select the downloaded <code>CodeScout-v1.0.4.vsix</code> package.</li>
+                </ol>
+
+                <h6 class="text-white fw-bold mb-2">Option 2: Install via Terminal CLI</h6>
+                <div class="p-2.5 rounded border d-flex align-items-center justify-content-between mb-4" style="background: var(--scout-canvas); border-color: var(--scout-border);">
+                    <code class="text-light">code --install-extension CodeScout-v1.0.4.vsix</code>
+                    <button class="btn-scout-subtle py-0 px-2" onclick="copyCliCommand('code --install-extension CodeScout-v1.0.4.vsix', this)">
+                        <i class="bi bi-clipboard"></i>
+                    </button>
+                </div>
+
+                <h6 class="text-white fw-bold mb-2">Workspace Configuration</h6>
+                <p class="text-secondary mb-0">
+                    When you open any project with C# or ASP.NET Core controllers, CodeScout creates a local <code class="text-light">.codescout/contracts.json</code> directory to track approved baseline signatures with zero remote network egress.
+                </p>
+            </div>
+            <div class="modal-footer py-2 px-3 border-top" style="border-color: var(--scout-border) !important;">
+                <button type="button" class="btn-scout-outline py-1 px-3" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn-scout-solid py-1 px-3" onclick="downloadVsixPackage()">Download VSIX</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+    </main>
+
+    <!-- Grounded Engineering Status Bar (Replaces floating AI dock) -->
+    <div b-re8m5wgyvg class="scout-statusbar d-none d-md-flex">
+        <div b-re8m5wgyvg class="d-flex align-items-center gap-3">
+            <span b-re8m5wgyvg class="statusbar-item text-light">
+                <span b-re8m5wgyvg class="status-dot"></span>
+                <span b-re8m5wgyvg>Roslyn In-Memory Compiler: Active</span>
+            </span>
+            <span b-re8m5wgyvg class="text-secondary">&bull;</span>
+            <span b-re8m5wgyvg class="statusbar-item">
+                <span b-re8m5wgyvg>0ms Disk I/O &bull; Ephemeral AST</span>
+            </span>
+        </div>
+        <div b-re8m5wgyvg class="d-flex align-items-center gap-3">
+            <span b-re8m5wgyvg class="statusbar-item">
+                <span b-re8m5wgyvg class="text-secondary">Shortcuts:</span>
+                <kbd b-re8m5wgyvg class="scout-kbd">P</kbd> Studio
+                <kbd b-re8m5wgyvg class="scout-kbd">A</kbd> Blast Radius
+                <kbd b-re8m5wgyvg class="scout-kbd">E</kbd> Extensions
+                <kbd b-re8m5wgyvg class="scout-kbd">S</kbd> Overview
+            </span>
+            <span b-re8m5wgyvg class="text-secondary">&bull;</span>
+            <span b-re8m5wgyvg class="statusbar-item">
+                <span b-re8m5wgyvg>Arslan Ahmad &bull; PUCIT</span>
+            </span>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Global Developer Hotkeys -->
+    <script>
+        document.addEventListener('keydown', function (e) {
+            if (['INPUT', 'TEXTAREA'].includes(e.target.tagName) || e.target.closest('.monaco-editor')) {
+                return;
+            }
+            if (e.key === 'p' || e.key === 'P') {
+                window.location.href = '/playground';
+            } else if (e.key === 'a' || e.key === 'A') {
+                window.location.href = '/audit';
+            } else if (e.key === 'e' || e.key === 'E') {
+                window.location.href = '/extensions';
+            } else if (e.key === 's' || e.key === 'S') {
+                window.location.href = '/';
+            }
+        });
+    </script>
+
+    
+<script>
+    function copyCliCommand(cmd, btn) {
+        navigator.clipboard.writeText(cmd);
+        const icon = btn.querySelector('i');
+        if (icon) {
+            icon.className = 'bi bi-check2';
+            icon.style.color = 'var(--scout-blue)';
+            setTimeout(() => {
+                icon.className = 'bi bi-clipboard';
+                icon.style.color = '';
+            }, 2000);
+        }
+    }
+
+    function openInstallGuideModal() {
+        const modal = new bootstrap.Modal(document.getElementById('installGuideModal'));
+        modal.show();
+    }
+
+    // Authentic VSIX Package Direct Download
+    function downloadVsixPackage() {
+        const link = document.createElement('a');
+        link.href = '/downloads/CodeScout-v1.0.4.vsix';
+        link.download = 'CodeScout-v1.0.4.vsix';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+</script>
+
+</body>
+</html>

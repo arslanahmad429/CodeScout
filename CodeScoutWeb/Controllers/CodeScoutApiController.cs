@@ -150,8 +150,58 @@ namespace CodeScoutWeb.Controllers
         [HttpPost("reset")]
         public IActionResult ResetDemo()
         {
-            _storage.ResetToDefault();
-            return Ok(new { success = true, message = "Contracts baseline reset to initial approved state." });
+            var store = _storage.GetCurrentStore();
+            store.Endpoints["/api/orders/checkout"] = new EndpointContract
+            {
+                Route = "/api/orders/checkout",
+                ServiceName = "OrderService",
+                ControllerName = "OrderController",
+                ActionName = "Checkout",
+                DtoName = "OrderDto",
+                ReturnType = "IActionResult",
+                Version = "v1.0",
+                RawCode = "public class OrderDto\n{\n    public int OrderId { get; set; }\n    public decimal Amount { get; set; }\n    public string UserId { get; set; }\n    public string Status { get; set; }\n}",
+                Properties = new Dictionary<string, PropertyDef>(StringComparer.OrdinalIgnoreCase)
+                {
+                    ["OrderId"] = new PropertyDef { Name = "OrderId", Type = "int", LineNumber = 3 },
+                    ["Amount"] = new PropertyDef { Name = "Amount", Type = "decimal", LineNumber = 4 },
+                    ["UserId"] = new PropertyDef { Name = "UserId", Type = "string", LineNumber = 5 },
+                    ["Status"] = new PropertyDef { Name = "Status", Type = "string", LineNumber = 6 }
+                },
+                ImpactedConsumers = new List<string> { "BillingService", "MobileApp (iOS / Android)", "NotificationWorker" },
+                Status = "IN_SYNC"
+            };
+
+            store.ConsumerTopology = new List<ConsumerDependency>
+            {
+                new ConsumerDependency
+                {
+                    ConsumerServiceName = "BillingService",
+                    ConsumerType = "Microservice",
+                    ProducerEndpointRoute = "/api/orders/checkout",
+                    RequiredFields = new List<string> { "OrderId", "Amount" },
+                    FailureMode = "Fatal Crash: Throws NullReferenceException when calculating payment gateway credit card charges."
+                },
+                new ConsumerDependency
+                {
+                    ConsumerServiceName = "MobileApp (iOS / Android)",
+                    ConsumerType = "MobileApp",
+                    ProducerEndpointRoute = "/api/orders/checkout",
+                    RequiredFields = new List<string> { "OrderId", "Amount", "Status" },
+                    FailureMode = "Deserialization Failure: Client JSON deserialization parser crashes on missing or mutated primitive types upon receipt."
+                },
+                new ConsumerDependency
+                {
+                    ConsumerServiceName = "NotificationWorker",
+                    ConsumerType = "Worker",
+                    ProducerEndpointRoute = "/api/orders/checkout",
+                    RequiredFields = new List<string> { "OrderId", "UserId" },
+                    FailureMode = "Delivery Failure: Cannot resolve customer recipient profile to dispatch SMS / Email receipt."
+                }
+            };
+
+            _storage.SaveStore(store);
+            return Ok(new { success = true, message = "Contracts baseline reset to canonical approved state." });
         }
     }
 

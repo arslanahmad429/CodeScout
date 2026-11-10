@@ -4,26 +4,26 @@
 }
 
 <!-- Hero Section: Grounded, Authoritative, Engineering-First -->
-<section class="py-5 text-center position-relative border-bottom" style="border-color: var(--scout-border) !important; background: linear-gradient(180deg, #090b0e 0%, #0d1016 100%);">
+<section class="py-5 text-center position-relative border-bottom" style="border-color: var(--scout-border) !important; background: radial-gradient(circle at 50% -10%, rgba(47, 107, 255, 0.12) 0%, transparent 60%), var(--scout-canvas);">
     <div class="container py-lg-4">
         
         <!-- Engineering Spec Eyebrow -->
-        <div class="d-inline-flex align-items-center gap-2 px-2.5 py-1 rounded mb-4" style="background: var(--scout-surface-2); border: 1px solid var(--scout-border); font-size: 0.76rem;">
+        <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-4" style="background: var(--scout-surface-2); border: 1px solid var(--scout-border); font-size: 0.78rem;">
             <span class="status-dot"></span>
             <span class="font-mono text-light fw-semibold">CodeScout Roslyn Engine</span>
             <span class="text-secondary">&bull;</span>
             <span class="text-secondary font-mono">In-Memory Active Buffer Analysis</span>
         </div>
 
-        <!-- Headline: Tight, Balanced, Zero Puffery -->
-        <h1 class="text-white mb-3" style="font-size: clamp(2rem, 4vw, 3.2rem); letter-spacing: -0.035em; font-weight: 700; line-height: 1.15; text-wrap: balance;">
+        <!-- Headline: Volta-Style High-Craft Editorial Tech -->
+        <h1 class="text-white mb-3" style="font-size: clamp(2.2rem, 4.5vw, 3.6rem); letter-spacing: -0.035em; font-weight: 700; line-height: 1.15; text-wrap: balance;">
             Git tracks characters.<br />
-            CodeScout protects API contracts.
+            CodeScout protects <span class="editorial-accent">architectural contracts.</span>
         </h1>
 
         <!-- Subtitle: Concrete Architectural Grounding -->
         <p class="text-secondary mx-auto mb-4" style="max-width: 680px; font-size: 1.05rem; line-height: 1.6;">
-            Line-by-line diffs cannot detect when changing a property type or route pattern will break three downstream microservices. 
+            Line-by-line diffs cannot detect when changing a property type or route pattern will break downstream microservices. 
             CodeScout evaluates syntax trees directly inside volatile RAM, flagging breaking contract mutations before code is committed.
         </p>
 
@@ -40,6 +40,30 @@
             <a href="https://github.com/arslanahmad429/CodeScout" target="_blank" class="btn-scout-outline">
                 <span>GitHub Source</span>
             </a>
+        </div>
+
+        <!-- Volta-Style Telemetry HUD Metric Grid -->
+        <div class="hud-metric-row mx-auto mb-5 text-start" style="max-width: 1040px;">
+            <div class="hud-metric-card">
+                <div class="hud-stat-value">0ms</div>
+                <div class="hud-stat-label">Disk I/O Overhead</div>
+                <div class="hud-stat-sub">Pure Volatile AST Parsing</div>
+            </div>
+            <div class="hud-metric-card">
+                <div class="hud-stat-value">&lt;3ms</div>
+                <div class="hud-stat-label">Keystroke Latency</div>
+                <div class="hud-stat-sub">In-Memory Roslyn Workspace</div>
+            </div>
+            <div class="hud-metric-card">
+                <div class="hud-stat-value">7 Rules</div>
+                <div class="hud-stat-label">Contract Invariants</div>
+                <div class="hud-stat-sub">CS-ERR-001 through 007</div>
+            </div>
+            <div class="hud-metric-card">
+                <div class="hud-stat-value">100%</div>
+                <div class="hud-stat-label">Zero Network Egress</div>
+                <div class="hud-stat-sub">Air-Gapped Local Privacy</div>
+            </div>
         </div>
 
         <!-- ==========================================================================
@@ -94,12 +118,12 @@
                             <span class="line-no">01</span>
                             <span class="code-content"><span class="syn-kw">public class</span> <span class="syn-type">OrderController</span> : <span class="syn-type">ControllerBase</span> {</span>
                         </div>
-                        <div class="code-line my-1" id="gitDiffLine" style="background: rgba(248, 81, 73, 0.08); padding: 2px 4px; border-radius: 3px;">
-                            <span class="line-no text-danger">-02</span>
+                        <div class="code-line my-1" id="gitDiffLine" style="background: rgba(216, 203, 179, 0.08); padding: 2px 4px; border-radius: 3px;">
+                            <span class="line-no" style="color: var(--scout-sand);">-02</span>
                             <span class="code-content"><span class="syn-attr">[HttpGet("orders/{id}")]</span> <span class="syn-kw">public</span> <span class="syn-type">IActionResult</span> Get(<span class="syn-type">int</span> id)</span>
                         </div>
-                        <div class="code-line my-1" id="gitDiffLineAdd" style="background: rgba(63, 185, 80, 0.08); padding: 2px 4px; border-radius: 3px;">
-                            <span class="line-no text-success">+02</span>
+                        <div class="code-line my-1" id="gitDiffLineAdd" style="background: rgba(47, 107, 255, 0.12); padding: 2px 4px; border-radius: 3px;">
+                            <span class="line-no" style="color: var(--scout-blue);">+02</span>
                             <span class="code-content"><span class="syn-attr">[HttpGet("orders/{id}")]</span> <span class="syn-kw">public</span> <span class="syn-type">IActionResult</span> Get(<span class="syn-type">string</span> id)</span>
                         </div>
                         <div class="code-line">
@@ -127,7 +151,7 @@
                             <span class="text-muted">&bull;</span>
                             <span class="text-secondary">SemanticModel</span>
                         </div>
-                        <span id="scoutBadge" class="status-pill" style="background: var(--scout-red-bg); color: var(--scout-red); border-color: var(--scout-red-border);">
+                        <span id="scoutBadge" class="status-pill active">
                             CS-ERR-004 &bull; BREAKING
                         </span>
                     </div>
@@ -150,16 +174,16 @@
                     <div class="p-3 border-top" style="border-color: var(--scout-border) !important; background: var(--scout-surface-1);">
                         <div class="d-flex align-items-center justify-content-between mb-2 font-mono" style="font-size: 0.74rem;">
                             <span class="text-light fw-semibold">Transitive Blast Radius:</span>
-                            <span class="text-danger fw-semibold" id="blastSummary">2 Downstream Consumers Broken</span>
+                            <span class="fw-semibold" style="color: var(--scout-blue);" id="blastSummary">2 Downstream Consumers Broken</span>
                         </div>
                         <div class="d-flex flex-column gap-1.5" id="blastList">
                             <div class="p-2 rounded border d-flex align-items-center justify-content-between" style="background: var(--scout-surface-2); border-color: var(--scout-border); font-size: 0.76rem;">
                                 <span class="font-mono text-light">MobileApp_Checkout</span>
-                                <span class="status-pill" style="background: var(--scout-red-bg); color: var(--scout-red); border-color: var(--scout-red-border);">Deserialization Crash</span>
+                                <span class="status-pill active">Deserialization Crash</span>
                             </div>
                             <div class="p-2 rounded border d-flex align-items-center justify-content-between" style="background: var(--scout-surface-2); border-color: var(--scout-border); font-size: 0.76rem;">
                                 <span class="font-mono text-light">PaymentGateway_Service</span>
-                                <span class="status-pill" style="background: var(--scout-red-bg); color: var(--scout-red); border-color: var(--scout-red-border);">HTTP 400 Bad Request</span>
+                                <span class="status-pill">HTTP 400 Bad Request</span>
                             </div>
                         </div>
                     </div>
@@ -204,49 +228,49 @@
                             <td><span class="font-mono text-light fw-semibold">CS-ERR-001</span></td>
                             <td><span class="text-light">Route Pattern Mutation</span></td>
                             <td><code>RouteAttribute</code> / <code>HttpGet</code></td>
-                            <td><span class="status-pill" style="background: var(--scout-red-bg); color: var(--scout-red); border-color: var(--scout-red-border);">Critical</span></td>
+                            <td><span class="status-pill active">Critical</span></td>
                             <td>Downstream clients receive HTTP 404 Not Found on critical endpoints.</td>
                         </tr>
                         <tr>
                             <td><span class="font-mono text-light fw-semibold">CS-ERR-002</span></td>
                             <td><span class="text-light">HTTP Verb Mutation</span></td>
                             <td><code>HttpMethodAttribute</code></td>
-                            <td><span class="status-pill" style="background: var(--scout-red-bg); color: var(--scout-red); border-color: var(--scout-red-border);">Critical</span></td>
+                            <td><span class="status-pill active">Critical</span></td>
                             <td>Produces HTTP 405 Method Not Allowed across all caller gateways.</td>
                         </tr>
                         <tr>
                             <td><span class="font-mono text-light fw-semibold">CS-ERR-003</span></td>
                             <td><span class="text-light">Required Parameter Removal</span></td>
                             <td><code>ParameterSyntax</code></td>
-                            <td><span class="status-pill" style="background: var(--scout-red-bg); color: var(--scout-red); border-color: var(--scout-red-border);">Breaking</span></td>
+                            <td><span class="status-pill">Breaking</span></td>
                             <td>Callers fail contract validation; microservice payload drops essential identifiers.</td>
                         </tr>
                         <tr>
                             <td><span class="font-mono text-light fw-semibold">CS-ERR-004</span></td>
                             <td><span class="text-light">Parameter Type Shift</span></td>
                             <td><code>TypeSyntax</code> (Primitive/Object)</td>
-                            <td><span class="status-pill" style="background: var(--scout-red-bg); color: var(--scout-red); border-color: var(--scout-red-border);">Breaking</span></td>
+                            <td><span class="status-pill">Breaking</span></td>
                             <td>JSON deserialization exceptions (e.g. string cannot convert to 32-bit int).</td>
                         </tr>
                         <tr>
                             <td><span class="font-mono text-light fw-semibold">CS-ERR-005</span></td>
                             <td><span class="text-light">Nullability Collapse</span></td>
                             <td><code>NullableTypeSyntax</code></td>
-                            <td><span class="status-pill" style="background: var(--scout-amber-bg); color: var(--scout-amber); border-color: var(--scout-amber-border);">Warning</span></td>
+                            <td><span class="status-pill neutral">Warning</span></td>
                             <td>Formerly optional field becomes required, triggering unexpected client rejections.</td>
                         </tr>
                         <tr>
                             <td><span class="font-mono text-light fw-semibold">CS-ERR-006</span></td>
                             <td><span class="text-light">DTO Property Deletion</span></td>
                             <td><code>PropertyDeclarationSyntax</code></td>
-                            <td><span class="status-pill" style="background: var(--scout-red-bg); color: var(--scout-red); border-color: var(--scout-red-border);">Critical</span></td>
+                            <td><span class="status-pill active">Critical</span></td>
                             <td>Downstream consumers encounter missing payload keys, causing NullReference crashes.</td>
                         </tr>
                         <tr>
                             <td><span class="font-mono text-light fw-semibold">CS-ERR-007</span></td>
                             <td><span class="text-light">Return Type Signature Drift</span></td>
                             <td><code>MethodDeclarationSyntax.ReturnType</code></td>
-                            <td><span class="status-pill" style="background: var(--scout-red-bg); color: var(--scout-red); border-color: var(--scout-red-border);">Critical</span></td>
+                            <td><span class="status-pill active">Critical</span></td>
                             <td>Response schema shifts without versioning, corrupting client models.</td>
                         </tr>
                     </tbody>
@@ -416,12 +440,12 @@
                     <span class="line-no">01</span>
                     <span class="code-content"><span class="syn-kw">public class</span> <span class="syn-type">OrderController</span> : <span class="syn-type">ControllerBase</span> {</span>
                 </div>
-                <div class="code-line my-1" style="background: rgba(248, 81, 73, 0.08); padding: 2px 4px; border-radius: 3px;">
-                    <span class="line-no text-danger">-02</span>
+                <div class="code-line my-1" style="background: rgba(216, 203, 179, 0.08); padding: 2px 4px; border-radius: 3px;">
+                    <span class="line-no" style="color: var(--scout-sand);">-02</span>
                     <span class="code-content"><span class="syn-attr">[HttpGet("orders/{id}")]</span> <span class="syn-kw">public</span> <span class="syn-type">IActionResult</span> Get(<span class="syn-type">int</span> id)</span>
                 </div>
-                <div class="code-line my-1" style="background: rgba(63, 185, 80, 0.08); padding: 2px 4px; border-radius: 3px;">
-                    <span class="line-no text-success">+02</span>
+                <div class="code-line my-1" style="background: rgba(47, 107, 255, 0.12); padding: 2px 4px; border-radius: 3px;">
+                    <span class="line-no" style="color: var(--scout-blue);">+02</span>
                     <span class="code-content"><span class="syn-attr">[HttpGet("orders/{id}")]</span> <span class="syn-kw">public</span> <span class="syn-type">IActionResult</span> Get(<span class="syn-type">string</span> id)</span>
                 </div>
                 <div class="code-line">
@@ -444,7 +468,7 @@
                 </div>
             `,
             badgeText: "CS-ERR-004 • BREAKING",
-            badgeStyle: "background: var(--scout-red-bg); color: var(--scout-red); border-color: var(--scout-red-border);",
+            badgeClass: "status-pill active",
             blastCount: "2 Downstream Consumers Broken",
             nodes: [
                 { name: "MobileApp_Checkout", status: "Deserialization Crash", isError: true },
@@ -457,12 +481,12 @@
                     <span class="line-no">01</span>
                     <span class="code-content"><span class="syn-kw">public class</span> <span class="syn-type">OrderDto</span> {</span>
                 </div>
-                <div class="code-line my-1" style="background: rgba(248, 81, 73, 0.08); padding: 2px 4px; border-radius: 3px;">
-                    <span class="line-no text-danger">-02</span>
+                <div class="code-line my-1" style="background: rgba(216, 203, 179, 0.08); padding: 2px 4px; border-radius: 3px;">
+                    <span class="line-no" style="color: var(--scout-sand);">-02</span>
                     <span class="code-content"><span class="syn-kw">public</span> <span class="syn-type">decimal</span> Amount { <span class="syn-kw">get</span>; <span class="syn-kw">set</span>; }</span>
                 </div>
-                <div class="code-line my-1" style="background: rgba(63, 185, 80, 0.08); padding: 2px 4px; border-radius: 3px;">
-                    <span class="line-no text-success">+02</span>
+                <div class="code-line my-1" style="background: rgba(47, 107, 255, 0.12); padding: 2px 4px; border-radius: 3px;">
+                    <span class="line-no" style="color: var(--scout-blue);">+02</span>
                     <span class="code-content"><span class="syn-kw">public</span> <span class="syn-type">decimal</span> UnitCost { <span class="syn-kw">get</span>; <span class="syn-kw">set</span>; }</span>
                 </div>
                 <div class="code-line">
@@ -485,7 +509,7 @@
                 </div>
             `,
             badgeText: "CS-ERR-006 • DTO DELETION",
-            badgeStyle: "background: var(--scout-red-bg); color: var(--scout-red); border-color: var(--scout-red-border);",
+            badgeClass: "status-pill active",
             blastCount: "3 Downstream Consumers Broken",
             nodes: [
                 { name: "Billing_Worker", status: "NullReferenceException", isError: true },
@@ -499,12 +523,12 @@
                     <span class="line-no">01</span>
                     <span class="code-content"><span class="syn-kw">public class</span> <span class="syn-type">OrderController</span> : <span class="syn-type">ControllerBase</span> {</span>
                 </div>
-                <div class="code-line my-1" style="background: rgba(248, 81, 73, 0.08); padding: 2px 4px; border-radius: 3px;">
-                    <span class="line-no text-danger">-02</span>
+                <div class="code-line my-1" style="background: rgba(216, 203, 179, 0.08); padding: 2px 4px; border-radius: 3px;">
+                    <span class="line-no" style="color: var(--scout-sand);">-02</span>
                     <span class="code-content"><span class="syn-attr">[HttpGet("orders/{id}")]</span></span>
                 </div>
-                <div class="code-line my-1" style="background: rgba(63, 185, 80, 0.08); padding: 2px 4px; border-radius: 3px;">
-                    <span class="line-no text-success">+02</span>
+                <div class="code-line my-1" style="background: rgba(47, 107, 255, 0.12); padding: 2px 4px; border-radius: 3px;">
+                    <span class="line-no" style="color: var(--scout-blue);">+02</span>
                     <span class="code-content"><span class="syn-attr">[HttpPost("orders/{id}")]</span></span>
                 </div>
                 <div class="code-line">
@@ -527,7 +551,7 @@
                 </div>
             `,
             badgeText: "CS-ERR-002 • VERB MISMATCH",
-            badgeStyle: "background: var(--scout-red-bg); color: var(--scout-red); border-color: var(--scout-red-border);",
+            badgeClass: "status-pill active",
             blastCount: "All GET Callers Broken",
             nodes: [
                 { name: "Web_Storefront", status: "HTTP 405 Method Not Allowed", isError: true },
@@ -564,7 +588,7 @@
                 </div>
             `,
             badgeText: "0 VIOLATIONS • PASS",
-            badgeStyle: "background: var(--scout-green-bg); color: var(--scout-green); border-color: var(--scout-green-border);",
+            badgeClass: "status-pill",
             blastCount: "0 Services Affected",
             nodes: [
                 { name: "MobileApp_Checkout", status: "Compliant", isError: false },
@@ -584,18 +608,19 @@
         document.getElementById('scoutPane').innerHTML = s.scout;
 
         const badge = document.getElementById('scoutBadge');
-        badge.style = s.badgeStyle;
+        badge.className = s.badgeClass;
+        badge.style = "";
         badge.innerText = s.badgeText;
 
         const blastSummary = document.getElementById('blastSummary');
         blastSummary.innerText = s.blastCount;
-        blastSummary.className = s.nodes.some(n => n.isError) ? 'text-danger fw-semibold' : 'text-success fw-semibold';
+        blastSummary.style.color = s.nodes.some(n => n.isError) ? 'var(--scout-blue)' : 'var(--scout-sand)';
 
         const list = document.getElementById('blastList');
         list.innerHTML = s.nodes.map(n => `
             <div class="p-2 rounded border d-flex align-items-center justify-content-between" style="background: var(--scout-surface-2); border-color: var(--scout-border); font-size: 0.76rem;">
                 <span class="font-mono text-light">${n.name}</span>
-                <span class="status-pill" style="${n.isError ? 'background: var(--scout-red-bg); color: var(--scout-red); border-color: var(--scout-red-border);' : 'background: var(--scout-green-bg); color: var(--scout-green); border-color: var(--scout-green-border);'}">${n.status}</span>
+                <span class="${n.isError ? 'status-pill active' : 'status-pill'}">${n.status}</span>
             </div>
         `).join('');
     }

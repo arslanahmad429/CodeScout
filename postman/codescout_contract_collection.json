@@ -1,0 +1,160 @@
+{
+  "info": {
+    "name": "CodeScout Invariant Contract Test Suite",
+    "description": "Automated Postman Contract Governance Suite verifying Roslyn Invariant Engine CS-ERR-001 through CS-ERR-007.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Reset Baseline to Canonical State",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/codescout/reset",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "codescout", "reset"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Reset confirmed', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.success).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Verify Harmonious Baseline (100% In-Sync)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"route\": \"/api/orders/checkout\",\n  \"codeText\": \"public class OrderDto\\n{\\n    public int OrderId { get; set; }\\n    public decimal Amount { get; set; }\\n    public string UserId { get; set; }\\n    public string Status { get; set; }\\n}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/codescout/validate-draft",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "codescout", "validate-draft"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Contract is satisfied with 0 violations', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.hasViolation).to.eql(false);",
+              "    pm.expect(jsonData.violations.length).to.eql(0);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Detect Breaking Deletion (CS-ERR-006: Amount Removed)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"route\": \"/api/orders/checkout\",\n  \"codeText\": \"public class OrderDto\\n{\\n    public int OrderId { get; set; }\\n    public string UserId { get; set; }\\n    public string Status { get; set; }\\n}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/codescout/validate-draft",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "codescout", "validate-draft"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Flags CS-ERR-006 DTO Property Deletion', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.hasViolation).to.eql(true);",
+              "    pm.expect(jsonData.violations[0].ruleId).to.eql('CS-ERR-006');",
+              "    pm.expect(jsonData.violations[0].propertyName).to.eql('Amount');",
+              "});",
+              "pm.test('Identifies impacted downstream microservices', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.impactedServices).to.include('BillingService');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Detect Breaking Type Mutation (CS-ERR-004: decimal -> string)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"route\": \"/api/orders/checkout\",\n  \"codeText\": \"public class OrderDto\\n{\\n    public int OrderId { get; set; }\\n    public string Amount { get; set; }\\n    public string UserId { get; set; }\\n    public string Status { get; set; }\\n}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/codescout/validate-draft",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "codescout", "validate-draft"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Flags CS-ERR-004 Parameter/Property Type Shift', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.hasViolation).to.eql(true);",
+              "    pm.expect(jsonData.violations[0].ruleId).to.eql('CS-ERR-004');",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5031",
+      "type": "string"
+    }
+  ]
+}

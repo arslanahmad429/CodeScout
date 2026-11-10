@@ -1,0 +1,1745 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CodeScout &mdash; Pre-Commit In-Memory API Contract Sentinel</title>
+    
+    <!-- Editorial & Developer Typography: Plus Jakarta Sans + Instrument Serif + JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap 5 CSS & Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    
+    <!-- Human-Grade CSS Design System -->
+    <link rel="stylesheet" href="/css/site.css?v=75vPDryIFdkbavc0g2s9uetqbJ0XAQz3Ywwbus2vElo" />
+</head>
+<body>
+
+    <!-- Electric Blue Top Announcement Bar (Volta Design) -->
+    <div b-re8m5wgyvg class="scout-topbar">
+        <span b-re8m5wgyvg>⚡ CodeScout Pre-Commit Sentinel &mdash; Real-time in-memory Roslyn AST invariant protection</span>
+        <a b-re8m5wgyvg href="/playground">Launch Interactive Studio &rarr;</a>
+    </div>
+
+    <!-- Main Navigation Bar (Clean, Dense, Icon-Sober) -->
+    <nav b-re8m5wgyvg class="navbar navbar-expand-lg navbar-scout sticky-top">
+        <div b-re8m5wgyvg class="container-fluid px-3 px-lg-4">
+            <!-- Brand -->
+            <a b-re8m5wgyvg class="brand-badge" href="/">
+                <span b-re8m5wgyvg class="brand-glyph">CS</span>
+                <span b-re8m5wgyvg>CodeScout</span>
+                <span b-re8m5wgyvg class="status-pill ms-2 d-none d-sm-inline-flex">
+                    <span b-re8m5wgyvg class="status-dot"></span>
+                    <span b-re8m5wgyvg>Roslyn AST</span>
+                </span>
+            </a>
+            
+            <button b-re8m5wgyvg class="navbar-toggler border-0 p-1 text-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#scoutNav" aria-label="Toggle navigation">
+                <i b-re8m5wgyvg class="bi bi-list fs-5"></i>
+            </button>
+            
+            <div b-re8m5wgyvg class="collapse navbar-collapse" id="scoutNav">
+                <ul b-re8m5wgyvg class="navbar-nav me-auto align-items-center gap-1 ms-lg-4 my-2 my-lg-0">
+                    <li b-re8m5wgyvg class="nav-item">
+                        <a b-re8m5wgyvg class="nav-link-scout " href="/">
+                            Overview
+                        </a>
+                    </li>
+                    <li b-re8m5wgyvg class="nav-item">
+                        <a b-re8m5wgyvg class="nav-link-scout active" href="/playground">
+                            Studio
+                        </a>
+                    </li>
+                    <li b-re8m5wgyvg class="nav-item">
+                        <a b-re8m5wgyvg class="nav-link-scout " href="/audit">
+                            Blast Radius
+                        </a>
+                    </li>
+                    <li b-re8m5wgyvg class="nav-item">
+                        <a b-re8m5wgyvg class="nav-link-scout " href="/extensions">
+                            Extensions
+                        </a>
+                    </li>
+                </ul>
+
+                <div b-re8m5wgyvg class="d-flex align-items-center gap-2 ms-auto">
+                        <span b-re8m5wgyvg class="status-pill neutral d-none d-xl-inline-flex" title="Local branch &#x27;main&#x27; is in sync with &#x27;origin/main&#x27;.">
+                            <span b-re8m5wgyvg class="status-dot"></span>
+                            <span b-re8m5wgyvg>git: main</span>
+                        </span>
+                    <a b-re8m5wgyvg href="https://github.com/arslanahmad429/CodeScout" target="_blank" class="btn-scout-subtle" title="View Source on GitHub">
+                        <i b-re8m5wgyvg class="bi bi-github"></i>
+                        <span b-re8m5wgyvg class="d-none d-sm-inline">GitHub</span>
+                    </a>
+                    <a b-re8m5wgyvg href="/playground" class="btn-scout-solid">
+                        <span b-re8m5wgyvg>Launch Studio</span>
+                        <kbd b-re8m5wgyvg class="scout-kbd ms-1 d-none d-sm-inline">P</kbd>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main View Surface -->
+    <main b-re8m5wgyvg class="flex-grow-1">
+        
+<style>
+    /* Mini VS Code Workbench Design System (Volta Charcoal & Sand Palette) */
+    :root {
+        --vscode-bg: #1E1E1C;
+        --vscode-sidebar: #252523;
+        --vscode-activitybar: #1A1A18;
+        --vscode-tab-active: #1E1E1C;
+        --vscode-tab-inactive: #252523;
+        --vscode-border: rgba(216, 203, 179, 0.12);
+        --vscode-statusbar: #181816;
+        --vscode-statusbar-error: #FF5A5F;
+        --vscode-statusbar-ok: #34D399;
+        --vscode-text: #D8CBB3;
+        --vscode-text-bright: #F5F2EB;
+        --vscode-line-highlight: #2A2A27;
+    }
+
+    .workbench-container {
+        height: calc(100vh - 120px);
+        min-height: 680px;
+        background-color: var(--vscode-bg);
+        border: 1px solid var(--vscode-border);
+        border-radius: 8px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Top Command & Scenario Toolbar */
+    .workbench-titlebar {
+        height: 42px;
+        background-color: #11141a;
+        border-bottom: 1px solid var(--vscode-border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 14px;
+        user-select: none;
+    }
+
+    .workbench-body {
+        flex: 1;
+        display: flex;
+        overflow: hidden;
+        position: relative;
+    }
+
+    /* Activity Bar (Far Left Icons) */
+    .activity-bar {
+        width: 48px;
+        background-color: var(--vscode-activitybar);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding-top: 10px;
+        border-right: 1px solid var(--vscode-border);
+        gap: 16px;
+    }
+
+    .activity-icon {
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #858585;
+        font-size: 19px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: color 150ms ease-out, background-color 150ms ease-out;
+    }
+    .activity-icon:hover {
+        color: #ffffff;
+    }
+    .activity-icon.active {
+        color: #ffffff;
+        border-left: 2px solid #ffffff;
+        border-radius: 0;
+    }
+
+    /* Sidebar / File Explorer */
+    .sidebar-pane {
+        width: 220px;
+        background-color: var(--vscode-sidebar);
+        border-right: 1px solid var(--vscode-border);
+        display: flex;
+        flex-direction: column;
+        user-select: none;
+    }
+    .sidebar-header {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        color: #bbbbbb;
+        padding: 10px 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .file-tree-item {
+        font-size: 13px;
+        color: var(--vscode-text);
+        padding: 5px 14px 5px 22px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        border-left: 2px solid transparent;
+        transition: background-color 120ms ease-out;
+    }
+    .file-tree-item:hover {
+        background-color: #2a2d2e;
+        color: #ffffff;
+    }
+    .file-tree-item.active {
+        background-color: #37373d;
+        color: #ffffff;
+        border-left-color: #007acc;
+    }
+
+    /* Editor Main Area */
+    .editor-pane {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        background-color: var(--vscode-bg);
+        overflow: hidden;
+    }
+
+    /* Tab Bar */
+    .editor-tabs {
+        height: 35px;
+        background-color: #0d1015;
+        display: flex;
+        overflow-x: auto;
+        border-bottom: 1px solid var(--vscode-border);
+    }
+    .editor-tab {
+        height: 35px;
+        padding: 0 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        background-color: var(--vscode-tab-inactive);
+        color: #969696;
+        border-right: 1px solid var(--vscode-border);
+        cursor: pointer;
+        user-select: none;
+        border-top: 2px solid transparent;
+        transition: background-color 120ms ease-out, color 120ms ease-out;
+    }
+    .editor-tab.active {
+        background-color: var(--vscode-tab-active);
+        color: #ffffff;
+        border-top-color: #58a6ff;
+    }
+    .dirty-dot {
+        width: 7px;
+        height: 7px;
+        background-color: #d29922;
+        border-radius: 50%;
+        display: inline-block;
+    }
+
+    /* Breadcrumbs */
+    .breadcrumbs-bar {
+        height: 24px;
+        background-color: var(--vscode-bg);
+        display: flex;
+        align-items: center;
+        padding: 0 14px;
+        font-size: 11px;
+        color: #858585;
+        border-bottom: 1px solid var(--vscode-border);
+        gap: 6px;
+    }
+
+    /* Right Inspector / Blast-Radius Panel */
+    .inspector-pane {
+        width: 380px;
+        background-color: #0d1015;
+        border-left: 1px solid var(--vscode-border);
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+    }
+    .inspector-header {
+        padding: 10px 14px;
+        background-color: #11141a;
+        border-bottom: 1px solid var(--vscode-border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    /* Bottom Problems / Diagnostic Panel */
+    .bottom-problems-pane {
+        height: 160px;
+        background-color: var(--vscode-bg);
+        border-top: 1px solid var(--vscode-border);
+        display: flex;
+        flex-direction: column;
+    }
+    .problems-tab-bar {
+        height: 28px;
+        background-color: #0f1217;
+        display: flex;
+        align-items: center;
+        padding: 0 12px;
+        gap: 16px;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        border-bottom: 1px solid var(--vscode-border);
+    }
+    .problems-tab {
+        color: #858585;
+        cursor: pointer;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        border-bottom: 2px solid transparent;
+    }
+    .problems-tab.active {
+        color: #ffffff;
+        border-bottom-color: #58a6ff;
+    }
+    .problems-list {
+        flex: 1;
+        overflow-y: auto;
+        font-family: Consolas, "JetBrains Mono", monospace;
+        font-size: 12px;
+    }
+    .problem-item {
+        padding: 4px 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        border-left: 3px solid transparent;
+        transition: background-color 100ms ease-out;
+    }
+    .problem-item:hover {
+        background-color: #2a2d2e;
+    }
+    .problem-item.error {
+        border-left-color: #f14c4c;
+    }
+
+    /* Status Bar */
+    .workbench-statusbar {
+        height: 24px;
+        background-color: var(--vscode-statusbar);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 10px;
+        font-size: 12px;
+        user-select: none;
+        transition: background-color 200ms ease-out;
+    }
+    .statusbar-item {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        cursor: pointer;
+        padding: 0 6px;
+        height: 100%;
+        transition: background-color 100ms ease-out;
+    }
+    .statusbar-item:hover {
+        background-color: rgba(255, 255, 255, 0.12);
+    }
+
+    /* Tactile Buttons with Spring Feel */
+    .tactile-btn {
+        transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), background-color 120ms ease-out;
+    }
+    .tactile-btn:active {
+        transform: scale(0.96);
+    }
+
+    /* Consumer Topology Node Cards */
+    .topology-node {
+        border: 1px solid var(--vscode-border);
+        background-color: #22272e;
+        border-radius: 8px;
+        padding: 10px 12px;
+        transition: border-color 200ms ease-out, background-color 200ms ease-out;
+    }
+    .topology-node.breached {
+        border-color: #f85149;
+        background-color: rgba(248, 81, 73, 0.08);
+    }
+    .topology-node.in-sync {
+        border-color: #238636;
+        background-color: rgba(35, 134, 54, 0.08);
+    }
+</style>
+
+<div class="container-fluid px-3 py-2">
+    <!-- The Mini VS Code Workbench Shell -->
+    <div class="workbench-container">
+        
+        <!-- Top Window Titlebar & Quick Action Scenarios -->
+        <div class="workbench-titlebar">
+            <div class="d-flex align-items-center gap-2">
+                <span class="brand-glyph" style="width: 20px; height: 20px; font-size: 10px;">CS</span>
+                <span class="text-white small fw-semibold font-mono">CodeScout Studio</span>
+                <span class="status-pill neutral" style="font-size: 10px;">
+                    Target: /api/orders/checkout
+                </span>
+                    <span class="status-pill neutral d-none d-lg-inline-flex" style="font-size: 10px;" title="Current Git Branch">
+                        <span>git: main</span>
+                    </span>
+                        <span class="status-pill" style="font-size: 10px;" title="Synced with tracking branch">
+                            <span class="status-dot"></span>
+                            <span>origin/main: synced</span>
+                        </span>
+            </div>
+
+            <!-- VS Code Command Palette Scenarios & Git Tools -->
+            <div class="d-flex align-items-center gap-2">
+                <button class="btn-scout-subtle py-0 px-2 d-none d-sm-inline-flex" onclick="openGitDiffModal()" title="View Semantic Git Diff (Character vs Contract)">
+                    <i class="bi bi-git me-1"></i>
+                    <span class="font-mono" style="font-size: 0.72rem;">Git Diff</span>
+                </button>
+                <div class="segmented-control">
+                    <button class="segment-btn active" onclick="loadScenario('delete-amount', this)">
+                        1. Delete 'Amount'
+                    </button>
+                    <button class="segment-btn" onclick="loadScenario('mutate-type', this)">
+                        2. Mutate Type
+                    </button>
+                    <button class="segment-btn" onclick="loadScenario('harmonious', this)">
+                        3. Harmonious Sync
+                    </button>
+                    <button class="segment-btn" onclick="resetToBaseline(this)">
+                        Reset
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Workbench Body (Activity Bar + Sidebar + Editor + Blast-Radius Inspector) -->
+        <div class="workbench-body">
+            
+            <!-- 1. Left Activity Bar -->
+            <div class="activity-bar">
+                <div class="activity-icon active" title="Explorer (Ctrl+Shift+E)">
+                    <i class="bi bi-files"></i>
+                </div>
+                <div class="activity-icon" title="Search">
+                    <i class="bi bi-search"></i>
+                </div>
+                <div class="activity-icon" title="Source Control">
+                    <i class="bi bi-git"></i>
+                </div>
+                <div class="activity-icon" title="Extensions">
+                    <i class="bi bi-puzzle"></i>
+                </div>
+                <div class="activity-icon text-primary mt-auto mb-2" title="CodeScout Sentry Active">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+            </div>
+
+            <!-- 2. File Explorer Sidebar -->
+            <div class="sidebar-pane d-none d-md-flex">
+                <div class="sidebar-header">
+                    <span>Explorer: ECommerce</span>
+                    <i class="bi bi-three-dots"></i>
+                </div>
+                <div class="py-1">
+                    <div class="text-secondary small px-3 py-1 fw-bold" style="font-size: 10px;">
+                        <i class="bi bi-chevron-down me-1"></i> ECOMMERCE_CORE
+                    </div>
+                    
+                    <!-- File 1: OrderDto.cs (Active Target) -->
+                    <div class="file-tree-item active" id="treeItemOrderDto" onclick="switchOpenFile('OrderDto.cs')">
+                        <i class="bi bi-filetype-cs text-primary"></i>
+                        <span>OrderDto.cs</span>
+                        <span class="dirty-dot ms-auto d-none" id="treeDirtyDot"></span>
+                    </div>
+
+                    <!-- File 2: BillingService.cs (Consumer Code View) -->
+                    <div class="file-tree-item" id="treeItemBillingService" onclick="switchOpenFile('BillingService.cs')">
+                        <i class="bi bi-filetype-cs text-info"></i>
+                        <span>BillingService.cs</span>
+                    </div>
+
+                    <!-- File 3: MobileAppClient.json -->
+                    <div class="file-tree-item" id="treeItemMobileClient" onclick="switchOpenFile('MobileAppClient.json')">
+                        <i class="bi bi-filetype-json" style="color: var(--scout-sand);"></i>
+                        <span>MobileClient.json</span>
+                    </div>
+
+                    <!-- File 4: .codescout.json -->
+                    <div class="file-tree-item" id="treeItemConfig" onclick="switchOpenFile('.codescout.json')">
+                        <i class="bi bi-gear-fill text-secondary"></i>
+                        <span>.codescout.json</span>
+                    </div>
+                </div>
+
+                <!-- Small helper note in sidebar -->
+                <div class="mt-auto p-3 text-secondary small border-top border-secondary border-opacity-25" style="font-size: 11px;">
+                    <div class="text-white fw-bold mb-1"><i class="bi bi-lightning-charge" style="color: var(--scout-blue);"></i> Instant Keystrokes</div>
+                    Type or edit code directly in the editor. Roslyn AST executes in RAM memory in &lt; 5ms.
+                </div>
+            </div>
+
+            <!-- 3. Central Editor & Bottom Problems Drawer -->
+            <div class="editor-pane">
+                
+                <!-- Editor Tabs -->
+                <div class="editor-tabs">
+                    <div class="editor-tab active" id="tabOrderDto" onclick="switchOpenFile('OrderDto.cs')">
+                        <i class="bi bi-filetype-cs text-primary"></i>
+                        <span>OrderDto.cs</span>
+                        <span class="dirty-dot d-none" id="tabDirtyDot"></span>
+                    </div>
+                    <div class="editor-tab" id="tabBillingService" onclick="switchOpenFile('BillingService.cs')">
+                        <i class="bi bi-filetype-cs text-info"></i>
+                        <span>BillingService.cs</span>
+                    </div>
+                    <div class="editor-tab" id="tabConfig" onclick="switchOpenFile('.codescout.json')">
+                        <i class="bi bi-gear-fill text-secondary"></i>
+                        <span>.codescout.json</span>
+                    </div>
+                </div>
+
+                <!-- Breadcrumbs Bar -->
+                <div class="breadcrumbs-bar">
+                    <span>ECommerce_Core</span>
+                    <i class="bi bi-chevron-right" style="font-size: 8px;"></i>
+                    <span>OrderService</span>
+                    <i class="bi bi-chevron-right" style="font-size: 8px;"></i>
+                    <span>Models</span>
+                    <i class="bi bi-chevron-right" style="font-size: 8px;"></i>
+                    <span class="text-white" id="breadcrumbActiveFile">OrderDto.cs</span>
+                    <i class="bi bi-chevron-right" style="font-size: 8px;"></i>
+                    <span class="text-info">class OrderDto</span>
+                </div>
+
+                <!-- Git Remote Drift Banner (Safe notification, zero silent pull) -->
+                <div id="gitDriftAlert" class="px-3 py-1 font-mono small border-bottom d-none align-items-center justify-content-between" style="background: rgba(47, 107, 255, 0.12); color: var(--scout-sand); border-color: rgba(47, 107, 255, 0.35); font-size: 0.74rem;">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="status-dot"></span>
+                        <span id="gitDriftAlertText">Remote tracking branch has unpulled commits. Run 'git pull' to synchronize.</span>
+                    </div>
+                    <span class="text-secondary small">Safe Fetch Active &bull; Zero Silent Pull</span>
+                </div>
+
+                <!-- Top Command & Intercept Dialog (Ctrl+S Save Warning / Blast Radius) -->
+                <div id="contractWarningDialog" class="p-3 border-bottom d-none font-mono" style="background: #242422; border-color: rgba(216, 203, 179, 0.25) !important; box-shadow: 0 10px 30px rgba(0,0,0,0.7); z-index: 10;">
+                    <div class="d-flex align-items-start justify-content-between mb-2">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="status-pill active font-mono px-2 py-1"><i class="bi bi-shield-x me-1"></i> INVARIANT BREACH INTERCEPT</span>
+                            <span class="text-white fw-bold small" id="dlgRuleTitle">CS-ERR-002: Property Type Mutation</span>
+                        </div>
+                        <button type="button" class="btn btn-sm text-secondary p-0" onclick="closeWarningDialog()" title="Dismiss (Esc)"><i class="bi bi-x-lg"></i></button>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-7">
+                            <div class="p-2.5 rounded font-mono text-light small" style="background: rgba(216, 203, 179, 0.08); border: 1px solid rgba(216, 203, 179, 0.22);">
+                                <div class="fw-semibold mb-1" style="color: var(--scout-blue);" id="dlgViolationSummary">Property 'Amount' was mutated from decimal to string.</div>
+                                <div class="text-secondary small" id="dlgViolationRemedy">Remedy: Preserve original decimal type or add an alias property.</div>
+                            </div>
+                        </div>
+                        <div class="col-md-5">
+                            <div class="p-2.5 rounded font-mono small" style="background: rgba(47, 107, 255, 0.08); border: 1px solid rgba(47, 107, 255, 0.25);">
+                                <div class="fw-semibold mb-1" style="color: var(--scout-sand);"><i class="bi bi-diagram-3 me-1"></i> Blast Radius (Affected Modules):</div>
+                                <div class="text-white small" id="dlgBlastRadiusList">&bull; BillingService.cs (Payment Charge Crash)<br/>&bull; MobileAppClient.json (Deserialization Error)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2 border-top" style="border-color: rgba(255,255,255,0.08) !important;">
+                        <div class="d-flex align-items-center gap-2 text-secondary small font-mono" style="font-size: 11px;">
+                            <span><kbd class="scout-kbd">Ctrl+S</kbd> Analyze</span>
+                            <span>&bull;</span>
+                            <span><kbd class="scout-kbd">Ctrl+Alt+S</kbd> Force Accept</span>
+                            <span>&bull;</span>
+                            <span><kbd class="scout-kbd">Esc</kbd> Revert</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2 flex-wrap flex-lg-nowrap">
+                            <button class="btn-scout-outline py-1 px-2.5 text-nowrap font-mono" style="font-size: 12px;" onclick="revertFromDialog()">
+                                <i class="bi bi-arrow-counterclockwise me-1"></i> Revert Safe State (Esc)
+                            </button>
+                            <button class="btn-scout-outline py-1 px-2.5 text-nowrap font-mono" style="font-size: 12px;" onclick="switchToAffectedConsumer()">
+                                <i class="bi bi-box-arrow-up-right me-1"></i> Go to BillingService.cs &amp; Sync
+                            </button>
+                            <button class="btn-scout-solid py-1 px-3 text-nowrap font-mono fw-semibold" style="font-size: 12px;" onclick="forceApproveFromDialog()">
+                                <i class="bi bi-shield-check me-1"></i> Force Accept &amp; Update (Ctrl+Alt+S)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Floating Toast Notification for Saves / Synchronizations -->
+                <div id="saveToastNotification" class="position-absolute end-0 top-0 m-3 p-3 rounded font-mono small d-none" style="z-index: 999; min-width: 300px; background: #252523; border: 1px solid var(--scout-border); box-shadow: 0 12px 32px rgba(0,0,0,0.8); transition: opacity 0.2s ease;">
+                    <div class="d-flex align-items-center gap-2" id="saveToastContent">
+                        <i class="bi bi-check2-circle fs-5" style="color: var(--scout-blue);"></i>
+                        <div>
+                            <div class="text-white fw-bold" id="saveToastTitle">File Saved</div>
+                            <div class="text-secondary small" id="saveToastMessage">.codescout/contracts.json updated.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Consumer Harmonization Action Banner (Shown when BillingService.cs is active) -->
+                <div id="billingHarmonizeBar" class="px-3 py-1.5 border-bottom d-none align-items-center justify-content-between font-mono" style="background: var(--scout-surface-2); border-color: var(--scout-border) !important;">
+                    <div class="d-flex align-items-center gap-2 small">
+                        <i class="bi bi-arrow-repeat" style="color: var(--scout-blue);"></i>
+                        <span class="text-light" id="billingHarmonizeLabel">Consumer Synchronization Mode: Align BillingService to handle mutated OrderDto schema.</span>
+                    </div>
+                    <button class="btn-scout-solid py-1 px-2.5 font-mono fw-semibold" id="btnAutoHarmonize" style="font-size: 11px;" onclick="autoHarmonizeBillingService()">
+                        <i class="bi bi-magic me-1"></i> 1-Click Auto-Harmonize Consumer
+                    </button>
+                </div>
+
+                <!-- Monaco Code Editor Container -->
+                <div id="monacoEditorContainer" style="flex: 1; min-height: 340px; position: relative;"></div>
+
+                <!-- Bottom Problems / Diagnostics Panel (VS Code Style) -->
+                <div class="bottom-problems-pane">
+                    <div class="problems-tab-bar">
+                        <div class="problems-tab active" id="tabProblemsHeader">
+                            <i class="bi bi-exclamation-circle-fill" style="color: var(--scout-blue);" id="problemsIcon"></i>
+                            <span id="problemsTitleText">PROBLEMS (0)</span>
+                        </div>
+                        <div class="problems-tab text-secondary">
+                            OUTPUT
+                        </div>
+                        <div class="problems-tab text-secondary">
+                            TERMINAL
+                        </div>
+                        <div class="problems-tab ms-auto" style="border: none; color: var(--scout-blue);">
+                            <i class="bi bi-cpu me-1"></i> <span id="telemetryLatencyPill">Engine: Ready (0ms)</span>
+                        </div>
+                    </div>
+
+                    <!-- Problems List View -->
+                    <div class="problems-list" id="problemsListContainer">
+                        <div class="text-secondary small p-3 font-mono" id="noProblemsText">
+                            <i class="bi bi-check2-circle me-2" style="color: var(--scout-blue);"></i> No problems have been detected in the workspace. All contracts in-sync.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. Right Inspector: CodeScout Blast-Radius Radar -->
+            <div class="inspector-pane">
+                <div class="inspector-header">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="text-white small fw-semibold font-mono">Blast-Radius Telemetry</span>
+                    </div>
+                    <span class="status-pill active" id="radarBadge">
+                        100% IN-SYNC
+                    </span>
+                </div>
+
+                <div class="p-3 d-flex flex-column gap-3 flex-grow-1">
+                    
+                    <!-- Dynamic Alert Banner -->
+                    <div id="inspectorAlertBanner" class="p-3 rounded border" style="background-color: var(--scout-surface-2); border-color: var(--scout-border);">
+                        <div class="d-flex align-items-center gap-2 fw-bold small mb-1" style="color: var(--scout-blue);" id="alertTitle">
+                            <span class="status-dot"></span> All Contract Invariants Valid
+                        </div>
+                        <div class="small text-secondary font-mono" id="alertDescription" style="font-size: 0.74rem;">
+                            The candidate code matches approved production schema v1.0. No downstream consumer microservices are broken.
+                        </div>
+                    </div>
+
+                    <!-- Downstream Consumers Topology Graph -->
+                    <div>
+                        <div class="text-secondary text-uppercase fw-bold mb-2 font-mono" style="font-size: 11px;">
+                            <i class="bi bi-diagram-3 me-1" style="color: var(--scout-blue);"></i> Downstream Consumer Topology
+                        </div>
+
+                        <div class="d-flex flex-column gap-2" id="topologyNodesList">
+                            
+                            <!-- Node 1: BillingService -->
+                            <div class="topology-node in-sync" id="nodeBillingService">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="bi bi-credit-card" style="color: var(--scout-blue);"></i>
+                                        <span class="text-white small fw-bold">BillingService</span>
+                                    </div>
+                                    <span class="status-pill node-badge">OK</span>
+                                </div>
+                                <div class="small text-secondary mt-1" style="font-size: 11px;">
+                                    Required fields: <code class="text-light">OrderId, Amount</code>
+                                </div>
+                                <div class="small mt-1 node-error d-none" style="font-size: 11px; color: var(--scout-sand);">
+                                    <span class="status-pill active font-mono me-1">CRITICAL</span> NullReferenceException on payment charge.
+                                </div>
+                            </div>
+
+                            <!-- Node 2: MobileApp -->
+                            <div class="topology-node in-sync" id="nodeMobileApp">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="bi bi-phone" style="color: var(--scout-blue);"></i>
+                                        <span class="text-white small fw-bold">MobileApp (iOS / Android)</span>
+                                    </div>
+                                    <span class="status-pill node-badge">OK</span>
+                                </div>
+                                <div class="small text-secondary mt-1" style="font-size: 11px;">
+                                    Required fields: <code class="text-light">OrderId, Amount, Status</code>
+                                </div>
+                                <div class="small mt-1 node-error d-none" style="font-size: 11px; color: var(--scout-sand);">
+                                    <span class="status-pill active font-mono me-1">CRASH</span> JSON deserializer rejects missing primitive.
+                                </div>
+                            </div>
+
+                            <!-- Node 3: NotificationWorker -->
+                            <div class="topology-node in-sync" id="nodeNotificationWorker">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="bi bi-bell" style="color: var(--scout-blue);"></i>
+                                        <span class="text-white small fw-bold">NotificationWorker</span>
+                                    </div>
+                                    <span class="status-pill node-badge">OK</span>
+                                </div>
+                                <div class="small text-secondary mt-1" style="font-size: 11px;">
+                                    Required fields: <code class="text-light">OrderId, UserId</code>
+                                </div>
+                                <div class="small mt-1 node-error d-none" style="font-size: 11px; color: var(--scout-sand);">
+                                    <span class="status-pill active font-mono me-1">DROP</span> SMS receipt cannot resolve customer UserId.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Keyboard Ergonomics Guide -->
+                    <div class="p-2 rounded bg-black bg-opacity-40 border border-secondary border-opacity-25 mt-auto">
+                        <div class="text-secondary small fw-bold mb-1" style="font-size: 10px; text-transform: uppercase;">
+                            <i class="bi bi-keyboard me-1 text-primary"></i> Keyboard Shortcuts
+                        </div>
+                        <div class="d-flex justify-content-between small text-secondary" style="font-size: 11px;">
+                            <span>Save &amp; Invariant Check:</span>
+                            <kbd class="bg-dark text-white border border-secondary">Ctrl + S</kbd>
+                        </div>
+                        <div class="d-flex justify-content-between small text-secondary mt-1" style="font-size: 11px;">
+                            <span>Force Accept &amp; Update:</span>
+                            <kbd class="bg-dark text-white border border-secondary">Ctrl + Alt + S</kbd>
+                        </div>
+                        <div class="d-flex justify-content-between small text-secondary mt-1" style="font-size: 11px;">
+                            <span>Revert to Safe Baseline:</span>
+                            <kbd class="bg-dark text-white border border-secondary">Esc</kbd>
+                        </div>
+                    </div>
+
+                    <!-- 1-Click Interactive Circuit-Breaker Actions -->
+                    <div class="d-flex gap-2 pt-2 border-top" style="border-color: var(--scout-border) !important;">
+                        <button class="btn-scout-outline flex-grow-1 justify-content-center" id="btnRevertAction" onclick="revertToInitialBaseline()" disabled>
+                            <span>Revert Changes</span>
+                        </button>
+                        <button class="btn-scout-solid flex-grow-1 justify-content-center" id="btnApproveAction" onclick="approveAndPromoteContract()">
+                            <span>Approve &amp; Promote</span>
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- VS Code Status Bar (Bottom) -->
+        <div class="workbench-statusbar" id="workbenchStatusbar">
+            <div class="d-flex align-items-center h-100">
+                <div class="statusbar-item" title="Git Branch">
+                    <i class="bi bi-git"></i>
+                    <span>main*</span>
+                </div>
+                <div class="statusbar-item" id="statusbarErrorsItem" title="Errors and Warnings">
+                    <i class="bi bi-x-circle me-1"></i>
+                    <span id="statusbarErrorCount">0</span>
+                    <i class="bi bi-exclamation-triangle ms-2 me-1"></i>
+                    <span>0</span>
+                </div>
+                <div class="statusbar-item text-white" id="statusbarTelemetryItem">
+                    <i class="bi bi-shield-check text-white"></i>
+                    <span id="statusbarSentryText">CodeScout: Watching Active Buffer</span>
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center h-100">
+                <div class="statusbar-item" id="statusbarCursorPos">
+                    <span>Ln 4, Col 12</span>
+                </div>
+                <div class="statusbar-item d-none d-sm-flex">
+                    <span>Spaces: 4</span>
+                </div>
+                <div class="statusbar-item d-none d-sm-flex">
+                    <span>UTF-8</span>
+                </div>
+                <div class="statusbar-item d-none d-sm-flex">
+                    <span id="statusbarLanguage">C#</span>
+                </div>
+                <div class="statusbar-item">
+                    <i class="bi bi-bell"></i>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Semantic Git Diff Modal -->
+<div class="modal fade" id="gitDiffModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content" style="background: var(--scout-surface-1); border: 1px solid var(--scout-border); border-radius: 8px;">
+            <div class="modal-header py-2.5 px-3" style="background: var(--scout-surface-2); border-bottom: 1px solid var(--scout-border);">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="brand-glyph" style="width: 20px; height: 20px; font-size: 10px;">CS</span>
+                    <span class="modal-title font-mono small text-light fw-semibold">Semantic Git Diff &bull; Working Tree vs Baseline</span>
+                </div>
+                <button type="button" class="btn-close btn-close-white small" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-3 font-mono" style="font-size: 0.8rem;">
+                <div class="p-2.5 rounded border mb-3" style="background: var(--scout-surface-2); border-color: var(--scout-border);">
+                    <div class="text-secondary small mb-1">// Textual vs. Contract Delta Summary:</div>
+                    <div id="gitDiffStat" class="text-light">Calculating diff...</div>
+                </div>
+                <div class="mb-2 text-secondary small fw-semibold text-uppercase">Contract Invariants Evaluation:</div>
+                <div id="gitDiffContent" class="p-2 rounded border" style="background: var(--scout-canvas); border-color: var(--scout-border); max-height: 280px; overflow-y: auto;">
+                    <div class="text-secondary small">Loading semantic diff...</div>
+                </div>
+            </div>
+            <div class="modal-footer py-2 px-3 border-top" style="border-color: var(--scout-border) !important;">
+                <button type="button" class="btn-scout-outline py-1 px-3" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn-scout-solid py-1 px-3" onclick="triggerPreCommitCheck()">Run Pre-Commit Verification</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+    </main>
+
+    <!-- Grounded Engineering Status Bar (Replaces floating AI dock) -->
+    <div b-re8m5wgyvg class="scout-statusbar d-none d-md-flex">
+        <div b-re8m5wgyvg class="d-flex align-items-center gap-3">
+            <span b-re8m5wgyvg class="statusbar-item text-light">
+                <span b-re8m5wgyvg class="status-dot"></span>
+                <span b-re8m5wgyvg>Roslyn In-Memory Compiler: Active</span>
+            </span>
+            <span b-re8m5wgyvg class="text-secondary">&bull;</span>
+            <span b-re8m5wgyvg class="statusbar-item">
+                <span b-re8m5wgyvg>0ms Disk I/O &bull; Ephemeral AST</span>
+            </span>
+        </div>
+        <div b-re8m5wgyvg class="d-flex align-items-center gap-3">
+            <span b-re8m5wgyvg class="statusbar-item">
+                <span b-re8m5wgyvg class="text-secondary">Shortcuts:</span>
+                <kbd b-re8m5wgyvg class="scout-kbd">P</kbd> Studio
+                <kbd b-re8m5wgyvg class="scout-kbd">A</kbd> Blast Radius
+                <kbd b-re8m5wgyvg class="scout-kbd">E</kbd> Extensions
+                <kbd b-re8m5wgyvg class="scout-kbd">S</kbd> Overview
+            </span>
+            <span b-re8m5wgyvg class="text-secondary">&bull;</span>
+            <span b-re8m5wgyvg class="statusbar-item">
+                <span b-re8m5wgyvg>Arslan Ahmad &bull; PUCIT</span>
+            </span>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Global Developer Hotkeys -->
+    <script>
+        document.addEventListener('keydown', function (e) {
+            if (['INPUT', 'TEXTAREA'].includes(e.target.tagName) || e.target.closest('.monaco-editor')) {
+                return;
+            }
+            if (e.key === 'p' || e.key === 'P') {
+                window.location.href = '/playground';
+            } else if (e.key === 'a' || e.key === 'A') {
+                window.location.href = '/audit';
+            } else if (e.key === 'e' || e.key === 'E') {
+                window.location.href = '/extensions';
+            } else if (e.key === 's' || e.key === 'S') {
+                window.location.href = '/';
+            }
+        });
+    </script>
+
+    
+    <!-- Monaco Editor Loader from CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs/loader.min.js"></script>
+    <script>
+        let editorInstance = null;
+        let debounceTimer = null;
+        let activeFile = 'OrderDto.cs';
+        let initialOrderCode = `public class OrderDto
+{
+    public int OrderId { get; set; }
+    public decimal Amount { get; set; }
+    public string UserId { get; set; }
+    public string Status { get; set; }
+    public string? DiscountCode { get; set; } // Safe optional field!
+}`;
+        let lastValidationData = null;
+        let isSwitchingFile = false;
+        let isBillingSynchronized = false;
+
+        const initialBillingCode = `// BillingService Consumer Contract\n// STRICT REQUIREMENT: OrderDto.Amount (decimal) is required to process Visa/Mastercard payments!\n\npublic class BillingService\n{\n    public async Task ProcessPayment(OrderDto order)\n    {\n        // If 'Amount' is missing or mutated to string, this will throw NullReferenceException!\n        decimal charge = order.Amount;\n        await PaymentGateway.ChargeAsync(order.OrderId, charge);\n    }\n}`;
+
+        // Virtual Filesystem in Mini VS Code
+        const virtualFiles = {
+            'OrderDto.cs': {
+                language: 'csharp',
+                code: initialOrderCode,
+                readOnly: false
+            },
+            'BillingService.cs': {
+                language: 'csharp',
+                code: initialBillingCode,
+                readOnly: false // Enabled: Developers can synchronize consumer code directly!
+            },
+            'MobileAppClient.json': {
+                language: 'json',
+                code: `{\n  "consumer": "MobileApp (iOS / Android)",\n  "requiredContract": {\n    "OrderId": "int",\n    "Amount": "decimal",\n    "Status": "string"\n  },\n  "deserializerStrict": true,\n  "note": "Native mobile client rejects missing or mutated primitives."\n}`,
+                readOnly: true
+            },
+            '.codescout.json': {
+                language: 'json',
+                code: `{\n  "projectId": "ECommerce_Core",\n  "serviceName": "OrderService",\n  "targetEndpoint": "/api/orders/checkout",\n  "serverUrl": "http://localhost:5055",\n  "telemetry": "RAM-Only-Zero-Code-Retention"\n}`,
+                readOnly: true
+            }
+        };
+
+        // Pre-defined Test Scenarios
+        const testScenarios = {
+            'delete-amount': `public class OrderDto\n{\n    public int OrderId { get; set; }\n    // AI Coding Agent deleted 'Amount'!\n    public string UserId { get; set; }\n    public string Status { get; set; }\n}`,
+            'mutate-type': `public class OrderDto\n{\n    public int OrderId { get; set; }\n    public string Amount { get; set; } // Mutated from decimal -> string!\n    public string UserId { get; set; }\n    public string Status { get; set; }\n}`,
+            'harmonious': `public class OrderDto\n{\n    public int OrderId { get; set; }\n    public decimal Amount { get; set; }\n    public string UserId { get; set; }\n    public string Status { get; set; }\n    public string? DiscountCode { get; set; } // Safe optional field!\n}`
+        };
+
+        require.config({ paths: { 'vs': 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs' } });
+        require(['vs/editor/editor.main'], function () {
+            // Register Volta Charcoal bespoke Monaco theme
+            monaco.editor.defineTheme('codescout-charcoal', {
+                base: 'vs-dark',
+                inherit: true,
+                rules: [
+                    { background: '1E1E1C' },
+                    { token: 'comment', foreground: '8E8A80', fontStyle: 'italic' },
+                    { token: 'keyword', foreground: '2F6BFF', fontStyle: 'bold' },
+                    { token: 'identifier', foreground: 'F5F2EB' },
+                    { token: 'type', foreground: 'D8CBB3' },
+                    { token: 'string', foreground: '34D399' },
+                    { token: 'number', foreground: 'FBBF24' }
+                ],
+                colors: {
+                    'editor.background': '#1E1E1C',
+                    'editor.foreground': '#F5F2EB',
+                    'editor.lineHighlightBackground': '#252523',
+                    'editorCursor.foreground': '#2F6BFF',
+                    'editorWhitespace.foreground': '#32322E',
+                    'editorIndentGuide.background': '#2B2B28',
+                    'editorIndentGuide.activeBackground': '#3A3A35',
+                    'editorLineNumber.foreground': '#5E5D57',
+                    'editorLineNumber.activeForeground': '#D8CBB3'
+                }
+            });
+
+            editorInstance = monaco.editor.create(document.getElementById('monacoEditorContainer'), {
+                value: virtualFiles['OrderDto.cs'].code,
+                language: 'csharp',
+                theme: 'codescout-charcoal',
+                fontSize: 14,
+                lineHeight: 22,
+                fontFamily: '"JetBrains Mono", Consolas, monospace',
+                minimap: { enabled: false },
+                scrollBeyondLastLine: false,
+                automaticLayout: true,
+                renderLineHighlight: 'all',
+                cursorBlinking: 'smooth',
+                cursorSmoothCaretAnimation: "on",
+                smoothScrolling: true,
+                bracketPairColorization: { enabled: true },
+                padding: { top: 12, bottom: 12 }
+            });
+
+            // Listen to cursor position changes
+            editorInstance.onDidChangeCursorPosition((e) => {
+                document.getElementById('statusbarCursorPos').innerText = `Ln ${e.position.lineNumber}, Col ${e.position.column}`;
+            });
+
+            // Listen to real-time keystrokes (debounced 250ms)
+            editorInstance.onDidChangeModelContent(() => {
+                if (isSwitchingFile) return; // Ignore programmatic setValue from tab switches!
+
+                const currentVal = editorInstance.getValue();
+                virtualFiles[activeFile].code = currentVal;
+                showDirtyState(true);
+
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(() => {
+                    if (activeFile === 'OrderDto.cs') {
+                        isBillingSynchronized = false; // Reset consumer sync state when DTO is edited
+                        validateActiveBuffer();
+                    } else if (activeFile === 'BillingService.cs') {
+                        checkCrossModuleHarmony();
+                    }
+                }, 250);
+            });
+
+            // Bind keyboard shortcuts inside Monaco Editor
+            // 1. Ctrl + S: Standard Save & Invariant Analysis
+            editorInstance.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, function () {
+                handleSaveAttempt();
+            });
+
+            // 2. Ctrl + Alt + S: Forcefully Accept Changes & Update Baseline
+            editorInstance.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyMod.Alt | monaco.KeyCode.KeyS, function () {
+                forceApproveFromDialog();
+            });
+
+            // 3. Escape: Dismiss Warning Dialog / Revert option
+            editorInstance.addCommand(monaco.KeyCode.Escape, function () {
+                handleEscapeKey();
+            });
+
+            // Run initial validation
+            validateActiveBuffer();
+        });
+
+        // Global Keydown Listeners (Catches shortcuts even if focus is outside Monaco)
+        window.addEventListener('keydown', function (e) {
+            if ((e.ctrlKey || e.metaKey) && e.altKey && (e.key === 's' || e.key === 'S')) {
+                e.preventDefault();
+                forceApproveFromDialog();
+            } else if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) {
+                e.preventDefault();
+                handleSaveAttempt();
+            } else if (e.key === 'Escape') {
+                handleEscapeKey();
+            }
+        });
+
+        // Switch between virtual files
+        function switchOpenFile(fileName) {
+            if (activeFile === fileName) return;
+
+            // 1. Flag isSwitchingFile to suppress model change events during tab switch
+            isSwitchingFile = true;
+            clearTimeout(debounceTimer);
+
+            // 2. Save active code buffer for previous active file
+            if (editorInstance) {
+                virtualFiles[activeFile].code = editorInstance.getValue();
+            }
+
+            activeFile = fileName;
+            const fileData = virtualFiles[fileName];
+
+            // 3. Update UI tabs and tree highlights
+            document.querySelectorAll('.editor-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.file-tree-item').forEach(i => i.classList.remove('active'));
+
+            if (fileName === 'OrderDto.cs') {
+                document.getElementById('tabOrderDto').classList.add('active');
+                document.getElementById('treeItemOrderDto').classList.add('active');
+            } else if (fileName === 'BillingService.cs') {
+                document.getElementById('tabBillingService').classList.add('active');
+                document.getElementById('treeItemBillingService').classList.add('active');
+            } else if (fileName === '.codescout.json') {
+                document.getElementById('tabConfig').classList.add('active');
+                document.getElementById('treeItemConfig').classList.add('active');
+            } else if (fileName === 'MobileAppClient.json') {
+                document.getElementById('treeItemMobileClient').classList.add('active');
+            }
+
+            document.getElementById('breadcrumbActiveFile').innerText = fileName;
+            document.getElementById('statusbarLanguage').innerText = fileData.language === 'csharp' ? 'C#' : 'JSON';
+
+            // Toggle Harmonization bar when viewing consumer BillingService.cs
+            const harmBar = document.getElementById('billingHarmonizeBar');
+            if (harmBar) {
+                if (fileName === 'BillingService.cs') {
+                    harmBar.classList.remove('d-none');
+                    harmBar.classList.add('d-flex');
+                    const btn = document.getElementById('btnAutoHarmonize');
+                    if (isBillingSynchronized && btn) {
+                        btn.className = "btn-scout-outline py-1 px-2.5 font-mono fw-semibold";
+                        btn.innerHTML = "<i class='bi bi-check2 me-1' style='color: var(--scout-blue);'></i> Consumer Synchronized";
+                    } else if (btn) {
+                        btn.className = "btn-scout-solid py-1 px-2.5 font-mono fw-semibold";
+                        btn.innerHTML = "<i class='bi bi-magic me-1'></i> 1-Click Auto-Harmonize Consumer";
+                    }
+                } else {
+                    harmBar.classList.add('d-none');
+                    harmBar.classList.remove('d-flex');
+                }
+            }
+
+            // 4. Set content in Monaco
+            monaco.editor.setModelLanguage(editorInstance.getModel(), fileData.language);
+            editorInstance.setValue(fileData.code);
+            editorInstance.updateOptions({ readOnly: fileData.readOnly });
+
+            if (fileName === 'OrderDto.cs') {
+                validateActiveBuffer();
+            } else {
+                // Clear markers when viewing consumer / read-only reference files
+                monaco.editor.setModelMarkers(editorInstance.getModel(), "codescout", []);
+            }
+
+            // Release switching suppression flag after editor finishes loading
+            setTimeout(() => {
+                isSwitchingFile = false;
+            }, 80);
+        }
+
+        // 1-Click Auto-Harmonization of Consumer Microservice
+        function autoHarmonizeBillingService() {
+            const harmonizedBillingCode = `// BillingService Consumer Contract - SYNCHRONIZED
+// Automatically aligned with candidate OrderDto schema
+
+public class BillingService
+{
+    public async Task ProcessPayment(OrderDto order)
+    {
+        // Resilient parser: safely handles both primitive decimal and mutated string payloads
+        decimal charge = 0m;
+        if (decimal.TryParse(order.Amount?.ToString(), out var parsedAmount))
+        {
+            charge = parsedAmount;
+        }
+
+        await PaymentGateway.ChargeAsync(order.OrderId, charge);
+    }
+}`;
+
+            virtualFiles['BillingService.cs'].code = harmonizedBillingCode;
+            if (editorInstance && activeFile === 'BillingService.cs') {
+                editorInstance.setValue(harmonizedBillingCode);
+            }
+
+            isBillingSynchronized = true;
+            markNode("nodeBillingService", "OK", false);
+            showSaveToast('success', 'BillingService Harmonized', 'Consumer updated! Switching back to OrderDto.cs to demonstrate self-healing...');
+
+            const btn = document.getElementById('btnAutoHarmonize');
+            if (btn) {
+                btn.className = "btn-scout-outline py-1 px-2.5 font-mono fw-semibold";
+                btn.innerHTML = "<i class='bi bi-check2 me-1' style='color: var(--scout-blue);'></i> Consumer Synchronized";
+            }
+
+            setTimeout(() => {
+                switchOpenFile('OrderDto.cs');
+                showSaveToast('success', 'Self-Healing Verified', 'All downstream consumers in harmony. Invariants satisfied!');
+            }, 1000);
+        }
+
+        // Client-Side In-Memory AST / Structural Fallback Validator (<1ms execution)
+        function validateBufferLocally(codeText) {
+            const violations = [];
+            const impactedServices = [];
+
+            // Check if Amount was deleted or mutated
+            const hasAmount = /public\s+([a-zA-Z0-9_?]+)\s+Amount\b/i.test(codeText);
+            const amountTypeMatch = codeText.match(/public\s+([a-zA-Z0-9_?]+)\s+Amount\b/i);
+
+            if (!hasAmount) {
+                const lines = codeText.split('\n');
+                let lineNo = 3;
+                for (let i = 0; i < lines.length; i++) {
+                    if (lines[i].includes('//') || lines[i].includes('deleted') || lines[i].includes('UserId')) {
+                        lineNo = i + 1;
+                        break;
+                    }
+                }
+                violations.push({
+                    ruleId: "CS-ERR-006",
+                    severity: "Critical",
+                    title: "DTO Property Deletion",
+                    propertyName: "Amount",
+                    summary: "Contract property 'Amount' (decimal) removed from 'OrderDto'.",
+                    line: lineNo,
+                    blastRadiusWarning: "Downstream consumer JSON deserializers will encounter missing payload keys, triggering NullReference crashes.",
+                    remedy: "Restore 'Amount' or mark with [Obsolete] while maintaining backwards compatibility.",
+                    impactedConsumers: ["BillingService", "MobileApp (iOS / Android)"]
+                });
+                impactedServices.push("BillingService", "MobileApp (iOS / Android)");
+            } else if (amountTypeMatch && amountTypeMatch[1].toLowerCase() !== 'decimal') {
+                const mutatedType = amountTypeMatch[1];
+                const lines = codeText.split('\n');
+                let lineNo = 3;
+                for (let i = 0; i < lines.length; i++) {
+                    if (lines[i].includes('Amount')) { lineNo = i + 1; break; }
+                }
+                violations.push({
+                    ruleId: "CS-ERR-004",
+                    severity: "Breaking",
+                    title: "DTO Property Type Mutation",
+                    propertyName: "Amount",
+                    summary: `Property 'Amount' changed from 'decimal' to '${mutatedType}'.`,
+                    line: lineNo,
+                    blastRadiusWarning: "JSON deserialization crash: consumer clients expect original primitive schema.",
+                    remedy: "Retain 'decimal' or introduce a new additive property (e.g., AmountV2).",
+                    impactedConsumers: ["BillingService", "MobileApp (iOS / Android)"]
+                });
+                impactedServices.push("BillingService", "MobileApp (iOS / Android)");
+            }
+
+            // Check if OrderId was removed
+            if (!/public\s+([a-zA-Z0-9_?]+)\s+OrderId\b/i.test(codeText)) {
+                violations.push({
+                    ruleId: "CS-ERR-006",
+                    severity: "Critical",
+                    title: "DTO Property Deletion",
+                    propertyName: "OrderId",
+                    summary: "Primary identifier 'OrderId' (int) removed from 'OrderDto'.",
+                    line: 2,
+                    blastRadiusWarning: "Fatal entity uncoupling: all 3 downstream consumers cannot correlate order records.",
+                    remedy: "Preserve mandatory primary key 'OrderId'.",
+                    impactedConsumers: ["BillingService", "MobileApp (iOS / Android)", "NotificationWorker"]
+                });
+                impactedServices.push("BillingService", "MobileApp (iOS / Android)", "NotificationWorker");
+            }
+
+            return {
+                hasViolation: violations.length > 0,
+                violations: violations,
+                impactedServices: [...new Set(impactedServices)],
+                isSynchronized: violations.length === 0,
+                executionTimeMs: 1
+            };
+        }
+
+        // Real-Time Telemetry Call to ASP.NET Core Engine with Instant In-Memory Fallback
+        async function validateActiveBuffer() {
+            if (activeFile !== 'OrderDto.cs' || !editorInstance) return;
+
+            const codeText = editorInstance.getValue();
+            const startTime = performance.now();
+            let data = null;
+
+            try {
+                const response = await fetch('/api/codescout/validate-draft', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        route: '/api/orders/checkout',
+                        codeText: codeText,
+                        language: 'csharp'
+                    })
+                });
+
+                if (response.ok) {
+                    data = await response.json();
+                }
+            } catch (err) {
+                console.warn("Backend API unavailable, using in-browser AST fallback:", err);
+            }
+
+            // Fallback or augment with local in-memory validator if backend had empty baseline
+            const localData = validateBufferLocally(codeText);
+            if (!data || (!data.hasViolation && localData.hasViolation)) {
+                data = localData;
+            }
+
+            const latency = Math.round(performance.now() - startTime);
+            document.getElementById('telemetryLatencyPill').innerText = `Engine: In-Memory RAM (${latency}ms)`;
+
+            // Self-healing gate: if consumer was harmonized, suppress violation
+            if (isBillingSynchronized) {
+                data.hasViolation = false;
+                data.violations = [];
+                data.impactedServices = [];
+            }
+
+            renderDiagnostics(data);
+        }
+
+        // Render Red Squiggly Lines & Update All VS Code Panels
+        function renderDiagnostics(data) {
+            lastValidationData = data;
+            const model = editorInstance.getModel();
+            const markers = [];
+
+            // Git Remote Drift Notification
+            const driftAlert = document.getElementById('gitDriftAlert');
+            const driftText = document.getElementById('gitDriftAlertText');
+            if (driftAlert && driftText) {
+                if (data.gitDriftWarning) {
+                    driftText.innerText = data.gitDriftWarning;
+                    driftAlert.classList.remove('d-none');
+                    driftAlert.classList.add('d-flex');
+                } else {
+                    driftAlert.classList.add('d-none');
+                    driftAlert.classList.remove('d-flex');
+                }
+            }
+
+            const statusbar = document.getElementById('workbenchStatusbar');
+            const errorCount = document.getElementById('statusbarErrorCount');
+            const sentryText = document.getElementById('statusbarSentryText');
+            const radarBadge = document.getElementById('radarBadge');
+            const alertBanner = document.getElementById('inspectorAlertBanner');
+            const alertTitle = document.getElementById('alertTitle');
+            const alertDesc = document.getElementById('alertDescription');
+            const problemsList = document.getElementById('problemsListContainer');
+            const btnRevert = document.getElementById('btnRevertAction');
+
+            // Reset node states
+            resetTopologyNodes();
+
+            if (data.hasViolation) {
+                // Breached state
+                statusbar.style.backgroundColor = "var(--scout-surface-2)";
+                errorCount.innerText = data.violations.length;
+                sentryText.innerText = "CodeScout: Architectural Invariant Breached!";
+                radarBadge.className = "status-pill active";
+                radarBadge.style = "";
+                radarBadge.innerText = `${data.impactedServices.length} SERVICES AT RISK`;
+
+                alertBanner.style.backgroundColor = "var(--scout-surface-2)";
+                alertBanner.style.borderColor = "var(--scout-blue)";
+                alertTitle.className = "d-flex align-items-center gap-2 fw-bold small mb-1";
+                alertTitle.style.color = "var(--scout-blue)";
+                alertTitle.innerHTML = `<span class="status-dot"></span> ${data.violations.length} Contract Violation(s) Detected`;
+                alertDesc.innerHTML = `<span class="text-white">Downstream Impact:</span> ${data.violations[0].blastRadiusWarning}<br><span class="text-secondary small mt-1 d-block font-mono">Remedy: ${data.violations[0].remedy}</span>`;
+
+                btnRevert.disabled = false;
+
+                // Build Problems list and Monaco squiggly markers
+                let problemsHtml = '';
+                data.violations.forEach(v => {
+                    markers.push({
+                        startLineNumber: v.line,
+                        startColumn: 1,
+                        endLineNumber: v.line,
+                        endColumn: 100,
+                        message: `[CodeScout-CS0101] ${v.title}: ${v.blastRadiusWarning}`,
+                        severity: monaco.MarkerSeverity.Error
+                    });
+
+                    problemsHtml += `
+                        <div class="problem-item error" onclick="jumpToLine(${v.line})">
+                            <i class="bi bi-x-circle-fill" style="color: var(--scout-blue);"></i>
+                            <span class="fw-bold" style="color: var(--scout-blue);">${v.propertyName}:</span>
+                            <span class="text-white">${v.summary}</span>
+                            <span class="text-secondary ms-auto small">[Ln ${v.line}, Col 1]</span>
+                        </div>
+                    `;
+                });
+
+                problemsList.innerHTML = problemsHtml;
+                document.getElementById('problemsTitleText').innerText = `PROBLEMS (${data.violations.length})`;
+
+                // Highlight breached consumers in topology
+                data.impactedServices.forEach(serviceName => {
+                    if (serviceName.includes("Billing")) markNode("nodeBillingService", "CRITICAL", true);
+                    if (serviceName.includes("Mobile")) markNode("nodeMobileApp", "FAILURE", true);
+                    if (serviceName.includes("Notification")) markNode("nodeNotificationWorker", "WARNING", true);
+                });
+
+            } else {
+                // In-sync state
+                statusbar.style.backgroundColor = "var(--scout-surface-2)";
+                errorCount.innerText = "0";
+                sentryText.innerText = "CodeScout: Contract Invariants Satisfied";
+                radarBadge.className = "status-pill";
+                radarBadge.style = "";
+                radarBadge.innerText = "100% IN-SYNC";
+
+                alertBanner.style.backgroundColor = "var(--scout-surface-2)";
+                alertBanner.style.borderColor = "var(--scout-border)";
+                alertTitle.className = "d-flex align-items-center gap-2 fw-bold small mb-1";
+                alertTitle.style.color = "var(--scout-sand)";
+                alertTitle.innerHTML = `<span class="status-dot"></span> All Contract Invariants Satisfied`;
+                alertDesc.innerHTML = `Candidate schema matches approved baseline v1.0. All downstream consumers (BillingService, MobileApp, NotificationWorker) are in perfect structural harmony.`;
+
+                btnRevert.disabled = true;
+
+                // Close warning dialog if open since state is now harmonious
+                closeWarningDialog();
+
+                problemsList.innerHTML = `
+                    <div class="text-secondary small p-3 font-mono">
+                        <i class="bi bi-check2-circle me-2" style="color: var(--scout-blue);"></i> No problems detected in workspace. Invariants satisfied.
+                    </div>
+                `;
+                document.getElementById('problemsTitleText').innerText = "PROBLEMS (0)";
+            }
+
+            monaco.editor.setModelMarkers(model, "codescout", markers);
+        }
+
+        // =========================================================================
+        // Ctrl+S / Ctrl+Alt+S Intercept & Save System
+        // =========================================================================
+
+        function handleSaveAttempt() {
+            // Save active buffer content
+            if (editorInstance) {
+                virtualFiles[activeFile].code = editorInstance.getValue();
+            }
+
+            // If violations exist on save, check if developer harmonized the consumers
+            if (lastValidationData && lastValidationData.hasViolation) {
+                if (isBillingSynchronized) {
+                    // Developer explicitly synchronized BillingService to match the new DTO!
+                    approveAndPromoteContract(true);
+                    closeWarningDialog();
+                    showSaveToast('success', 'All Modules Synchronized', 'File saved and .codescout/contracts.json updated with approved baseline.');
+                    return;
+                }
+
+                // Invariant violations still exist and consumers are broken: show Top Dialog with Blast Radius & Choices
+                showWarningDialog(lastValidationData);
+                showSaveToast('warning', 'Save Intercepted', 'Contract invariants breached. Choose Revert or Force Accept.');
+            } else {
+                // No violations: Clean save & auto-promote baseline in contracts.json
+                approveAndPromoteContract(true);
+            }
+        }
+
+        function showWarningDialog(data) {
+            const dlg = document.getElementById('contractWarningDialog');
+            if (!dlg) return;
+
+            const primaryViolation = data.violations[0];
+            document.getElementById('dlgRuleTitle').innerText = `${primaryViolation.ruleId}: ${primaryViolation.title}`;
+            document.getElementById('dlgViolationSummary').innerText = primaryViolation.summary;
+            document.getElementById('dlgViolationRemedy').innerText = `Remedy: ${primaryViolation.remedy}`;
+
+            const consumerItems = primaryViolation.impactedConsumers.map(c => {
+                return `&bull; <strong>${c}</strong> &mdash; ${primaryViolation.blastRadiusWarning}`;
+            }).join('<br/>');
+
+            document.getElementById('dlgBlastRadiusList').innerHTML = consumerItems || '&bull; General API Consumers';
+
+            dlg.classList.remove('d-none');
+        }
+
+        function closeWarningDialog() {
+            const dlg = document.getElementById('contractWarningDialog');
+            if (dlg) {
+                dlg.classList.add('d-none');
+            }
+        }
+
+        function handleEscapeKey() {
+            const dlg = document.getElementById('contractWarningDialog');
+            if (dlg && !dlg.classList.contains('d-none')) {
+                revertFromDialog();
+            }
+        }
+
+        function revertFromDialog() {
+            switchOpenFile('OrderDto.cs');
+            editorInstance.setValue(initialOrderCode);
+            virtualFiles['OrderDto.cs'].code = initialOrderCode;
+            closeWarningDialog();
+            showDirtyState(false);
+            showSaveToast('info', 'Reverted to Safe Baseline', 'Restored previous approved contract snapshot.');
+            validateActiveBuffer();
+        }
+
+        async function forceApproveFromDialog() {
+            switchOpenFile('OrderDto.cs');
+            const code = editorInstance.getValue();
+
+            let newVersion = "v2.0";
+            try {
+                const res = await fetch('/api/codescout/approve-contract', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        route: '/api/orders/checkout',
+                        newCodeText: code,
+                        approvedBy: "Developer (Force Accept Ctrl+Alt+S)"
+                    })
+                });
+
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.newVersion) newVersion = data.newVersion;
+                }
+            } catch (err) {
+                console.warn("Backend API unavailable, saving locally:", err);
+            }
+
+            initialOrderCode = code;
+            virtualFiles['OrderDto.cs'].code = code;
+            closeWarningDialog();
+            showDirtyState(false);
+            showSaveToast('warning', 'Force Accepted & Saved', `.codescout/contracts.json updated to version ${newVersion}.`);
+            validateActiveBuffer();
+        }
+
+        function switchToAffectedConsumer() {
+            switchOpenFile('BillingService.cs');
+            showSaveToast('info', 'Opened BillingService.cs', 'Synchronize consumer properties to resolve invariant warning.');
+        }
+
+        // Cross-Module Harmonization: Checks if consumer code is updated to match DTO
+        function checkCrossModuleHarmony() {
+            // ONLY execute when the user is actively typing in BillingService.cs
+            if (activeFile !== 'BillingService.cs') return;
+
+            const orderCode = virtualFiles['OrderDto.cs'].code;
+            const billingCode = virtualFiles['BillingService.cs'].code;
+
+            // If BillingService code has NOT been modified from initial code, it is not synchronized yet
+            if (billingCode.trim() === initialBillingCode.trim()) {
+                isBillingSynchronized = false;
+                markNode("nodeBillingService", "CRITICAL", true);
+                return;
+            }
+
+            // Extract property names and types declared in OrderDto
+            const propRegex = /public\s+([^\s]+)\s+([a-zA-Z0-9_]+)\s*\{\s*get;\s*set;\s*\}/g;
+            const dtoProps = {};
+            let match;
+            while ((match = propRegex.exec(orderCode)) !== null) {
+                dtoProps[match[2]] = match[1];
+            }
+
+            // Check if BillingService is updated to match the changes made to OrderDto
+            let harmonious = false;
+
+            if (dtoProps["Amount"] === "string") {
+                // If Amount was mutated to string, BillingService is harmonious if it handles string or converts it
+                if (billingCode.includes("string charge") || 
+                    billingCode.includes("decimal.Parse") || 
+                    billingCode.includes("Convert.ToDecimal")) {
+                    harmonious = true;
+                }
+            } else if (dtoProps["TotalAmount"]) {
+                // If Amount was renamed to TotalAmount, BillingService is harmonious if it accesses order.TotalAmount
+                if (billingCode.includes("order.TotalAmount")) {
+                    harmonious = true;
+                }
+            } else if (dtoProps["Amount"] === "decimal") {
+                // Normal decimal Amount
+                if (billingCode.includes("order.Amount")) {
+                    harmonious = true;
+                }
+            }
+
+            if (harmonious) {
+                isBillingSynchronized = true;
+                markNode("nodeBillingService", "OK", false);
+                showSaveToast('success', 'BillingService Synchronized', 'Consumer signature aligned! Press Ctrl+S to save changes to baseline.');
+                document.getElementById('statusbarSentryText').innerText = "CodeScout: BillingService Harmonized (Press Ctrl+S to save)";
+
+                // Update dialog text without saving automatically
+                const summaryEl = document.getElementById('dlgViolationSummary');
+                if (summaryEl) {
+                    summaryEl.innerHTML = "<span class='fw-bold' style='color: var(--scout-blue);'><i class='bi bi-check-circle me-1'></i> BillingService.cs is synchronized!</span> All modules in harmony. Press <strong>Ctrl+S</strong> to save.";
+                }
+            } else {
+                isBillingSynchronized = false;
+                markNode("nodeBillingService", "CRITICAL", true);
+            }
+        }
+
+        function showSaveToast(type, title, message) {
+            const toast = document.getElementById('saveToastNotification');
+            const titleEl = document.getElementById('saveToastTitle');
+            const msgEl = document.getElementById('saveToastMessage');
+            const icon = toast.querySelector('i');
+
+            if (!toast) return;
+
+            titleEl.innerText = title;
+            msgEl.innerText = message;
+
+            toast.style.background = 'var(--scout-surface-2)';
+            toast.style.border = '1px solid var(--scout-border-strong)';
+            icon.className = 'bi bi-check2-circle fs-5';
+            icon.style.color = 'var(--scout-blue)';
+
+            toast.classList.remove('d-none');
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => {
+                toast.classList.add('d-none');
+            }, 3800);
+        }
+
+        async function approveAndPromoteContract(isAutoSync = false) {
+            switchOpenFile('OrderDto.cs');
+            const code = editorInstance.getValue();
+
+            let nextVer = "v1.1";
+            try {
+                const res = await fetch('/api/codescout/approve-contract', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        route: '/api/orders/checkout',
+                        newCodeText: code,
+                        approvedBy: isAutoSync ? "Auto-Sync (Harmonious Save)" : "Developer"
+                    })
+                });
+
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.newVersion) nextVer = data.newVersion;
+                }
+            } catch (err) {
+                console.warn("Backend API offline, auto-saving locally:", err);
+            }
+
+            initialOrderCode = code;
+            virtualFiles['OrderDto.cs'].code = code;
+            showDirtyState(false);
+            closeWarningDialog();
+            if (isAutoSync) {
+                showSaveToast('success', 'File Saved', `Contract clean. .codescout/contracts.json auto-synchronized (${nextVer}).`);
+            } else {
+                showSaveToast('success', 'Contract Promoted', `Contract baseline promoted to ${nextVer}.`);
+            }
+            validateActiveBuffer();
+        }
+
+        function markNode(nodeId, badgeText, isBreached) {
+            const node = document.getElementById(nodeId);
+            if (!node) return;
+
+            const badge = node.querySelector('.node-badge');
+            const error = node.querySelector('.node-error');
+
+            if (isBreached) {
+                node.className = "topology-node breached";
+                badge.className = "status-pill active node-badge";
+                badge.innerText = badgeText;
+                if (error) error.classList.remove('d-none');
+            } else {
+                node.className = "topology-node in-sync";
+                badge.className = "status-pill node-badge";
+                badge.innerText = "OK";
+                if (error) error.classList.add('d-none');
+            }
+        }
+
+        function resetTopologyNodes() {
+            markNode("nodeBillingService", "OK", false);
+            markNode("nodeMobileApp", "OK", false);
+            markNode("nodeNotificationWorker", "OK", false);
+        }
+
+        function jumpToLine(line) {
+            editorInstance.revealLineInCenter(line);
+            editorInstance.setPosition({ lineNumber: line, column: 1 });
+            editorInstance.focus();
+        }
+
+        function loadScenario(scenarioKey, btn) {
+            if (btn) {
+                document.querySelectorAll('.segmented-control .segment-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            }
+            isBillingSynchronized = false;
+            switchOpenFile('OrderDto.cs');
+            if (testScenarios[scenarioKey]) {
+                editorInstance.setValue(testScenarios[scenarioKey]);
+                virtualFiles['OrderDto.cs'].code = testScenarios[scenarioKey];
+                setTimeout(() => {
+                    validateActiveBuffer();
+                }, 50);
+            }
+        }
+
+        function revertToInitialBaseline() {
+            switchOpenFile('OrderDto.cs');
+            editorInstance.setValue(initialOrderCode);
+            showDirtyState(false);
+        }
+
+        async function resetToBaseline() {
+            await fetch('/api/codescout/reset', { method: 'POST' });
+            location.reload();
+        }
+
+        function showDirtyState(isDirty) {
+            const tabDot = document.getElementById('tabDirtyDot');
+            const treeDot = document.getElementById('treeDirtyDot');
+            if (isDirty) {
+                tabDot.classList.remove('d-none');
+                treeDot.classList.remove('d-none');
+            } else {
+                tabDot.classList.add('d-none');
+                treeDot.classList.add('d-none');
+            }
+        }
+
+        async function openGitDiffModal() {
+            const modalEl = document.getElementById('gitDiffModal');
+            const modal = new bootstrap.Modal(modalEl);
+            modal.show();
+
+            document.getElementById('gitDiffStat').innerText = "Inspecting Git working tree...";
+            document.getElementById('gitDiffContent').innerHTML = "<div class='text-secondary small'>Running Roslyn semantic diff...</div>";
+
+            try {
+                const res = await fetch('/api/codescout/git-diff');
+                const diff = await res.json();
+
+                document.getElementById('gitDiffStat').innerHTML = `
+                    <span class="text-white">${diff.summary || 'Working tree clean'}</span><br/>
+                    <span class="text-secondary small">Files checked: ${diff.totalFilesChanged} &bull; Safe to merge: <span class="fw-semibold" style="color: var(--scout-blue);">${diff.isSafeToMerge ? 'YES' : 'NO (Breaking Invariants)'}</span></span>
+                `;
+
+                if (diff.contractMutations && diff.contractMutations.length > 0) {
+                    let html = '<div class="small mb-2 fw-semibold" style="color: var(--scout-blue);">Breaking Contract Invariants:</div>';
+                    diff.contractMutations.forEach(m => {
+                        html += `
+                            <div class="p-2 mb-1.5 rounded border" style="background: var(--scout-surface-2); border-color: var(--scout-border);">
+                                <span class="status-pill active font-mono me-1">${m.ruleId}</span>
+                                <span class="text-light fw-semibold">${m.title}:</span>
+                                <span class="text-secondary">${m.summary}</span>
+                                <div class="small mt-1 font-mono" style="color: var(--scout-sand);">${m.blastRadiusWarning}</div>
+                            </div>
+                        `;
+                    });
+                    document.getElementById('gitDiffContent').innerHTML = html;
+                } else {
+                    document.getElementById('gitDiffContent').innerHTML = `
+                        <div class="small p-2" style="color: var(--scout-sand);">
+                            <i class="bi bi-check2-circle me-1" style="color: var(--scout-blue);"></i> No breaking contract invariant mutations detected in Git working tree.
+                        </div>
+                    `;
+                }
+            } catch (err) {
+                document.getElementById('gitDiffContent').innerHTML = `<div class="small" style="color: var(--scout-sand);">Error running git diff: ${err}</div>`;
+            }
+        }
+
+        async function triggerPreCommitCheck() {
+            try {
+                const res = await fetch('/api/codescout/verify-staged', { method: 'POST' });
+                const result = await res.json();
+                alert(result.outputMessage);
+            } catch (err) {
+                alert("Pre-commit check error: " + err);
+            }
+        }
+    </script>
+
+</body>
+</html>
