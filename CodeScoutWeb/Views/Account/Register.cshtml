@@ -1,0 +1,92 @@
+@model CodeScoutWeb.Models.RegisterViewModel
+@{
+    ViewData["Title"] = "Create Account — CodeScout Sentinel Hub";
+    ViewBag.ActivePage = "Register";
+}
+
+<div class="container py-5 my-lg-4">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-6">
+            
+            <!-- Breadcrumb / Header Badge -->
+            <div class="text-center mb-4">
+                <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-3" style="background: var(--scout-surface-2); border: 1px solid var(--scout-border); font-size: 0.78rem;">
+                    <span class="status-dot"></span>
+                    <span class="font-mono text-light fw-semibold">Dapper User Registration</span>
+                    <span class="text-secondary">&bull;</span>
+                    <span class="text-secondary font-mono">Parameterized SQL INSERT</span>
+                </div>
+                <h2 class="text-white fw-bold mb-2">Create Developer Account</h2>
+                <p class="text-secondary small">Register your profile to manage team microservices and API contract governance.</p>
+            </div>
+
+            <!-- Card Container -->
+            <div class="scout-card p-4 p-md-5 rounded-3 shadow-lg" style="background: var(--scout-surface-1); border: 1px solid var(--scout-border);">
+                
+                @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
+                {
+                    <div class="alert alert-danger py-2 px-3 mb-4 rounded-2 small" role="alert" style="background: rgba(220, 38, 38, 0.15); border: 1px solid rgba(220, 38, 38, 0.4); color: #fca5a5;">
+                        <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                        @Html.ValidationSummary(true, "", new { @class = "mb-0 list-unstyled" })
+                    </div>
+                }
+
+                <form asp-action="Register" method="post" novalidate>
+                    @Html.AntiForgeryToken()
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="FullName" class="form-label font-mono text-secondary small text-uppercase">Full Name</label>
+                            <input asp-for="FullName" class="form-control bg-dark text-light border-secondary font-mono" style="border-color: var(--scout-border) !important;" placeholder="e.g. Arslan Ahmad" autofocus />
+                            <span asp-validation-for="FullName" class="text-danger small mt-1 d-block"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Role" class="form-label font-mono text-secondary small text-uppercase">Role / Title</label>
+                            <select asp-for="Role" class="form-select bg-dark text-light border-secondary font-mono" style="border-color: var(--scout-border) !important;">
+                                <option value="Software Engineer">Software Engineer</option>
+                                <option value="Lead Architect">Lead Architect</option>
+                                <option value="Tech Lead">Tech Lead</option>
+                                <option value="DevOps Specialist">DevOps Specialist</option>
+                            </select>
+                            <span asp-validation-for="Role" class="text-danger small mt-1 d-block"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label font-mono text-secondary small text-uppercase">Email Address</label>
+                        <input asp-for="Email" class="form-control bg-dark text-light border-secondary font-mono" style="border-color: var(--scout-border) !important;" placeholder="developer@company.com" />
+                        <span asp-validation-for="Email" class="text-danger small mt-1 d-block"></span>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label asp-for="Password" class="form-label font-mono text-secondary small text-uppercase">Password</label>
+                            <input asp-for="Password" class="form-control bg-dark text-light border-secondary font-mono" style="border-color: var(--scout-border) !important;" placeholder="Min. 6 chars" />
+                            <span asp-validation-for="Password" class="text-danger small mt-1 d-block"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="ConfirmPassword" class="form-label font-mono text-secondary small text-uppercase">Confirm Password</label>
+                            <input asp-for="ConfirmPassword" class="form-control bg-dark text-light border-secondary font-mono" style="border-color: var(--scout-border) !important;" placeholder="Repeat password" />
+                            <span asp-validation-for="ConfirmPassword" class="text-danger small mt-1 d-block"></span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold d-flex align-items-center justify-content-center gap-2" style="background: var(--scout-primary); border-color: var(--scout-primary);">
+                        <i class="bi bi-person-check-fill"></i>
+                        <span>Register Account & Launch Dashboard</span>
+                    </button>
+                </form>
+
+                <div class="text-center mt-4 pt-3 border-top" style="border-color: var(--scout-border) !important;">
+                    <span class="text-secondary small">Already have an account?</span>
+                    <a href="/Account/Login" class="text-primary small fw-semibold text-decoration-none ms-1">Sign In instead &rarr;</a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,14 @@
+@{
+    ViewData["Title"] = "Access Restricted";
+}
+
+<div class="container py-5 text-center my-5">
+    <div class="scout-card p-5 mx-auto rounded-3 shadow-lg" style="max-width: 500px; background: var(--scout-surface-1); border: 1px solid var(--scout-border);">
+        <i class="bi bi-shield-lock-fill text-warning fs-1 mb-3"></i>
+        <h3 class="text-white fw-bold">Authentication Required</h3>
+        <p class="text-secondary small mb-4">You need an active developer session to access the Sentinel Dashboard.</p>
+        <a href="/Account/Login" class="btn btn-primary px-4 py-2" style="background: var(--scout-primary); border-color: var(--scout-primary);">
+            <i class="bi bi-box-arrow-in-right me-2"></i>Sign In Now
+        </a>
+    </div>
+</div>

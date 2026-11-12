@@ -38,3 +38,9 @@ $RECYCLE.BIN/
 ## Node / VS Code Extension
 node_modules/
 *.vsix
+
+## Database Files (SQLite / LocalDB)
+*.db
+*.db-shm
+*.db-wal
+*.sqlite

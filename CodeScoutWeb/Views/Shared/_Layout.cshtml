@@ -64,6 +64,14 @@
                             Extensions
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link-scout @(ViewBag.ActivePage == "Dashboard" ? "active" : "")" href="/Dashboard">
+                            <span class="d-inline-flex align-items-center gap-1">
+                                <i class="bi bi-speedometer2"></i>
+                                <span>Dashboard</span>
+                            </span>
+                        </a>
+                    </li>
                 </ul>
 
                 <div class="d-flex align-items-center gap-2 ms-auto">
@@ -81,12 +89,38 @@
                             }
                         </span>
                     }
+
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <div class="dropdown">
+                            <button class="btn btn-scout-subtle dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-person-circle text-primary"></i>
+                                <span class="font-mono text-light small">@User.Identity.Name</span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end shadow-lg" style="background: var(--scout-surface-2); border: 1px solid var(--scout-border);">
+                                <li><h6 class="dropdown-header text-secondary font-mono small">SENTINEL CLOUD</h6></li>
+                                <li><a class="dropdown-item small" href="/Dashboard"><i class="bi bi-speedometer2 me-2"></i>Dashboard (CRUD)</a></li>
+                                <li><a class="dropdown-item small" href="/Dashboard/Create"><i class="bi bi-plus-circle me-2"></i>Register Service</a></li>
+                                <li><hr class="dropdown-divider border-secondary opacity-25"></li>
+                                <li>
+                                    <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="dropdown-item small text-danger"><i class="bi bi-box-arrow-right me-2"></i>Sign Out</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    }
                     else
                     {
-                        <span class="status-pill neutral d-none d-xl-inline-flex" title="Operating in 100% offline local-first mode">
-                            <span class="status-dot"></span>
-                            <span>local-first</span>
-                        </span>
+                        <a href="/Account/Login" class="btn-scout-subtle" title="Sign In to Developer Portal">
+                            <i class="bi bi-box-arrow-in-right"></i>
+                            <span class="d-none d-sm-inline">Sign In</span>
+                        </a>
+                        <a href="/Account/Register" class="btn-scout-subtle text-primary border-primary d-none d-sm-inline-flex" style="background: rgba(47, 107, 255, 0.1);" title="Create Developer Account">
+                            <i class="bi bi-person-plus"></i>
+                            <span>Register</span>
+                        </a>
                     }
                     <a href="https://github.com/arslanahmad429/CodeScout" target="_blank" class="btn-scout-subtle" title="View Source on GitHub">
                         <i class="bi bi-github"></i>

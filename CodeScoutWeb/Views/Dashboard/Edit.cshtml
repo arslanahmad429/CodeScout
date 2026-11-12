@@ -1,0 +1,102 @@
+@model CodeScoutWeb.Models.MonitoredService
+@{
+    ViewData["Title"] = $"Edit {Model.ServiceName} — Sentinel Dashboard";
+    ViewBag.ActivePage = "Dashboard";
+}
+
+<div class="container py-4 my-2">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            
+            <!-- Breadcrumb Navigation -->
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb font-mono small">
+                    <li class="breadcrumb-item"><a href="/Dashboard" class="text-secondary text-decoration-none">Dashboard</a></li>
+                    <li class="breadcrumb-item active text-white" aria-current="page">Edit #@Model.Id (@Model.ServiceName)</li>
+                </ol>
+            </nav>
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="text-white fw-bold mb-1">Edit Microservice Specification</h2>
+                    <p class="text-secondary small mb-0">Updates record #@Model.Id directly in SQLite via Dapper parameterized SQL.</p>
+                </div>
+                <a href="/Dashboard" class="btn btn-sm btn-outline-secondary text-light">
+                    <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+                </a>
+            </div>
+
+            <!-- Form Card -->
+            <div class="scout-card p-4 p-md-5 rounded-3 shadow-sm" style="background: var(--scout-surface-1); border: 1px solid var(--scout-border);">
+                
+                <form asp-action="Edit" method="post" novalidate>
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Id" />
+                    <input type="hidden" asp-for="UserId" />
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="ServiceName" class="form-label font-mono text-secondary small text-uppercase">Service Identifier</label>
+                            <input asp-for="ServiceName" class="form-control bg-dark text-light border-secondary font-mono" style="border-color: var(--scout-border) !important;" autofocus />
+                            <span asp-validation-for="ServiceName" class="text-danger small mt-1 d-block"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="BaseRoute" class="form-label font-mono text-secondary small text-uppercase">Base API Route</label>
+                            <input asp-for="BaseRoute" class="form-control bg-dark text-light border-secondary font-mono" style="border-color: var(--scout-border) !important;" />
+                            <span asp-validation-for="BaseRoute" class="text-danger small mt-1 d-block"></span>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="TechStack" class="form-label font-mono text-secondary small text-uppercase">Architecture / Tech Stack</label>
+                            <select asp-for="TechStack" class="form-select bg-dark text-light border-secondary font-mono" style="border-color: var(--scout-border) !important;">
+                                <option value=".NET 10 WebAPI">.NET 10 WebAPI</option>
+                                <option value=".NET 10 Microservice">.NET 10 Microservice</option>
+                                <option value="ASP.NET Core / gRPC">ASP.NET Core / gRPC</option>
+                                <option value="Node.js Express / TS">Node.js Express / TS</option>
+                                <option value="Go Fiber / Gin">Go Fiber / Gin</option>
+                            </select>
+                            <span asp-validation-for="TechStack" class="text-danger small mt-1 d-block"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Status" class="form-label font-mono text-secondary small text-uppercase">Invariant Health Status</label>
+                            <select asp-for="Status" class="form-select bg-dark text-light border-secondary font-mono" style="border-color: var(--scout-border) !important;">
+                                <option value="Healthy">Healthy (Baseline in sync)</option>
+                                <option value="Drifting">Drifting (Rule CS-ERR-006 detected)</option>
+                                <option value="Review Required">Review Required</option>
+                            </select>
+                            <span asp-validation-for="Status" class="text-danger small mt-1 d-block"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Description" class="form-label font-mono text-secondary small text-uppercase">Service Purpose / Invariant Scope</label>
+                        <textarea asp-for="Description" rows="3" class="form-control bg-dark text-light border-secondary font-mono" style="border-color: var(--scout-border) !important;"></textarea>
+                        <span asp-validation-for="Description" class="text-danger small mt-1 d-block"></span>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center pt-3 border-top" style="border-color: var(--scout-border) !important;">
+                        <span class="text-secondary font-mono small">
+                            <i class="bi bi-clock-history me-1"></i>Last Updated: @Model.UpdatedAt.ToString("g")
+                        </span>
+                        <div class="d-flex gap-2">
+                            <a href="/Dashboard" class="btn btn-outline-secondary px-3">Cancel</a>
+                            <button type="submit" class="btn btn-primary px-4 fw-semibold d-inline-flex align-items-center gap-2" style="background: var(--scout-primary); border-color: var(--scout-primary);">
+                                <i class="bi bi-check2-circle"></i>
+                                <span>Save Changes via Dapper UPDATE</span>
+                            </button>
+                        </div>
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

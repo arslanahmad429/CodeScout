@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "projectName": "Web",
-  "lastSyncTimestamp": "2026-11-10T18:53:21.6012992Z",
+  "lastSyncTimestamp": "2026-11-12T13:53:30.6108863Z",
   "endpoints": {
     "/api/student": {
       "route": "/api/student",
