@@ -1,0 +1,18 @@
+{
+  "version": 2,
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/api/codescout/validate-draft", "destination": "/api/validate-draft" },
+    { "source": "/api/codescout/reset", "destination": "/api/reset" },
+    { "source": "/api/codescout/approve-contract", "destination": "/api/approve-contract" },
+    { "source": "/api/codescout/git-diff", "destination": "/api/git-diff" },
+    { "source": "/api/codescout/git-status", "destination": "/api/git-status" },
+    { "source": "/api/codescout/verify-staged", "destination": "/api/verify-staged" },
+    { "source": "/api/codescout/audit", "destination": "/api/audit" },
+    { "source": "/api/codescout/:path*", "destination": "/api/:path*" },
+    { "source": "/Home/Playground", "destination": "/playground" },
+    { "source": "/Home/Audit", "destination": "/audit" },
+    { "source": "/Home/Extensions", "destination": "/extensions" },
+    { "source": "/Home/Index", "destination": "/" }
+  ]
+}

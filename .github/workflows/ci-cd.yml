@@ -132,7 +132,7 @@ jobs:
 
       - name: Deploy to Vercel Production
         if: env.HAS_VERCEL == 'true'
-        working-directory: ./deploy-vercel
+        working-directory: ./deploy-vercel-course
         run: vercel deploy --prod --yes --token=${{ secrets.VERCEL_TOKEN }}
         env:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
