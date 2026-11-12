@@ -137,7 +137,7 @@ jobs:
       - name: Deploy to Vercel Production
         if: env.HAS_VERCEL == 'true'
         working-directory: ./deploy-vercel
-        run: vercel deploy --prod --yes --token=${{ secrets.VERCEL_TOKEN }} --scope=${{ secrets.VERCEL_ORG_ID || 'team_DDZNVfMdZxXUwwfpnVqX4lAt' }}
+        run: vercel deploy --prod --yes --token=${{ secrets.VERCEL_TOKEN }}
         env:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
