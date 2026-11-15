@@ -23,13 +23,8 @@
             <!-- Card Container -->
             <div class="scout-card p-4 p-md-5 rounded-3 shadow-lg" style="background: var(--scout-surface-1); border: 1px solid var(--scout-border);">
                 
-                @if (TempData["SuccessMessage"] != null)
-                {
-                    <div class="alert alert-success d-flex align-items-center gap-2 py-2 px-3 mb-4 rounded-2 small" role="alert" style="background: rgba(22, 163, 74, 0.15); border: 1px solid rgba(22, 163, 74, 0.4); color: #86efac;">
-                        <i class="bi bi-check-circle-fill"></i>
-                        <span>@TempData["SuccessMessage"]</span>
-                    </div>
-                }
+                <!-- Reusable Partial View: Feedback Alerts -->
+                <partial name="_AlertMessages" />
 
                 @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
                 {

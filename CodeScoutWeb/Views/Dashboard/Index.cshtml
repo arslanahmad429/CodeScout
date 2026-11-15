@@ -30,27 +30,8 @@
         </div>
     </div>
 
-    <!-- Feedback Alerts -->
-    @if (TempData["SuccessMessage"] != null)
-    {
-        <div class="alert alert-success d-flex align-items-center justify-content-between py-2 px-3 mb-4 rounded-2 small" role="alert" style="background: rgba(22, 163, 74, 0.15); border: 1px solid rgba(22, 163, 74, 0.4); color: #86efac;">
-            <div class="d-flex align-items-center gap-2">
-                <i class="bi bi-check-circle-fill fs-5"></i>
-                <span>@TempData["SuccessMessage"]</span>
-            </div>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    }
-    @if (TempData["ErrorMessage"] != null)
-    {
-        <div class="alert alert-danger d-flex align-items-center justify-content-between py-2 px-3 mb-4 rounded-2 small" role="alert" style="background: rgba(220, 38, 38, 0.15); border: 1px solid rgba(220, 38, 38, 0.4); color: #fca5a5;">
-            <div class="d-flex align-items-center gap-2">
-                <i class="bi bi-exclamation-triangle-fill fs-5"></i>
-                <span>@TempData["ErrorMessage"]</span>
-            </div>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    }
+    <!-- Reusable Partial View: Feedback Alerts (TempData Success / Error) -->
+    <partial name="_AlertMessages" />
 
     <!-- High-Impact KPI Metrics Cards -->
     <div class="row g-3 mb-4">
@@ -131,72 +112,8 @@
                     {
                         @foreach (var svc in Model.Services)
                         {
-                            <tr>
-                                <td class="ps-3 text-secondary">#@svc.Id</td>
-                                <td>
-                                    <div class="fw-semibold text-white">@svc.ServiceName</div>
-                                    @if (!string.IsNullOrWhiteSpace(svc.Description))
-                                    {
-                                        <div class="text-secondary text-truncate" style="max-width: 260px; font-size: 0.75rem;">@svc.Description</div>
-                                    }
-                                </td>
-                                <td>
-                                    <code class="px-2 py-1 rounded small" style="background: var(--scout-surface-2); color: #93c5fd; border: 1px solid var(--scout-border);">
-                                        @svc.BaseRoute
-                                    </code>
-                                </td>
-                                <td>
-                                    <span class="badge bg-dark border text-light" style="border-color: var(--scout-border) !important;">
-                                        @svc.TechStack
-                                    </span>
-                                </td>
-                                <td>
-                                    @if (svc.Status == "Healthy")
-                                    {
-                                        <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle px-2 py-1">
-                                            <i class="bi bi-check2 me-1"></i>Healthy
-                                        </span>
-                                    }
-                                    else if (svc.Status == "Drifting")
-                                    {
-                                        <span class="badge rounded-pill bg-warning-subtle text-warning border border-warning-subtle px-2 py-1">
-                                            <i class="bi bi-exclamation-circle me-1"></i>Drifting
-                                        </span>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle px-2 py-1">
-                                            <i class="bi bi-shield-slash me-1"></i>Review Req.
-                                        </span>
-                                    }
-                                </td>
-                                <td class="text-secondary" style="font-size: 0.8rem;">
-                                    @svc.UpdatedAt.ToString("MMM dd, yyyy HH:mm")
-                                </td>
-                                <td class="text-end pe-3">
-                                    <div class="d-inline-flex gap-1">
-                                        <!-- Edit Action (Update) -->
-                                        <a href="/Dashboard/Edit/@svc.Id" class="btn btn-sm btn-outline-secondary text-light px-2 py-1" title="Edit Microservice (Update via Dapper)">
-                                            <i class="bi bi-pencil"></i>
-                                            <span class="d-none d-md-inline ms-1">Edit</span>
-                                        </a>
-
-                                        <!-- Audit in Studio Action -->
-                                        <a href="/Home/Playground" class="btn btn-sm btn-outline-primary px-2 py-1" title="Launch Roslyn Audit">
-                                            <i class="bi bi-cpu"></i>
-                                            <span class="d-none d-md-inline ms-1">Audit</span>
-                                        </a>
-
-                                        <!-- Delete Action with Confirmation (Delete) -->
-                                        <form asp-action="Delete" asp-route-id="@svc.Id" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to delete \'@svc.ServiceName\'? This will execute a Dapper DELETE query.');">
-                                            @Html.AntiForgeryToken()
-                                            <button type="submit" class="btn btn-sm btn-outline-danger px-2 py-1" title="Delete Microservice (Delete via Dapper)">
-                                                <i class="bi bi-trash"></i>
-                                            </button>
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
+                            <!-- Modular Partial View: Render Service Table Row -->
+                            <partial name="_ServiceRow" model="svc" />
                         }
                     }
                 </tbody>

@@ -1,0 +1,118 @@
+@* Reusable Partial View: Main Navigation Bar *@
+@using System.Security.Claims
+
+<!-- Electric Blue Top Announcement Bar (Volta Design) -->
+<div class="scout-topbar">
+    <span>⚡ CodeScout Pre-Commit Sentinel &mdash; Real-time in-memory Roslyn AST invariant protection</span>
+    <a href="/Home/Playground">Launch Interactive Studio &rarr;</a>
+</div>
+
+<!-- Main Navigation Bar (Clean, Dense, Icon-Sober) -->
+<nav class="navbar navbar-expand-lg navbar-scout sticky-top">
+    <div class="container-fluid px-3 px-lg-4">
+        <!-- Brand -->
+        <a class="brand-badge" href="/Home/Index">
+            <span class="brand-glyph">CS</span>
+            <span>CodeScout</span>
+            <span class="status-pill ms-2 d-none d-sm-inline-flex">
+                <span class="status-dot"></span>
+                <span>Roslyn AST</span>
+            </span>
+        </a>
+        
+        <button class="navbar-toggler border-0 p-1 text-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#scoutNav" aria-label="Toggle navigation">
+            <i class="bi bi-list fs-5"></i>
+        </button>
+        
+        <div class="collapse navbar-collapse" id="scoutNav">
+            <ul class="navbar-nav me-auto align-items-center gap-1 ms-lg-4 my-2 my-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link-scout @(ViewBag.ActivePage == "Index" ? "active" : "")" href="/Home/Index">
+                        Overview
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link-scout @(ViewBag.ActivePage == "Playground" ? "active" : "")" href="/Home/Playground">
+                        Studio
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link-scout @(ViewBag.ActivePage == "Audit" ? "active" : "")" href="/Home/Audit">
+                        Blast Radius
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link-scout @(ViewBag.ActivePage == "Extensions" ? "active" : "")" href="/Home/Extensions">
+                        Extensions
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link-scout @(ViewBag.ActivePage == "Dashboard" ? "active" : "")" href="/Dashboard">
+                        <span class="d-inline-flex align-items-center gap-1">
+                            <i class="bi bi-speedometer2"></i>
+                            <span>Dashboard</span>
+                        </span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="d-flex align-items-center gap-2 ms-auto">
+                @{
+                    var gitStatus = ViewBag.GitStatus as CodeScout.Core.Models.GitRemoteStatus;
+                }
+                @if (gitStatus != null && gitStatus.IsGitRepository)
+                {
+                    <span class="status-pill neutral d-none d-xl-inline-flex" title="@gitStatus.DriftNotice">
+                        <span class="status-dot"></span>
+                        <span>git: @gitStatus.CurrentBranch</span>
+                        @if (gitStatus.HasRemoteDrift)
+                        {
+                            <span>&bull; @gitStatus.BehindCount behind</span>
+                        }
+                    </span>
+                }
+
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <div class="dropdown">
+                        <button class="btn btn-scout-subtle dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-person-circle text-primary"></i>
+                            <span class="font-mono text-light small">@User.Identity.Name</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end shadow-lg" style="background: var(--scout-surface-2); border: 1px solid var(--scout-border);">
+                            <li><h6 class="dropdown-header text-secondary font-mono small">SENTINEL CLOUD</h6></li>
+                            <li><a class="dropdown-item small" href="/Dashboard"><i class="bi bi-speedometer2 me-2"></i>Dashboard (CRUD)</a></li>
+                            <li><a class="dropdown-item small" href="/Dashboard/Create"><i class="bi bi-plus-circle me-2"></i>Register Service</a></li>
+                            <li><hr class="dropdown-divider border-secondary opacity-25"></li>
+                            <li>
+                                <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="dropdown-item small text-danger"><i class="bi bi-box-arrow-right me-2"></i>Sign Out</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                }
+                else
+                {
+                    <a href="/Account/Login" class="btn-scout-subtle" title="Sign In to Developer Portal">
+                        <i class="bi bi-box-arrow-in-right"></i>
+                        <span class="d-none d-sm-inline">Sign In</span>
+                    </a>
+                    <a href="/Account/Register" class="btn-scout-subtle text-primary border-primary d-none d-sm-inline-flex" style="background: rgba(47, 107, 255, 0.1);" title="Create Developer Account">
+                        <i class="bi bi-person-plus"></i>
+                        <span>Register</span>
+                    </a>
+                }
+                <a href="https://github.com/arslanahmad429/CodeScout" target="_blank" class="btn-scout-subtle" title="View Source on GitHub">
+                    <i class="bi bi-github"></i>
+                    <span class="d-none d-sm-inline">GitHub</span>
+                </a>
+                <a href="/Home/Playground" class="btn-scout-solid">
+                    <span>Launch Studio</span>
+                    <kbd class="scout-kbd ms-1 d-none d-sm-inline">P</kbd>
+                </a>
+            </div>
+        </div>
+    </div>
+</nav>

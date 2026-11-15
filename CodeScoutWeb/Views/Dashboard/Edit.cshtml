@@ -29,6 +29,8 @@
             <!-- Form Card -->
             <div class="scout-card p-4 p-md-5 rounded-3 shadow-sm" style="background: var(--scout-surface-1); border: 1px solid var(--scout-border);">
                 
+                <partial name="_AlertMessages" />
+
                 <form asp-action="Edit" method="post" novalidate>
                     @Html.AntiForgeryToken()
                     <input type="hidden" asp-for="Id" />

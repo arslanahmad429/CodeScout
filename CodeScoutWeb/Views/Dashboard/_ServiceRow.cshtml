@@ -1,0 +1,69 @@
+@* Reusable Partial View: Monitored Microservice Table Row (CRUD Component) *@
+@model CodeScoutWeb.Models.MonitoredService
+
+<tr>
+    <td class="ps-3 text-secondary font-mono">#@Model.Id</td>
+    <td>
+        <div class="fw-semibold text-white">@Model.ServiceName</div>
+        @if (!string.IsNullOrWhiteSpace(Model.Description))
+        {
+            <div class="text-secondary text-truncate" style="max-width: 260px; font-size: 0.75rem;">@Model.Description</div>
+        }
+    </td>
+    <td>
+        <code class="px-2 py-1 rounded small font-mono" style="background: var(--scout-surface-2); color: #93c5fd; border: 1px solid var(--scout-border);">
+            @Model.BaseRoute
+        </code>
+    </td>
+    <td>
+        <span class="badge bg-dark border text-light font-mono" style="border-color: var(--scout-border) !important;">
+            @Model.TechStack
+        </span>
+    </td>
+    <td>
+        @if (Model.Status == "Healthy")
+        {
+            <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle px-2 py-1 font-mono">
+                <i class="bi bi-check2 me-1"></i>Healthy
+            </span>
+        }
+        else if (Model.Status == "Drifting")
+        {
+            <span class="badge rounded-pill bg-warning-subtle text-warning border border-warning-subtle px-2 py-1 font-mono">
+                <i class="bi bi-exclamation-circle me-1"></i>Drifting
+            </span>
+        }
+        else
+        {
+            <span class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle px-2 py-1 font-mono">
+                <i class="bi bi-shield-slash me-1"></i>Review Req.
+            </span>
+        }
+    </td>
+    <td class="text-secondary font-mono" style="font-size: 0.8rem;">
+        @Model.UpdatedAt.ToString("MMM dd, yyyy HH:mm")
+    </td>
+    <td class="text-end pe-3">
+        <div class="d-inline-flex gap-1">
+            <!-- Edit Action (Update via Dapper) -->
+            <a href="/Dashboard/Edit/@Model.Id" class="btn btn-sm btn-outline-secondary text-light px-2 py-1" title="Edit Microservice (Update via Dapper)">
+                <i class="bi bi-pencil"></i>
+                <span class="d-none d-md-inline ms-1">Edit</span>
+            </a>
+
+            <!-- Audit in Studio Action -->
+            <a href="/Home/Playground" class="btn btn-sm btn-outline-primary px-2 py-1" title="Launch Roslyn Audit">
+                <i class="bi bi-cpu"></i>
+                <span class="d-none d-md-inline ms-1">Audit</span>
+            </a>
+
+            <!-- Delete Action with Confirmation (Delete via Dapper) -->
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to delete \'@Model.ServiceName\'? This will execute a Dapper DELETE query.');">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-sm btn-outline-danger px-2 py-1" title="Delete Microservice (Delete via Dapper)">
+                    <i class="bi bi-trash"></i>
+                </button>
+            </form>
+        </div>
+    </td>
+</tr>
