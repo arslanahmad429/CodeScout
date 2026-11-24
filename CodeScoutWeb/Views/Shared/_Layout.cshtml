@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>CodeScout &mdash; Pre-Commit In-Memory API Contract Sentinel</title>
+    <title>@(ViewData["Title"] ?? "CodeScout — Pre-Commit In-Memory API Contract Sentinel")</title>
     
     <!-- Editorial & Developer Typography: Plus Jakarta Sans + Instrument Serif + JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,11 +16,17 @@
     
     <!-- Human-Grade CSS Design System -->
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
+    <!-- Layout Section #1: Page-Specific Styles (Submission 3 Requirement #4) -->
+    @await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
 
     <!-- Modular Partial View: Top Announcement & Navigation Bar -->
     <partial name="_Navbar" />
+
+    <!-- Layout Section #2: Optional Page Header / Contextual Breadcrumb Bar (Submission 3 Requirement #4) -->
+    @await RenderSectionAsync("PageHeader", required: false)
 
     <!-- Main View Surface -->
     <main class="flex-grow-1">
@@ -36,7 +42,7 @@
     <!-- Global Developer Hotkeys -->
     <script>
         document.addEventListener('keydown', function (e) {
-            if (['INPUT', 'TEXTAREA'].includes(e.target.tagName) || e.target.closest('.monaco-editor')) {
+            if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName) || e.target.closest('.monaco-editor')) {
                 return;
             }
             if (e.key === 'p' || e.key === 'P') {
@@ -51,6 +57,7 @@
         });
     </script>
 
+    <!-- Layout Section #3: Page-Specific Scripts & AJAX Handlers (Submission 3 Requirement #4) -->
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

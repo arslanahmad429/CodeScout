@@ -1,17 +1,17 @@
-@* Reusable Partial View: Main Navigation Bar *@
+@* Reusable Partial View: Main Navigation Bar with Tag Helpers & Custom Identity Claims *@
 @using System.Security.Claims
 
 <!-- Electric Blue Top Announcement Bar (Volta Design) -->
 <div class="scout-topbar">
     <span>⚡ CodeScout Pre-Commit Sentinel &mdash; Real-time in-memory Roslyn AST invariant protection</span>
-    <a href="/Home/Playground">Launch Interactive Studio &rarr;</a>
+    <a asp-controller="Home" asp-action="Playground">Launch Interactive Studio &rarr;</a>
 </div>
 
 <!-- Main Navigation Bar (Clean, Dense, Icon-Sober) -->
 <nav class="navbar navbar-expand-lg navbar-scout sticky-top">
     <div class="container-fluid px-3 px-lg-4">
         <!-- Brand -->
-        <a class="brand-badge" href="/Home/Index">
+        <a class="brand-badge" asp-controller="Home" asp-action="Index">
             <span class="brand-glyph">CS</span>
             <span>CodeScout</span>
             <span class="status-pill ms-2 d-none d-sm-inline-flex">
@@ -27,27 +27,27 @@
         <div class="collapse navbar-collapse" id="scoutNav">
             <ul class="navbar-nav me-auto align-items-center gap-1 ms-lg-4 my-2 my-lg-0">
                 <li class="nav-item">
-                    <a class="nav-link-scout @(ViewBag.ActivePage == "Index" ? "active" : "")" href="/Home/Index">
+                    <a class="nav-link-scout @(ViewBag.ActivePage == "Index" ? "active" : "")" asp-controller="Home" asp-action="Index">
                         Overview
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link-scout @(ViewBag.ActivePage == "Playground" ? "active" : "")" href="/Home/Playground">
+                    <a class="nav-link-scout @(ViewBag.ActivePage == "Playground" ? "active" : "")" asp-controller="Home" asp-action="Playground">
                         Studio
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link-scout @(ViewBag.ActivePage == "Audit" ? "active" : "")" href="/Home/Audit">
+                    <a class="nav-link-scout @(ViewBag.ActivePage == "Audit" ? "active" : "")" asp-controller="Home" asp-action="Audit">
                         Blast Radius
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link-scout @(ViewBag.ActivePage == "Extensions" ? "active" : "")" href="/Home/Extensions">
+                    <a class="nav-link-scout @(ViewBag.ActivePage == "Extensions" ? "active" : "")" asp-controller="Home" asp-action="Extensions">
                         Extensions
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link-scout @(ViewBag.ActivePage == "Dashboard" ? "active" : "")" href="/Dashboard">
+                    <a class="nav-link-scout @(ViewBag.ActivePage == "Dashboard" ? "active" : "")" asp-controller="Dashboard" asp-action="Index">
                         <span class="d-inline-flex align-items-center gap-1">
                             <i class="bi bi-speedometer2"></i>
                             <span>Dashboard</span>
@@ -59,6 +59,8 @@
             <div class="d-flex align-items-center gap-2 ms-auto">
                 @{
                     var gitStatus = ViewBag.GitStatus as CodeScout.Core.Models.GitRemoteStatus;
+                    var orgClaim = User.FindFirstValue("OrganizationName") ?? "PUCIT Enterprise Lab";
+                    var ghClaim = User.FindFirstValue("GitHubUsername") ?? "developer";
                 }
                 @if (gitStatus != null && gitStatus.IsGitRepository)
                 {
@@ -78,11 +80,16 @@
                         <button class="btn btn-scout-subtle dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                             <i class="bi bi-person-circle text-primary"></i>
                             <span class="font-mono text-light small">@User.Identity.Name</span>
+                            <span class="badge bg-dark border text-secondary font-mono d-none d-lg-inline" style="border-color: var(--scout-border) !important;">@@@ghClaim</span>
                         </button>
-                        <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end shadow-lg" style="background: var(--scout-surface-2); border: 1px solid var(--scout-border);">
-                            <li><h6 class="dropdown-header text-secondary font-mono small">SENTINEL CLOUD</h6></li>
-                            <li><a class="dropdown-item small" href="/Dashboard"><i class="bi bi-speedometer2 me-2"></i>Dashboard (CRUD)</a></li>
-                            <li><a class="dropdown-item small" href="/Dashboard/Create"><i class="bi bi-plus-circle me-2"></i>Register Service</a></li>
+                        <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end shadow-lg" style="background: var(--scout-surface-2); border: 1px solid var(--scout-border); min-width: 240px;">
+                            <li>
+                                <h6 class="dropdown-header text-secondary font-mono small">
+                                    SENTINEL IDENTITY &bull; @orgClaim
+                                </h6>
+                            </li>
+                            <li><a class="dropdown-item small" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-speedometer2 me-2"></i>Dashboard (5 Repos + AJAX)</a></li>
+                            <li><a class="dropdown-item small" asp-controller="Dashboard" asp-action="Create"><i class="bi bi-plus-circle me-2"></i>Register Microservice</a></li>
                             <li><hr class="dropdown-divider border-secondary opacity-25"></li>
                             <li>
                                 <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
@@ -95,11 +102,11 @@
                 }
                 else
                 {
-                    <a href="/Account/Login" class="btn-scout-subtle" title="Sign In to Developer Portal">
+                    <a asp-controller="Account" asp-action="Login" class="btn-scout-subtle" title="Sign In to Developer Portal">
                         <i class="bi bi-box-arrow-in-right"></i>
                         <span class="d-none d-sm-inline">Sign In</span>
                     </a>
-                    <a href="/Account/Register" class="btn-scout-subtle text-primary border-primary d-none d-sm-inline-flex" style="background: rgba(47, 107, 255, 0.1);" title="Create Developer Account">
+                    <a asp-controller="Account" asp-action="Register" class="btn-scout-subtle text-primary border-primary d-none d-sm-inline-flex" style="background: rgba(47, 107, 255, 0.1);" title="Create Customized Developer Account">
                         <i class="bi bi-person-plus"></i>
                         <span>Register</span>
                     </a>
@@ -108,7 +115,7 @@
                     <i class="bi bi-github"></i>
                     <span class="d-none d-sm-inline">GitHub</span>
                 </a>
-                <a href="/Home/Playground" class="btn-scout-solid">
+                <a asp-controller="Home" asp-action="Playground" class="btn-scout-solid">
                     <span>Launch Studio</span>
                     <kbd class="scout-kbd ms-1 d-none d-sm-inline">P</kbd>
                 </a>

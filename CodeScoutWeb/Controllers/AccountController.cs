@@ -43,31 +43,12 @@ public class AccountController : Controller
         var user = await _userRepository.GetByEmailAsync(model.Email);
         if (user == null || !DatabaseInitializer.VerifyPassword(model.Password, user.PasswordHash))
         {
-            ModelState.AddModelError(string.Empty, "Invalid email or password. (Hint for demo: arslan@codescout.io / Admin123!)");
+            ModelState.AddModelError(string.Empty, "Invalid email or password. (Demo account: arslan@codescout.io / Admin123!)");
             return View(model);
         }
 
-        var claims = new List<Claim>
-        {
-            new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-            new Claim(ClaimTypes.Name, user.FullName),
-            new Claim(ClaimTypes.Email, user.Email),
-            new Claim(ClaimTypes.Role, user.Role)
-        };
-
-        var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-        var authProperties = new AuthenticationProperties
-        {
-            IsPersistent = model.RememberMe,
-            ExpiresUtc = DateTimeOffset.UtcNow.AddHours(8)
-        };
-
-        await HttpContext.SignInAsync(
-            CookieAuthenticationDefaults.AuthenticationScheme,
-            new ClaimsPrincipal(claimsIdentity),
-            authProperties);
-
-        _logger.LogInformation("User {Email} logged in successfully.", user.Email);
+        await SignInUserWithCustomClaimsAsync(user, model.RememberMe);
+        _logger.LogInformation("User {Email} logged in with customized Identity claims.", user.Email);
 
         if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
         {
@@ -108,7 +89,11 @@ public class AccountController : Controller
         {
             FullName = model.FullName.Trim(),
             Email = model.Email.Trim().ToLowerInvariant(),
-            Role = string.IsNullOrWhiteSpace(model.Role) ? "Developer" : model.Role.Trim(),
+            Role = string.IsNullOrWhiteSpace(model.Role) ? "Software Engineer" : model.Role.Trim(),
+            OrganizationName = model.OrganizationName.Trim(),
+            GitHubUsername = model.GitHubUsername.Trim().TrimStart('@'),
+            PrimaryTechStack = model.PrimaryTechStack.Trim(),
+            NotificationChannel = model.NotificationChannel.Trim(),
             PasswordHash = DatabaseInitializer.HashPassword(model.Password),
             CreatedAt = DateTime.UtcNow
         };
@@ -116,23 +101,34 @@ public class AccountController : Controller
         var newUserId = await _userRepository.CreateAsync(user);
         user.Id = newUserId;
 
-        // Auto sign-in after registration
-        var claims = new List<Claim>
-        {
-            new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-            new Claim(ClaimTypes.Name, user.FullName),
-            new Claim(ClaimTypes.Email, user.Email),
-            new Claim(ClaimTypes.Role, user.Role)
-        };
+        await SignInUserWithCustomClaimsAsync(user, isPersistent: true);
 
-        var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-        await HttpContext.SignInAsync(
-            CookieAuthenticationDefaults.AuthenticationScheme,
-            new ClaimsPrincipal(claimsIdentity));
-
-        _logger.LogInformation("New user {Email} registered successfully via Dapper.", user.Email);
-        TempData["SuccessMessage"] = $"Welcome to CodeScout Cloud, {user.FullName}! Your developer account is ready.";
+        _logger.LogInformation("New developer {Email} registered with customized Identity profile (Org: {Org}, GitHub: {GitHub}).",
+            user.Email, user.OrganizationName, user.GitHubUsername);
+        TempData["SuccessMessage"] = $"Welcome to CodeScout Sentinel, {user.FullName} (@{user.GitHubUsername} • {user.OrganizationName})!";
         return RedirectToAction("Index", "Dashboard");
+    }
+
+    /// <summary>
+    /// AJAX Endpoint: Real-time Email Availability Check for Customized Sign-Up Form (Submission 3 Requirement #3)
+    /// </summary>
+    [HttpGet]
+    public async Task<IActionResult> CheckEmailAjax(string? email)
+    {
+        if (string.IsNullOrWhiteSpace(email) || !email.Contains('@'))
+        {
+            return Json(new { valid = false, available = false, message = "Enter a valid work or university email address." });
+        }
+
+        bool exists = await _userRepository.EmailExistsAsync(email);
+        return Json(new
+        {
+            valid = true,
+            available = !exists,
+            message = exists
+                ? "This email is already registered in CodeScout Identity."
+                : "Email is available for developer onboarding."
+        });
     }
 
     [HttpPost]
@@ -148,5 +144,33 @@ public class AccountController : Controller
     public IActionResult AccessDenied()
     {
         return View();
+    }
+
+    private async Task SignInUserWithCustomClaimsAsync(User user, bool isPersistent)
+    {
+        var claims = new List<Claim>
+        {
+            new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+            new Claim(ClaimTypes.Name, user.FullName),
+            new Claim(ClaimTypes.Email, user.Email),
+            new Claim(ClaimTypes.Role, user.Role),
+            // Customized Domain Identity Claims (Submission 3 Requirement #1)
+            new Claim("OrganizationName", user.OrganizationName),
+            new Claim("GitHubUsername", user.GitHubUsername),
+            new Claim("PrimaryTechStack", user.PrimaryTechStack),
+            new Claim("NotificationChannel", user.NotificationChannel)
+        };
+
+        var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+        var authProperties = new AuthenticationProperties
+        {
+            IsPersistent = isPersistent,
+            ExpiresUtc = DateTimeOffset.UtcNow.AddHours(8)
+        };
+
+        await HttpContext.SignInAsync(
+            CookieAuthenticationDefaults.AuthenticationScheme,
+            new ClaimsPrincipal(claimsIdentity),
+            authProperties);
     }
 }

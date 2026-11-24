@@ -1,50 +1,57 @@
 @model CodeScoutWeb.Models.MonitoredService
 @{
-    ViewData["Title"] = $"Edit {Model.ServiceName} — Sentinel Dashboard";
+    ViewData["Title"] = "Edit Microservice — Sentinel Dashboard";
     ViewBag.ActivePage = "Dashboard";
+}
+
+@section PageHeader {
+    <div class="border-bottom py-2 px-3 px-lg-4" style="background: rgba(37, 99, 235, 0.06); border-color: var(--scout-border) !important;">
+        <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2 small font-mono">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index" class="text-secondary text-decoration-none">Dashboard</a></li>
+                    <li class="breadcrumb-item active text-white" aria-current="page">Edit #@Model.Id (@Model.ServiceName)</li>
+                </ol>
+            </nav>
+            <span class="badge bg-dark border text-secondary" style="border-color: var(--scout-border) !important;">
+                GenericRepository&lt;MonitoredService&gt;.UpdateAsync()
+            </span>
+        </div>
+    </div>
 }
 
 <div class="container py-4 my-2">
     <div class="row justify-content-center">
         <div class="col-lg-8">
-            
-            <!-- Breadcrumb Navigation -->
-            <nav aria-label="breadcrumb" class="mb-3">
-                <ol class="breadcrumb font-mono small">
-                    <li class="breadcrumb-item"><a href="/Dashboard" class="text-secondary text-decoration-none">Dashboard</a></li>
-                    <li class="breadcrumb-item active text-white" aria-current="page">Edit #@Model.Id (@Model.ServiceName)</li>
-                </ol>
-            </nav>
 
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <div>
-                    <h2 class="text-white fw-bold mb-1">Edit Microservice Specification</h2>
-                    <p class="text-secondary small mb-0">Updates record #@Model.Id directly in SQLite via Dapper parameterized SQL.</p>
+                    <h1 class="text-white fw-bold mb-1 h2" id="edit-service-heading">Update Monitored Microservice</h1>
+                    <p class="text-secondary small mb-0">Executes a parameterized Dapper UPDATE query via GenericRepository for record #@Model.Id.</p>
                 </div>
-                <a href="/Dashboard" class="btn btn-sm btn-outline-secondary text-light">
+                <a asp-controller="Dashboard" asp-action="Index" class="btn btn-sm btn-outline-secondary text-light">
                     <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
                 </a>
             </div>
 
-            <!-- Form Card -->
             <div class="scout-card p-4 p-md-5 rounded-3 shadow-sm" style="background: var(--scout-surface-1); border: 1px solid var(--scout-border);">
                 
                 <partial name="_AlertMessages" />
 
-                <form asp-action="Edit" method="post" novalidate>
+                <form asp-controller="Dashboard" asp-action="Edit" method="post" aria-labelledby="edit-service-heading">
                     @Html.AntiForgeryToken()
                     <input type="hidden" asp-for="Id" />
                     <input type="hidden" asp-for="UserId" />
 
                     <div class="row g-3 mb-3">
                         <div class="col-md-6">
-                            <label asp-for="ServiceName" class="form-label font-mono text-secondary small text-uppercase">Service Identifier</label>
-                            <input asp-for="ServiceName" class="form-control bg-dark text-light border-secondary font-mono" style="border-color: var(--scout-border) !important;" autofocus />
+                            <label asp-for="ServiceName" class="form-label font-mono text-secondary small text-uppercase">Service Identifier <span aria-hidden="true" class="text-danger">*</span></label>
+                            <input asp-for="ServiceName" class="form-control bg-dark text-light border-secondary font-mono" style="border-color: var(--scout-border) !important;" autocorrect="off" autocapitalize="none" spellcheck="false" required autofocus />
                             <span asp-validation-for="ServiceName" class="text-danger small mt-1 d-block"></span>
                         </div>
                         <div class="col-md-6">
-                            <label asp-for="BaseRoute" class="form-label font-mono text-secondary small text-uppercase">Base API Route</label>
-                            <input asp-for="BaseRoute" class="form-control bg-dark text-light border-secondary font-mono" style="border-color: var(--scout-border) !important;" />
+                            <label asp-for="BaseRoute" class="form-label font-mono text-secondary small text-uppercase">Base API Route <span aria-hidden="true" class="text-danger">*</span></label>
+                            <input asp-for="BaseRoute" class="form-control bg-dark text-light border-secondary font-mono" style="border-color: var(--scout-border) !important;" autocorrect="off" autocapitalize="none" spellcheck="false" required />
                             <span asp-validation-for="BaseRoute" class="text-danger small mt-1 d-block"></span>
                         </div>
                     </div>
@@ -57,12 +64,13 @@
                                 <option value=".NET 10 Microservice">.NET 10 Microservice</option>
                                 <option value="ASP.NET Core / gRPC">ASP.NET Core / gRPC</option>
                                 <option value="Node.js Express / TS">Node.js Express / TS</option>
+                                <option value="Python FastAPI">Python FastAPI</option>
                                 <option value="Go Fiber / Gin">Go Fiber / Gin</option>
                             </select>
                             <span asp-validation-for="TechStack" class="text-danger small mt-1 d-block"></span>
                         </div>
                         <div class="col-md-6">
-                            <label asp-for="Status" class="form-label font-mono text-secondary small text-uppercase">Invariant Health Status</label>
+                            <label asp-for="Status" class="form-label font-mono text-secondary small text-uppercase">Current Invariant Status</label>
                             <select asp-for="Status" class="form-select bg-dark text-light border-secondary font-mono" style="border-color: var(--scout-border) !important;">
                                 <option value="Healthy">Healthy (Baseline in sync)</option>
                                 <option value="Drifting">Drifting (Rule CS-ERR-006 detected)</option>
@@ -78,17 +86,12 @@
                         <span asp-validation-for="Description" class="text-danger small mt-1 d-block"></span>
                     </div>
 
-                    <div class="d-flex justify-content-between align-items-center pt-3 border-top" style="border-color: var(--scout-border) !important;">
-                        <span class="text-secondary font-mono small">
-                            <i class="bi bi-clock-history me-1"></i>Last Updated: @Model.UpdatedAt.ToString("g")
-                        </span>
-                        <div class="d-flex gap-2">
-                            <a href="/Dashboard" class="btn btn-outline-secondary px-3">Cancel</a>
-                            <button type="submit" class="btn btn-primary px-4 fw-semibold d-inline-flex align-items-center gap-2" style="background: var(--scout-primary); border-color: var(--scout-primary);">
-                                <i class="bi bi-check2-circle"></i>
-                                <span>Save Changes via Dapper UPDATE</span>
-                            </button>
-                        </div>
+                    <div class="d-flex justify-content-end gap-2 pt-3 border-top" style="border-color: var(--scout-border) !important;">
+                        <a asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-secondary px-3">Cancel</a>
+                        <button type="submit" class="btn btn-primary px-4 fw-semibold d-inline-flex align-items-center gap-2" style="background: var(--scout-primary); border-color: var(--scout-primary);">
+                            <i class="bi bi-check2-circle"></i>
+                            <span>Update via GenericRepository</span>
+                        </button>
                     </div>
 
                 </form>

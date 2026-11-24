@@ -1,95 +1,238 @@
 @model CodeScoutWeb.Models.RegisterViewModel
 @{
-    ViewData["Title"] = "Create Account — CodeScout Sentinel Hub";
+    ViewData["Title"] = "Customized Developer Sign Up — CodeScout Sentinel Identity";
     ViewBag.ActivePage = "Register";
 }
 
-<div class="container py-5 my-lg-4">
+@section Styles {
+    <style>
+        .identity-badge-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 0.5rem;
+        }
+        .form-control:focus-visible, .form-select:focus-visible {
+            outline: 2px solid #2563eb;
+            outline-offset: 1px;
+        }
+    </style>
+}
+
+@section PageHeader {
+    <div class="border-bottom py-2 px-3 px-lg-4" style="background: rgba(37, 99, 235, 0.06); border-color: var(--scout-border) !important;">
+        <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2 small font-mono">
+            <div class="d-flex align-items-center gap-2 text-light">
+                <i class="bi bi-person-badge text-primary"></i>
+                <span>Identity Customization</span>
+                <span class="text-secondary">/</span>
+                <span class="text-secondary">Sentinel Developer &amp; Pre-Commit Profile Onboarding</span>
+            </div>
+            <span class="badge bg-dark border text-secondary" style="border-color: var(--scout-border) !important;">
+                Dapper GenericRepository&lt;User&gt; + AJAX Validation
+            </span>
+        </div>
+    </div>
+}
+
+<div class="container py-4 my-lg-3">
     <div class="row justify-content-center">
-        <div class="col-md-7 col-lg-6">
+        <div class="col-md-10 col-lg-8">
             
-            <!-- Breadcrumb / Header Badge -->
             <div class="text-center mb-4">
                 <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-3" style="background: var(--scout-surface-2); border: 1px solid var(--scout-border); font-size: 0.78rem;">
                     <span class="status-dot"></span>
-                    <span class="font-mono text-light fw-semibold">Dapper User Registration</span>
+                    <span class="font-mono text-light fw-semibold">Customized Identity Sign-Up</span>
                     <span class="text-secondary">&bull;</span>
-                    <span class="text-secondary font-mono">Parameterized SQL INSERT</span>
+                    <span class="text-secondary font-mono">Roslyn AST &amp; Git Hook Profile</span>
                 </div>
-                <h2 class="text-white fw-bold mb-2">Create Developer Account</h2>
-                <p class="text-secondary small">Register your profile to manage team microservices and API contract governance.</p>
+                <h1 class="text-white fw-bold mb-2 h2" id="signup-heading">Create Developer Sentinel Account</h1>
+                <p class="text-secondary small mb-0">Configure your identity, microservice organization, GitHub pre-commit handle, and contract drift alert preferences.</p>
             </div>
 
-            <!-- Card Container -->
             <div class="scout-card p-4 p-md-5 rounded-3 shadow-lg" style="background: var(--scout-surface-1); border: 1px solid var(--scout-border);">
                 
-                <!-- Reusable Partial View: Feedback Alerts -->
                 <partial name="_AlertMessages" />
 
                 @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
                 {
                     <div class="alert alert-danger py-2 px-3 mb-4 rounded-2 small" role="alert" style="background: rgba(220, 38, 38, 0.15); border: 1px solid rgba(220, 38, 38, 0.4); color: #fca5a5;">
                         <i class="bi bi-exclamation-triangle-fill me-1"></i>
-                        @Html.ValidationSummary(true, "", new { @class = "mb-0 list-unstyled" })
+                        <div asp-validation-summary="ModelOnly" class="mb-0 list-unstyled d-inline"></div>
                     </div>
                 }
 
-                <form asp-action="Register" method="post" novalidate>
+                <form asp-controller="Account" asp-action="Register" method="post" aria-labelledby="signup-heading" id="registerForm">
                     @Html.AntiForgeryToken()
 
-                    <div class="row g-3 mb-3">
-                        <div class="col-md-6">
-                            <label asp-for="FullName" class="form-label font-mono text-secondary small text-uppercase">Full Name</label>
-                            <input asp-for="FullName" class="form-control bg-dark text-light border-secondary font-mono" style="border-color: var(--scout-border) !important;" placeholder="e.g. Arslan Ahmad" autofocus />
-                            <span asp-validation-for="FullName" class="text-danger small mt-1 d-block"></span>
-                        </div>
-                        <div class="col-md-6">
-                            <label asp-for="Role" class="form-label font-mono text-secondary small text-uppercase">Role / Title</label>
-                            <select asp-for="Role" class="form-select bg-dark text-light border-secondary font-mono" style="border-color: var(--scout-border) !important;">
-                                <option value="Software Engineer">Software Engineer</option>
-                                <option value="Lead Architect">Lead Architect</option>
-                                <option value="Tech Lead">Tech Lead</option>
-                                <option value="DevOps Specialist">DevOps Specialist</option>
-                            </select>
-                            <span asp-validation-for="Role" class="text-danger small mt-1 d-block"></span>
-                        </div>
-                    </div>
+                    <!-- Group 1: Core Developer Identity -->
+                    <fieldset class="mb-4 pb-3 border-bottom" style="border-color: var(--scout-border) !important;">
+                        <legend class="h6 text-primary font-mono text-uppercase small fw-bold mb-3">
+                            <i class="bi bi-person-vcard me-1"></i> 1. Core Identity &amp; Credentials
+                        </legend>
 
-                    <div class="mb-3">
-                        <label asp-for="Email" class="form-label font-mono text-secondary small text-uppercase">Email Address</label>
-                        <input asp-for="Email" class="form-control bg-dark text-light border-secondary font-mono" style="border-color: var(--scout-border) !important;" placeholder="developer@company.com" />
-                        <span asp-validation-for="Email" class="text-danger small mt-1 d-block"></span>
-                    </div>
-
-                    <div class="row g-3 mb-4">
-                        <div class="col-md-6">
-                            <label asp-for="Password" class="form-label font-mono text-secondary small text-uppercase">Password</label>
-                            <input asp-for="Password" class="form-control bg-dark text-light border-secondary font-mono" style="border-color: var(--scout-border) !important;" placeholder="Min. 6 chars" />
-                            <span asp-validation-for="Password" class="text-danger small mt-1 d-block"></span>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="FullName" class="form-label font-mono text-secondary small text-uppercase">Full Name <span aria-hidden="true" class="text-danger">*</span></label>
+                                <input asp-for="FullName" class="form-control bg-dark text-light border-secondary font-mono" style="border-color: var(--scout-border) !important;" autocomplete="name" enterkeyhint="next" required placeholder="e.g. Arslan Ahmad" autofocus />
+                                <span asp-validation-for="FullName" class="text-danger small mt-1 d-block"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="Email" class="form-label font-mono text-secondary small text-uppercase">Work / University Email <span aria-hidden="true" class="text-danger">*</span></label>
+                                <input asp-for="Email" type="email" id="registerEmailInput" class="form-control bg-dark text-light border-secondary font-mono" style="border-color: var(--scout-border) !important;" autocomplete="username" spellcheck="false" enterkeyhint="next" aria-describedby="emailAjaxStatus" required placeholder="developer@codescout.io" />
+                                <span asp-validation-for="Email" class="text-danger small mt-1 d-block"></span>
+                                <div id="emailAjaxStatus" role="status" aria-live="polite" class="small font-mono mt-1"></div>
+                            </div>
                         </div>
-                        <div class="col-md-6">
-                            <label asp-for="ConfirmPassword" class="form-label font-mono text-secondary small text-uppercase">Confirm Password</label>
-                            <input asp-for="ConfirmPassword" class="form-control bg-dark text-light border-secondary font-mono" style="border-color: var(--scout-border) !important;" placeholder="Repeat password" />
-                            <span asp-validation-for="ConfirmPassword" class="text-danger small mt-1 d-block"></span>
-                        </div>
-                    </div>
 
-                    <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold d-flex align-items-center justify-content-center gap-2" style="background: var(--scout-primary); border-color: var(--scout-primary);">
-                        <i class="bi bi-person-check-fill"></i>
-                        <span>Register Account & Launch Dashboard</span>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <label asp-for="Password" class="form-label font-mono text-secondary small text-uppercase">Password <span aria-hidden="true" class="text-danger">*</span></label>
+                                    <button type="button" id="toggleRegPassword" class="btn btn-link btn-sm p-0 text-secondary font-mono text-decoration-none small" aria-pressed="false" aria-label="Show password">
+                                        <i class="bi bi-eye me-1"></i><span>Show</span>
+                                    </button>
+                                </div>
+                                <input asp-for="Password" type="password" id="regPasswordInput" class="form-control bg-dark text-light border-secondary font-mono" style="border-color: var(--scout-border) !important;" autocomplete="new-password" minlength="6" enterkeyhint="next" aria-describedby="password-constraints" required placeholder="Minimum 6 characters" />
+                                <div id="password-constraints" class="text-secondary" style="font-size: 0.75rem;">At least 6 characters. Salted SHA-256 hash stored via Dapper.</div>
+                                <span asp-validation-for="Password" class="text-danger small mt-1 d-block"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="ConfirmPassword" class="form-label font-mono text-secondary small text-uppercase">Confirm Password <span aria-hidden="true" class="text-danger">*</span></label>
+                                <input asp-for="ConfirmPassword" type="password" id="regConfirmInput" class="form-control bg-dark text-light border-secondary font-mono" style="border-color: var(--scout-border) !important;" autocomplete="new-password" minlength="6" enterkeyhint="next" required placeholder="Re-enter password" />
+                                <span asp-validation-for="ConfirmPassword" class="text-danger small mt-1 d-block"></span>
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <!-- Group 2: Customized CodeScout Domain Requirements (Submission 3 Requirement #1) -->
+                    <fieldset class="mb-4">
+                        <legend class="h6 text-primary font-mono text-uppercase small fw-bold mb-3">
+                            <i class="bi bi-sliders me-1"></i> 2. CodeScout Architectural &amp; Pre-Commit Profile (Custom Sign-Up)
+                        </legend>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="OrganizationName" class="form-label font-mono text-secondary small text-uppercase">Organization / Microservice Team <span aria-hidden="true" class="text-danger">*</span></label>
+                                <input asp-for="OrganizationName" class="form-control bg-dark text-light border-secondary font-mono" style="border-color: var(--scout-border) !important;" autocomplete="organization" enterkeyhint="next" required placeholder="e.g. FinTech Core Engineering" />
+                                <span asp-validation-for="OrganizationName" class="text-danger small mt-1 d-block"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="GitHubUsername" class="form-label font-mono text-secondary small text-uppercase">GitHub Username (Pre-Commit Hook ID) <span aria-hidden="true" class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-dark border-secondary text-secondary font-mono" style="border-color: var(--scout-border) !important;">@@</span>
+                                    <input asp-for="GitHubUsername" class="form-control bg-dark text-light border-secondary font-mono" style="border-color: var(--scout-border) !important;" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next" required placeholder="arslanahmad429" />
+                                </div>
+                                <span asp-validation-for="GitHubUsername" class="text-danger small mt-1 d-block"></span>
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label asp-for="Role" class="form-label font-mono text-secondary small text-uppercase">Engineering Role</label>
+                                <select asp-for="Role" class="form-select bg-dark text-light border-secondary font-mono" style="border-color: var(--scout-border) !important;">
+                                    <option value="Software Engineer">Software Engineer</option>
+                                    <option value="Lead Architect">Lead Architect</option>
+                                    <option value="AI Agent Supervisor">AI Agent Supervisor</option>
+                                    <option value="DevOps / SRE">DevOps / SRE</option>
+                                </select>
+                                <span asp-validation-for="Role" class="text-danger small mt-1 d-block"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="PrimaryTechStack" class="form-label font-mono text-secondary small text-uppercase">Primary Service Stack</label>
+                                <select asp-for="PrimaryTechStack" class="form-select bg-dark text-light border-secondary font-mono" style="border-color: var(--scout-border) !important;">
+                                    <option value=".NET 10 / C# (Roslyn AST)">.NET 10 / C# (Roslyn AST)</option>
+                                    <option value="ASP.NET Core / gRPC">ASP.NET Core / gRPC</option>
+                                    <option value="Node.js / TypeScript (OpenAPI)">Node.js / TypeScript (OpenAPI)</option>
+                                    <option value="Python / FastAPI (JSON Schema)">Python / FastAPI (JSON Schema)</option>
+                                    <option value="Go / Gin Microservices">Go / Gin Microservices</option>
+                                </select>
+                                <span asp-validation-for="PrimaryTechStack" class="text-danger small mt-1 d-block"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="NotificationChannel" class="form-label font-mono text-secondary small text-uppercase">Drift Alert Channel</label>
+                                <select asp-for="NotificationChannel" class="form-select bg-dark text-light border-secondary font-mono" style="border-color: var(--scout-border) !important;">
+                                    <option value="VS Code IDE + Git Pre-Commit Hook">VS Code + Git Pre-Commit</option>
+                                    <option value="CI/CD Pipeline Circuit Breaker">CI/CD Pipeline Breaker</option>
+                                    <option value="AI Agent Prompt Error Manifest">AI Agent JSON Manifest</option>
+                                    <option value="Email + Webhook Telemetry">Email + Webhook Telemetry</option>
+                                </select>
+                                <span asp-validation-for="NotificationChannel" class="text-danger small mt-1 d-block"></span>
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <button type="submit" id="registerSubmitBtn" class="btn btn-primary w-100 py-2 fw-semibold d-flex align-items-center justify-content-center gap-2" style="background: var(--scout-primary); border-color: var(--scout-primary);">
+                        <i class="bi bi-person-plus-fill"></i>
+                        <span>Create Customized Developer Account</span>
                     </button>
                 </form>
 
-                <div class="text-center mt-4 pt-3 border-top" style="border-color: var(--scout-border) !important;">
-                    <span class="text-secondary small">Already have an account?</span>
-                    <a href="/Account/Login" class="text-primary small fw-semibold text-decoration-none ms-1">Sign In instead &rarr;</a>
-                </div>
+                <hr class="my-4 border-secondary opacity-25">
 
+                <div class="text-center">
+                    <span class="text-secondary small">Already have a CodeScout developer account?</span>
+                    <a asp-controller="Account" asp-action="Login" class="text-primary text-decoration-none fw-semibold small ms-1">Sign In Here &rarr;</a>
+                </div>
             </div>
+
         </div>
     </div>
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            // 1. Accessible Show/Hide Password Toggle
+            const toggleBtn = document.getElementById('toggleRegPassword');
+            const pwdInput = document.getElementById('regPasswordInput');
+            const confirmInput = document.getElementById('regConfirmInput');
+
+            if (toggleBtn && pwdInput) {
+                toggleBtn.addEventListener('click', function () {
+                    const isPressed = toggleBtn.getAttribute('aria-pressed') === 'true';
+                    const nextType = isPressed ? 'password' : 'text';
+                    pwdInput.type = nextType;
+                    if (confirmInput) confirmInput.type = nextType;
+                    toggleBtn.setAttribute('aria-pressed', String(!isPressed));
+                    toggleBtn.innerHTML = !isPressed
+                        ? '<i class="bi bi-eye-slash me-1"></i><span>Hide</span>'
+                        : '<i class="bi bi-eye me-1"></i><span>Show</span>';
+                });
+            }
+
+            // 2. AJAX Real-Time Email Availability Check on Blur (Submission 3 Requirement #3)
+            const emailInput = document.getElementById('registerEmailInput');
+            const statusBox = document.getElementById('emailAjaxStatus');
+
+            if (emailInput && statusBox) {
+                emailInput.addEventListener('input', function () {
+                    statusBox.textContent = '';
+                    emailInput.removeAttribute('aria-invalid');
+                });
+
+                emailInput.addEventListener('blur', async function () {
+                    const email = emailInput.value.trim();
+                    if (!email || !email.includes('@@')) return;
+
+                    statusBox.innerHTML = '<span class="text-secondary"><i class="bi bi-arrow-repeat me-1"></i>Checking availability via AJAX...</span>';
+                    try {
+                        const response = await fetch(`/Account/CheckEmailAjax?email=${encodeURIComponent(email)}`, {
+                            headers: { 'Accept': 'application/json' }
+                        });
+                        const data = await response.json();
+                        if (data.available) {
+                            statusBox.innerHTML = `<span class="text-success"><i class="bi bi-check-circle-fill me-1"></i>${data.message}</span>`;
+                            emailInput.removeAttribute('aria-invalid');
+                        } else {
+                            statusBox.innerHTML = `<span class="text-warning"><i class="bi bi-exclamation-circle-fill me-1"></i>${data.message}</span>`;
+                            emailInput.setAttribute('aria-invalid', 'true');
+                        }
+                    } catch (err) {
+                        statusBox.textContent = '';
+                    }
+                });
+            }
+        })();
+    </script>
 }

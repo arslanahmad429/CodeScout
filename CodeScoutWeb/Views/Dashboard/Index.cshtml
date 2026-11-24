@@ -1,17 +1,48 @@
 @model CodeScoutWeb.Models.DashboardViewModel
 @{
-    ViewData["Title"] = "Sentinel Command Center — Developer Dashboard";
+    ViewData["Title"] = "Sentinel Command Center — Multi-Repository & AJAX Dashboard";
     ViewBag.ActivePage = "Dashboard";
+}
+
+@section Styles {
+    <style>
+        .ajax-toast-banner {
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+        .rule-switch-input {
+            cursor: pointer;
+            width: 2.5rem !important;
+            height: 1.25rem !important;
+        }
+    </style>
+}
+
+@section PageHeader {
+    <div class="border-bottom py-2 px-3 px-lg-4" style="background: rgba(37, 99, 235, 0.07); border-color: var(--scout-border) !important;">
+        <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2 small font-mono">
+            <div class="d-flex flex-wrap align-items-center gap-2 text-light">
+                <span class="badge bg-primary text-white">Submission 3 Ready</span>
+                <span><i class="bi bi-building me-1 text-primary"></i>@Model.CurrentUser.OrganizationName</span>
+                <span class="text-secondary">&bull;</span>
+                <span><i class="bi bi-github me-1 text-light"></i>@@@Model.CurrentUser.GitHubUsername</span>
+                <span class="text-secondary">&bull;</span>
+                <span class="text-secondary">Stack: @Model.CurrentUser.PrimaryTechStack</span>
+            </div>
+            <div class="text-secondary">
+                <span>5 Dapper Repositories + GenericRepo&lt;T&gt; + AJAX + TagHelpers</span>
+            </div>
+        </div>
+    </div>
 }
 
 <div class="container py-4 my-2">
     
-    <!-- Top Welcome Banner & Architecture Eyebrow -->
+    <!-- Top Welcome Banner & Customized Identity Profile Card -->
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 pb-3 mb-4 border-bottom" style="border-color: var(--scout-border) !important;">
         <div>
             <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-2" style="background: var(--scout-surface-2); border: 1px solid var(--scout-border); font-size: 0.78rem;">
                 <span class="status-dot"></span>
-                <span class="font-mono text-light fw-semibold">Dapper ORM + SQLite</span>
+                <span class="font-mono text-light fw-semibold">GenericRepository&lt;T&gt; + 5 Domain Repos</span>
                 <span class="text-secondary">&bull;</span>
                 <span class="text-secondary font-mono">Role: @Model.CurrentUser.Role</span>
             </div>
@@ -19,70 +50,116 @@
                 Sentinel Command Center
             </h1>
             <p class="text-secondary mb-0 small">
-                Logged in as <strong class="text-light">@Model.CurrentUser.FullName</strong> (@Model.CurrentUser.Email). Managing microservice invariant baselines.
+                Authenticated as <strong class="text-light">@Model.CurrentUser.FullName</strong> (@Model.CurrentUser.Email) &bull;
+                Alert Channel: <code class="text-info">@Model.CurrentUser.NotificationChannel</code>
             </p>
         </div>
         <div class="d-flex align-items-center gap-2">
-            <a href="/Dashboard/Create" class="btn btn-primary d-inline-flex align-items-center gap-2 px-3 py-2 fw-semibold" style="background: var(--scout-primary); border-color: var(--scout-primary);">
+            <a asp-controller="Dashboard" asp-action="Create" class="btn btn-primary d-inline-flex align-items-center gap-2 px-3 py-2 fw-semibold" style="background: var(--scout-primary); border-color: var(--scout-primary);">
                 <i class="bi bi-plus-lg"></i>
                 <span>Register Microservice</span>
             </a>
         </div>
     </div>
 
-    <!-- Reusable Partial View: Feedback Alerts (TempData Success / Error) -->
+    <!-- Reusable Partial View: Server-Side Feedback Alerts -->
     <partial name="_AlertMessages" />
 
-    <!-- High-Impact KPI Metrics Cards -->
+    <!-- Accessible Live AJAX Telemetry Status Banner (role="status" + aria-live="polite") -->
+    <div id="ajaxLiveStatusBanner" role="status" aria-live="polite" class="mb-3"></div>
+
+    <!-- High-Impact KPI Metrics Cards across all 5 Repositories -->
     <div class="row g-3 mb-4">
-        <div class="col-6 col-lg-3">
+        <div class="col-6 col-md-4 col-lg-2">
             <div class="p-3 rounded-3 h-100" style="background: var(--scout-surface-1); border: 1px solid var(--scout-border);">
-                <div class="text-secondary font-mono small text-uppercase mb-1">Total Services</div>
+                <div class="text-secondary font-mono small text-uppercase mb-1">Microservices</div>
                 <div class="d-flex align-items-baseline gap-2">
-                    <span class="fs-2 fw-bold text-white font-mono">@Model.TotalServices</span>
-                    <span class="text-secondary small">tracked</span>
+                    <span id="kpi-total-services" class="fs-3 fw-bold text-white font-mono">@Model.TotalServices</span>
+                    <span class="text-secondary small">repo #2</span>
                 </div>
             </div>
         </div>
-        <div class="col-6 col-lg-3">
+        <div class="col-6 col-md-4 col-lg-2">
             <div class="p-3 rounded-3 h-100" style="background: var(--scout-surface-1); border: 1px solid var(--scout-border);">
-                <div class="text-secondary font-mono small text-uppercase mb-1">Contract Health</div>
+                <div class="text-secondary font-mono small text-uppercase mb-1">Healthy</div>
                 <div class="d-flex align-items-baseline gap-2">
-                    <span class="fs-2 fw-bold font-mono text-success">@Model.HealthyCount</span>
-                    <span class="text-secondary small">healthy</span>
+                    <span id="kpi-healthy-count" class="fs-3 fw-bold font-mono text-success">@Model.HealthyCount</span>
+                    <span class="text-secondary small">in-sync</span>
                 </div>
             </div>
         </div>
-        <div class="col-6 col-lg-3">
+        <div class="col-6 col-md-4 col-lg-2">
             <div class="p-3 rounded-3 h-100" style="background: var(--scout-surface-1); border: 1px solid var(--scout-border);">
-                <div class="text-secondary font-mono small text-uppercase mb-1">Drift Violations</div>
+                <div class="text-secondary font-mono small text-uppercase mb-1">Drifting</div>
                 <div class="d-flex align-items-baseline gap-2">
-                    <span class="fs-2 fw-bold font-mono text-warning">@Model.DriftingCount</span>
-                    <span class="text-secondary small">flagged CS-ERR</span>
+                    <span id="kpi-drifting-count" class="fs-3 fw-bold font-mono text-warning">@Model.DriftingCount</span>
+                    <span class="text-secondary small">flagged</span>
                 </div>
             </div>
         </div>
-        <div class="col-6 col-lg-3">
+        <div class="col-6 col-md-4 col-lg-2">
             <div class="p-3 rounded-3 h-100" style="background: var(--scout-surface-1); border: 1px solid var(--scout-border);">
-                <div class="text-secondary font-mono small text-uppercase mb-1">ORM Engine</div>
+                <div class="text-secondary font-mono small text-uppercase mb-1">Active Rules</div>
                 <div class="d-flex align-items-baseline gap-2">
-                    <span class="fs-5 fw-bold font-mono text-primary">Dapper v2.1</span>
-                    <span class="text-secondary small">fast mapping</span>
+                    <span id="kpi-active-rules" class="fs-3 fw-bold font-mono text-primary">@Model.ActiveRulesCount</span>
+                    <span class="text-secondary small">repo #3</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+            <div class="p-3 rounded-3 h-100" style="background: var(--scout-surface-1); border: 1px solid var(--scout-border);">
+                <div class="text-secondary font-mono small text-uppercase mb-1">Consumers</div>
+                <div class="d-flex align-items-baseline gap-2">
+                    <span id="kpi-total-consumers" class="fs-3 fw-bold font-mono text-info">@Model.TotalConsumersCount</span>
+                    <span class="text-secondary small">repo #4</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+            <div class="p-3 rounded-3 h-100" style="background: var(--scout-surface-1); border: 1px solid var(--scout-border);">
+                <div class="text-secondary font-mono small text-uppercase mb-1">Audit Logs</div>
+                <div class="d-flex align-items-baseline gap-2">
+                    <span id="kpi-total-incidents" class="fs-3 fw-bold font-mono text-danger">@Model.TotalIncidentsCount</span>
+                    <span class="text-secondary small">repo #5</span>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Core Entity CRUD Table (Monitored Services) -->
+    <!-- ======================================================================= -->
+    <!-- REPOSITORY #2: MONITORED MICROSERVICES REGISTRY + LIVE AJAX SEARCH      -->
+    <!-- ======================================================================= -->
     <div class="rounded-3 shadow-sm overflow-hidden mb-4" style="background: var(--scout-surface-1); border: 1px solid var(--scout-border);">
-        <div class="p-3 border-bottom d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2" style="border-color: var(--scout-border) !important; background: var(--scout-surface-2);">
+        <div class="p-3 border-bottom d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3" style="border-color: var(--scout-border) !important; background: var(--scout-surface-2);">
             <div>
-                <h5 class="text-white fw-bold mb-0">Monitored Microservices Registry</h5>
-                <span class="text-secondary small">Full CRUD lifecycle managed via Dapper parameterized SQL queries</span>
+                <h2 class="text-white fw-bold mb-0 h5">1. Monitored Microservices Registry (ServiceRepository : GenericRepository&lt;MonitoredService&gt;)</h2>
+                <span class="text-secondary small">Full Dapper CRUD + Live AJAX Filtering &amp; Instant AJAX Roslyn Audit</span>
             </div>
-            <span class="badge rounded-pill bg-dark font-mono text-secondary border border-secondary px-3 py-2">
-                @Model.TotalServices Active Records
-            </span>
+
+            <!-- Semantic <search> element for AJAX Live Filtering -->
+            <search aria-label="Filter monitored microservices via AJAX">
+                <form id="ajaxSearchForm" class="d-flex flex-wrap align-items-center gap-2" action="/Dashboard" method="GET">
+                    <div>
+                        <label for="ajaxSearchQuery" class="visually-hidden">Search microservices</label>
+                        <input type="search" id="ajaxSearchQuery" name="query" class="form-control form-control-sm bg-dark text-light border-secondary font-mono" style="border-color: var(--scout-border) !important; min-width: 210px;" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" placeholder="AJAX search name / route..." />
+                    </div>
+                    <div>
+                        <label for="ajaxStatusFilter" class="visually-hidden">Filter by status</label>
+                        <select id="ajaxStatusFilter" name="status" class="form-select form-select-sm bg-dark text-light border-secondary font-mono" style="border-color: var(--scout-border) !important;">
+                            <option value="All">All Statuses</option>
+                            <option value="Healthy">Healthy</option>
+                            <option value="Drifting">Drifting</option>
+                            <option value="Review Required">Review Required</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-sm btn-primary font-mono">
+                        <i class="bi bi-search me-1"></i>Filter (AJAX)
+                    </button>
+                    <button type="button" id="ajaxResetSearchBtn" class="btn btn-sm btn-outline-secondary font-mono">
+                        Reset
+                    </button>
+                </form>
+            </search>
         </div>
 
         <div class="table-responsive">
@@ -93,12 +170,12 @@
                         <th scope="col" class="py-3">Microservice</th>
                         <th scope="col" class="py-3">Base Route</th>
                         <th scope="col" class="py-3">Tech Stack</th>
-                        <th scope="col" class="py-3">Status</th>
+                        <th scope="col" class="py-3">Status (TagHelper)</th>
                         <th scope="col" class="py-3">Last Updated</th>
-                        <th scope="col" class="text-end pe-3 py-3">Actions (CRUD)</th>
+                        <th scope="col" class="text-end pe-3 py-3">Actions (AJAX &amp; CRUD)</th>
                     </tr>
                 </thead>
-                <tbody class="font-mono small">
+                <tbody id="servicesTableBody" class="font-mono small">
                     @if (Model.Services.Count == 0)
                     {
                         <tr>
@@ -112,7 +189,6 @@
                     {
                         @foreach (var svc in Model.Services)
                         {
-                            <!-- Modular Partial View: Render Service Table Row -->
                             <partial name="_ServiceRow" model="svc" />
                         }
                     }
@@ -121,37 +197,455 @@
         </div>
     </div>
 
-    <!-- Dapper Code Proof Card (For Teacher Evaluation) -->
-    <div class="p-3 p-md-4 rounded-3" style="background: var(--scout-surface-2); border: 1px dashed var(--scout-border);">
-        <div class="d-flex align-items-center gap-2 text-primary fw-semibold small mb-2">
-            <i class="bi bi-code-square"></i>
-            <span>Dapper Architecture Verification for Lab Evaluation</span>
+    <!-- ======================================================================= -->
+    <!-- REPOSITORY #3 & #4: INVARIANT RULES & CONSUMER TOPOLOGY (SIDE BY SIDE)  -->
+    <!-- ======================================================================= -->
+    <div class="row g-4 mb-4">
+        <!-- Repository #3: ContractRuleRepository -->
+        <div class="col-lg-6">
+            <div class="rounded-3 shadow-sm overflow-hidden h-100" style="background: var(--scout-surface-1); border: 1px solid var(--scout-border);">
+                <div class="p-3 border-bottom d-flex justify-content-between align-items-center" style="border-color: var(--scout-border) !important; background: var(--scout-surface-2);">
+                    <div>
+                        <h2 class="text-white fw-bold mb-0 h6">2. Roslyn AST Invariant Rules (ContractRuleRepository)</h2>
+                        <span class="text-secondary small">Toggle rule enforcement in real time via AJAX POST</span>
+                    </div>
+                    <span class="badge bg-dark border text-primary font-mono" style="border-color: var(--scout-border) !important;">Repo #3</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle mb-0 small font-mono" style="--bs-table-bg: transparent;">
+                        <thead class="text-secondary text-uppercase" style="border-bottom: 1px solid var(--scout-border); background: rgba(0,0,0,0.2);">
+                            <tr>
+                                <th scope="col" class="ps-3 py-2">Rule</th>
+                                <th scope="col" class="py-2">Specification</th>
+                                <th scope="col" class="py-2">Severity</th>
+                                <th scope="col" class="text-end pe-3 py-2">AJAX Toggle</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var rule in Model.ContractRules)
+                            {
+                                <tr id="rule-row-@rule.Id">
+                                    <td class="ps-3 fw-bold text-primary">@rule.RuleCode</td>
+                                    <td>
+                                        <div class="text-white fw-semibold">@rule.Title</div>
+                                        <div class="text-secondary" style="font-size: 0.74rem;">@rule.Description</div>
+                                    </td>
+                                    <td>
+                                        <!-- Custom Tag Helper #2 (Submission 3 Requirement #5) -->
+                                        <scout-severity-pill severity="@rule.Severity"></scout-severity-pill>
+                                    </td>
+                                    <td class="text-end pe-3">
+                                        <div class="form-check form-switch d-inline-block mb-0">
+                                            <input class="form-check-input rule-switch-input js-ajax-rule-toggle"
+                                                   type="checkbox"
+                                                   id="rule-toggle-@rule.Id"
+                                                   data-rule-id="@rule.Id"
+                                                   aria-label="Toggle rule @rule.RuleCode"
+                                                   @(rule.IsEnabled ? "checked" : "") />
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
-        <p class="text-secondary small mb-2">
-            All operations on this dashboard execute directly through <code>ServiceRepository.cs</code> using parameterized SQL in <strong>Dapper v2.1.89</strong>:
-        </p>
-        <div class="row g-2 font-mono small">
-            <div class="col-md-6">
-                <div class="p-2 rounded bg-dark border" style="border-color: var(--scout-border) !important;">
-                    <span class="text-primary fw-bold">Read:</span> <code>connection.QueryAsync&lt;MonitoredService&gt;("SELECT * FROM MonitoredServices")</code>
+
+        <!-- Repository #4: ConsumerSubscriptionRepository + AJAX Form -->
+        <div class="col-lg-6">
+            <div class="rounded-3 shadow-sm overflow-hidden h-100" style="background: var(--scout-surface-1); border: 1px solid var(--scout-border);">
+                <div class="p-3 border-bottom d-flex justify-content-between align-items-center" style="border-color: var(--scout-border) !important; background: var(--scout-surface-2);">
+                    <div>
+                        <h2 class="text-white fw-bold mb-0 h6">3. Downstream Consumer Graph (ConsumerSubscriptionRepository)</h2>
+                        <span class="text-secondary small">Add or remove blast-radius subscribers via AJAX + GenericRepo</span>
+                    </div>
+                    <span class="badge bg-dark border text-info font-mono" style="border-color: var(--scout-border) !important;">Repo #4</span>
                 </div>
-            </div>
-            <div class="col-md-6">
-                <div class="p-2 rounded bg-dark border" style="border-color: var(--scout-border) !important;">
-                    <span class="text-success fw-bold">Create:</span> <code>connection.ExecuteScalarAsync("INSERT INTO MonitoredServices...")</code>
+
+                <!-- AJAX Form to Add Consumer Subscription without Page Reload -->
+                <div class="p-3 border-bottom" style="border-color: var(--scout-border) !important; background: rgba(37, 99, 235, 0.04);">
+                    <form id="ajaxCreateConsumerForm" action="/Dashboard/CreateConsumerAjax" method="POST" aria-label="Bind new downstream consumer via AJAX">
+                        @Html.AntiForgeryToken()
+                        <div class="row g-2 align-items-end font-mono small">
+                            <div class="col-sm-4">
+                                <label for="consumerServiceName" class="form-label text-secondary mb-1" style="font-size: 0.72rem;">Consumer Service <span aria-hidden="true" class="text-danger">*</span></label>
+                                <input type="text" id="consumerServiceName" name="ConsumerServiceName" class="form-control form-control-sm bg-dark text-light border-secondary" style="border-color: var(--scout-border) !important;" autocorrect="off" autocapitalize="none" spellcheck="false" required placeholder="e.g.FraudDetectionAI" />
+                            </div>
+                            <div class="col-sm-4">
+                                <label for="producerRoute" class="form-label text-secondary mb-1" style="font-size: 0.72rem;">Producer Route <span aria-hidden="true" class="text-danger">*</span></label>
+                                <input type="text" id="producerRoute" name="ProducerRoute" class="form-control form-control-sm bg-dark text-light border-secondary" style="border-color: var(--scout-border) !important;" autocorrect="off" autocapitalize="none" spellcheck="false" required placeholder="/api/v1/billing" />
+                            </div>
+                            <div class="col-sm-4">
+                                <label for="requiredFields" class="form-label text-secondary mb-1" style="font-size: 0.72rem;">Required DTO Fields <span aria-hidden="true" class="text-danger">*</span></label>
+                                <div class="input-group input-group-sm">
+                                    <input type="text" id="requiredFields" name="RequiredFields" class="form-control bg-dark text-light border-secondary" style="border-color: var(--scout-border) !important;" autocorrect="off" autocapitalize="none" spellcheck="false" required placeholder="OrderId, Amount" />
+                                    <button type="submit" class="btn btn-primary" title="Add Consumer via AJAX">
+                                        <i class="bi bi-plus-lg"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
                 </div>
-            </div>
-            <div class="col-md-6">
-                <div class="p-2 rounded bg-dark border" style="border-color: var(--scout-border) !important;">
-                    <span class="text-warning fw-bold">Update:</span> <code>connection.ExecuteAsync("UPDATE MonitoredServices SET...")</code>
-                </div>
-            </div>
-            <div class="col-md-6">
-                <div class="p-2 rounded bg-dark border" style="border-color: var(--scout-border) !important;">
-                    <span class="text-danger fw-bold">Delete:</span> <code>connection.ExecuteAsync("DELETE FROM MonitoredServices WHERE Id = @@Id")</code>
+
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle mb-0 small font-mono" style="--bs-table-bg: transparent;">
+                        <thead class="text-secondary text-uppercase" style="border-bottom: 1px solid var(--scout-border); background: rgba(0,0,0,0.2);">
+                            <tr>
+                                <th scope="col" class="ps-3 py-2">Consumer</th>
+                                <th scope="col" class="py-2">Producer Route</th>
+                                <th scope="col" class="py-2">Required Fields</th>
+                                <th scope="col" class="text-end pe-3 py-2">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="consumersTableBody">
+                            @foreach (var c in Model.ConsumerSubscriptions)
+                            {
+                                <tr id="consumer-row-@c.Id">
+                                    <td class="ps-3">
+                                        <div class="text-white fw-semibold">@c.ConsumerServiceName</div>
+                                        <div class="text-secondary" style="font-size: 0.72rem;">@c.OwnerTeam</div>
+                                    </td>
+                                    <td><code class="text-info">@c.ProducerRoute</code></td>
+                                    <td><span class="text-secondary">@c.RequiredFields</span></td>
+                                    <td class="text-end pe-3">
+                                        <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2 js-ajax-delete-consumer" data-consumer-id="@c.Id" title="Delete Consumer via AJAX">
+                                            <i class="bi bi-x-lg"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>
     </div>
 
+    <!-- ======================================================================= -->
+    <!-- REPOSITORY #5: PRE-COMMIT & LIVE AST AUDIT INCIDENT TELEMETRY LOG       -->
+    <!-- ======================================================================= -->
+    <div class="rounded-3 shadow-sm overflow-hidden mb-4" style="background: var(--scout-surface-1); border: 1px solid var(--scout-border);">
+        <div class="p-3 border-bottom d-flex justify-content-between align-items-center" style="border-color: var(--scout-border) !important; background: var(--scout-surface-2);">
+            <div>
+                <h2 class="text-white fw-bold mb-0 h6">4. Live AST &amp; Pre-Commit Audit Incident Log (AuditIncidentRepository : GenericRepository&lt;AuditIncident&gt;)</h2>
+                <span class="text-secondary small">Automatically updates in real time when you click "AJAX Audit" on any microservice above</span>
+            </div>
+            <span class="badge bg-dark border text-danger font-mono" style="border-color: var(--scout-border) !important;">Repo #5</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-dark table-hover align-middle mb-0 small font-mono" style="--bs-table-bg: transparent;">
+                <thead class="text-secondary text-uppercase" style="border-bottom: 1px solid var(--scout-border); background: rgba(0,0,0,0.2);">
+                    <tr>
+                        <th scope="col" class="ps-3 py-2">ID</th>
+                        <th scope="col" class="py-2">Target Service</th>
+                        <th scope="col" class="py-2">Rule Breached</th>
+                        <th scope="col" class="py-2">Contract Field / Details</th>
+                        <th scope="col" class="py-2">Severity</th>
+                        <th scope="col" class="py-2">Intercept Source</th>
+                        <th scope="col" class="py-2">Status</th>
+                        <th scope="col" class="pe-3 text-end py-2">Timestamp</th>
+                    </tr>
+                </thead>
+                <tbody id="incidentsTableBody">
+                    @foreach (var inc in Model.AuditIncidents)
+                    {
+                        <tr>
+                            <td class="ps-3 text-secondary">#@inc.Id</td>
+                            <td class="text-white fw-semibold">@inc.ServiceName</td>
+                            <td><code class="text-warning">@inc.RuleCode</code></td>
+                            <td class="text-secondary">@inc.ViolatedField</td>
+                            <td><scout-severity-pill severity="@inc.Severity"></scout-severity-pill></td>
+                            <td class="text-secondary">@inc.DetectedBy</td>
+                            <td>
+                                <span class="badge bg-dark border text-light" style="border-color: var(--scout-border) !important;">@inc.ResolutionStatus</span>
+                            </td>
+                            <td class="pe-3 text-end text-secondary">@inc.DetectedAt.ToString("MMM dd, HH:mm:ss")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
 </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const statusBanner = document.getElementById('ajaxLiveStatusBanner');
+            const csrfInput = document.querySelector('input[name="__RequestVerificationToken"]');
+            const csrfToken = csrfInput ? csrfInput.value : '';
+
+            function escapeHtml(str) {
+                const div = document.createElement('div');
+                div.textContent = str ?? '';
+                return div.innerHTML;
+            }
+
+            function renderStatusBadgeHtml(status) {
+                if (status === 'Healthy') {
+                    return '<span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle px-2 py-1 font-mono"><i class="bi bi-check2-circle me-1"></i>Healthy</span>';
+                } else if (status === 'Drifting') {
+                    return '<span class="badge rounded-pill bg-warning-subtle text-warning border border-warning-subtle px-2 py-1 font-mono"><i class="bi bi-exclamation-triangle me-1"></i>Drifting</span>';
+                }
+                return '<span class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle px-2 py-1 font-mono"><i class="bi bi-shield-slash me-1"></i>Review Req.</span>';
+            }
+
+            function showAjaxToast(message, isSuccess) {
+                if (!statusBanner) return;
+                const colorStyle = isSuccess
+                    ? 'background: rgba(22, 163, 74, 0.16); border: 1px solid rgba(22, 163, 74, 0.45); color: #86efac;'
+                    : 'background: rgba(234, 179, 8, 0.16); border: 1px solid rgba(234, 179, 8, 0.45); color: #fde047;';
+                const icon = isSuccess ? 'bi-check-circle-fill' : 'bi-lightning-charge-fill';
+                statusBanner.innerHTML = `
+                    <div class="alert d-flex align-items-center justify-content-between py-2 px-3 mb-0 rounded-2 small font-mono ajax-toast-banner" style="${colorStyle}">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi ${icon}"></i>
+                            <span><strong>[AJAX Telemetry]</strong> ${escapeHtml(message)}</span>
+                        </div>
+                        <button type="button" class="btn-close btn-close-white" onclick="this.parentElement.remove()" aria-label="Close"></button>
+                    </div>`;
+            }
+
+            // 1. Delete Confirmation without inline onclick
+            document.addEventListener('click', function (e) {
+                const delBtn = e.target.closest('.js-confirm-delete');
+                if (delBtn) {
+                    const name = delBtn.getAttribute('data-service-name') || 'this service';
+                    if (!confirm(`Are you sure you want to delete '${name}' via Dapper GenericRepository?`)) {
+                        e.preventDefault();
+                    }
+                }
+            });
+
+            // 2. AJAX Live Search & Status Filter (Submission 3 Requirement #3)
+            const searchForm = document.getElementById('ajaxSearchForm');
+            const searchInput = document.getElementById('ajaxSearchQuery');
+            const statusSelect = document.getElementById('ajaxStatusFilter');
+            const resetBtn = document.getElementById('ajaxResetSearchBtn');
+            const servicesTbody = document.getElementById('servicesTableBody');
+
+            async function executeAjaxSearch() {
+                if (!servicesTbody) return;
+                const q = searchInput ? searchInput.value.trim() : '';
+                const st = statusSelect ? statusSelect.value : 'All';
+
+                try {
+                    const res = await fetch(`/Dashboard/SearchServicesAjax?query=${encodeURIComponent(q)}&status=${encodeURIComponent(st)}`, {
+                        headers: { 'Accept': 'application/json' }
+                    });
+                    const data = await res.json();
+                    if (!data.success) return;
+
+                    if (data.items.length === 0) {
+                        servicesTbody.innerHTML = `
+                            <tr>
+                                <td colspan="7" class="text-center py-4 text-secondary">
+                                    No microservices matched your AJAX filter criteria.
+                                </td>
+                            </tr>`;
+                    } else {
+                        servicesTbody.innerHTML = data.items.map(item => `
+                            <tr id="service-row-${item.id}">
+                                <td class="ps-3 text-secondary font-mono">#${item.id}</td>
+                                <td>
+                                    <div class="fw-semibold text-white">${escapeHtml(item.serviceName)}</div>
+                                    ${item.description ? `<div class="text-secondary text-truncate" style="max-width: 260px; font-size: 0.75rem;">${escapeHtml(item.description)}</div>` : ''}
+                                </td>
+                                <td>
+                                    <code class="px-2 py-1 rounded small font-mono" style="background: var(--scout-surface-2); color: #93c5fd; border: 1px solid var(--scout-border);">
+                                        ${escapeHtml(item.baseRoute)}
+                                    </code>
+                                </td>
+                                <td>
+                                    <span class="badge bg-dark border text-light font-mono" style="border-color: var(--scout-border) !important;">
+                                        ${escapeHtml(item.techStack)}
+                                    </span>
+                                </td>
+                                <td id="service-status-cell-${item.id}">
+                                    ${renderStatusBadgeHtml(item.status)}
+                                </td>
+                                <td id="service-updated-cell-${item.id}" class="text-secondary font-mono" style="font-size: 0.8rem;">
+                                    ${escapeHtml(item.updatedAt)}
+                                </td>
+                                <td class="text-end pe-3">
+                                    <div class="d-inline-flex gap-1 align-items-center">
+                                        <button type="button" class="btn btn-sm btn-outline-info px-2 py-1 js-ajax-audit-btn" data-service-id="${item.id}" title="Run Instant AJAX Roslyn Audit">
+                                            <i class="bi bi-lightning-charge"></i>
+                                            <span class="d-none d-lg-inline ms-1">AJAX Audit</span>
+                                        </button>
+                                        <a href="/Dashboard/Edit/${item.id}" class="btn btn-sm btn-outline-secondary text-light px-2 py-1">
+                                            <i class="bi bi-pencil"></i>
+                                            <span class="d-none d-md-inline ms-1">Edit</span>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>`).join('');
+                    }
+
+                    showAjaxToast(`Filtered ${data.count} microservice(s) asynchronously via Dapper ServiceRepository.`, true);
+                } catch (err) {
+                    console.error(err);
+                }
+            }
+
+            if (searchForm) {
+                searchForm.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    executeAjaxSearch();
+                });
+            }
+            if (resetBtn) {
+                resetBtn.addEventListener('click', function () {
+                    if (searchInput) searchInput.value = '';
+                    if (statusSelect) statusSelect.value = 'All';
+                    executeAjaxSearch();
+                });
+            }
+
+            // 3. AJAX Quick Roslyn Audit on Microservice Row
+            document.addEventListener('click', async function (e) {
+                const auditBtn = e.target.closest('.js-ajax-audit-btn');
+                if (!auditBtn) return;
+
+                const serviceId = auditBtn.getAttribute('data-service-id');
+                auditBtn.disabled = true;
+
+                try {
+                    const formData = new FormData();
+                    formData.append('id', serviceId);
+                    formData.append('__RequestVerificationToken', csrfToken);
+
+                    const res = await fetch('/Dashboard/QuickAuditAjax', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        const statusCell = document.getElementById(`service-status-cell-${serviceId}`);
+                        const updatedCell = document.getElementById(`service-updated-cell-${serviceId}`);
+                        if (statusCell) statusCell.innerHTML = renderStatusBadgeHtml(data.newStatus);
+                        if (updatedCell) updatedCell.textContent = data.updatedAt;
+
+                        // Update KPI counters live
+                        const healthyEl = document.getElementById('kpi-healthy-count');
+                        const driftingEl = document.getElementById('kpi-drifting-count');
+                        const incidentsEl = document.getElementById('kpi-total-incidents');
+                        if (healthyEl) healthyEl.textContent = data.healthyCount;
+                        if (driftingEl) driftingEl.textContent = data.driftingCount;
+                        if (incidentsEl) incidentsEl.textContent = data.totalIncidentsCount;
+
+                        // Prepend new incident to Repository #5 table
+                        const incTbody = document.getElementById('incidentsTableBody');
+                        if (incTbody && data.incident) {
+                            const inc = data.incident;
+                            const tr = document.createElement('tr');
+                            tr.innerHTML = `
+                                <td class="ps-3 text-secondary">#${inc.id}</td>
+                                <td class="text-white fw-semibold">${escapeHtml(inc.serviceName)}</td>
+                                <td><code class="text-warning">${escapeHtml(inc.ruleCode)}</code></td>
+                                <td class="text-secondary">${escapeHtml(inc.violatedField)}</td>
+                                <td><span class="badge bg-warning-subtle text-warning border border-warning-subtle font-mono">${escapeHtml(inc.severity)}</span></td>
+                                <td class="text-secondary">${escapeHtml(inc.detectedBy)}</td>
+                                <td><span class="badge bg-dark border text-light">${escapeHtml(inc.resolutionStatus)}</span></td>
+                                <td class="pe-3 text-end text-secondary">${escapeHtml(inc.detectedAt)}</td>`;
+                            incTbody.prepend(tr);
+                        }
+
+                        showAjaxToast(data.message, data.newStatus === 'Healthy');
+                    }
+                } finally {
+                    auditBtn.disabled = false;
+                }
+            });
+
+            // 4. AJAX Toggle Invariant Rule Active State (ContractRuleRepository)
+            document.addEventListener('change', async function (e) {
+                const toggle = e.target.closest('.js-ajax-rule-toggle');
+                if (!toggle) return;
+
+                const ruleId = toggle.getAttribute('data-rule-id');
+                const formData = new FormData();
+                formData.append('id', ruleId);
+                formData.append('__RequestVerificationToken', csrfToken);
+
+                const res = await fetch('/Dashboard/ToggleRuleAjax', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                if (data.success) {
+                    const kpiRules = document.getElementById('kpi-active-rules');
+                    if (kpiRules) kpiRules.textContent = data.activeRulesCount;
+                    showAjaxToast(data.message, data.isEnabled);
+                }
+            });
+
+            // 5. AJAX Create Downstream Consumer Subscription (ConsumerSubscriptionRepository)
+            const consumerForm = document.getElementById('ajaxCreateConsumerForm');
+            const consumersTbody = document.getElementById('consumersTableBody');
+
+            if (consumerForm && consumersTbody) {
+                consumerForm.addEventListener('submit', async function (e) {
+                    e.preventDefault();
+                    const formData = new FormData(consumerForm);
+
+                    const res = await fetch('/Dashboard/CreateConsumerAjax', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    const data = await res.json();
+                    if (data.success && data.consumer) {
+                        const c = data.consumer;
+                        const tr = document.createElement('tr');
+                        tr.id = `consumer-row-${c.id}`;
+                        tr.innerHTML = `
+                            <td class="ps-3">
+                                <div class="text-white fw-semibold">${escapeHtml(c.consumerServiceName)}</div>
+                                <div class="text-secondary" style="font-size: 0.72rem;">${escapeHtml(c.ownerTeam)}</div>
+                            </td>
+                            <td><code class="text-info">${escapeHtml(c.producerRoute)}</code></td>
+                            <td><span class="text-secondary">${escapeHtml(c.requiredFields)}</span></td>
+                            <td class="text-end pe-3">
+                                <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2 js-ajax-delete-consumer" data-consumer-id="${c.id}" title="Delete Consumer via AJAX">
+                                    <i class="bi bi-x-lg"></i>
+                                </button>
+                            </td>`;
+                        consumersTbody.prepend(tr);
+                        consumerForm.reset();
+
+                        const kpiConsumers = document.getElementById('kpi-total-consumers');
+                        if (kpiConsumers) kpiConsumers.textContent = data.totalConsumersCount;
+                        showAjaxToast(data.message, true);
+                    }
+                });
+            }
+
+            // 6. AJAX Delete Downstream Consumer Subscription
+            document.addEventListener('click', async function (e) {
+                const delConsumerBtn = e.target.closest('.js-ajax-delete-consumer');
+                if (!delConsumerBtn) return;
+
+                const consumerId = delConsumerBtn.getAttribute('data-consumer-id');
+                const formData = new FormData();
+                formData.append('id', consumerId);
+                formData.append('__RequestVerificationToken', csrfToken);
+
+                const res = await fetch('/Dashboard/DeleteConsumerAjax', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                if (data.success) {
+                    const row = document.getElementById(`consumer-row-${consumerId}`);
+                    if (row) row.remove();
+                    const kpiConsumers = document.getElementById('kpi-total-consumers');
+                    if (kpiConsumers) kpiConsumers.textContent = data.totalConsumersCount;
+                    showAjaxToast(data.message, true);
+                }
+            });
+        })();
+    </script>
+}

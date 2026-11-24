@@ -4,45 +4,52 @@
     ViewBag.ActivePage = "Dashboard";
 }
 
-<div class="container py-4 my-2">
-    <div class="row justify-content-center">
-        <div class="col-lg-8">
-            
-            <!-- Breadcrumb Navigation -->
-            <nav aria-label="breadcrumb" class="mb-3">
-                <ol class="breadcrumb font-mono small">
-                    <li class="breadcrumb-item"><a href="/Dashboard" class="text-secondary text-decoration-none">Dashboard</a></li>
+@section PageHeader {
+    <div class="border-bottom py-2 px-3 px-lg-4" style="background: rgba(37, 99, 235, 0.06); border-color: var(--scout-border) !important;">
+        <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2 small font-mono">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index" class="text-secondary text-decoration-none">Dashboard</a></li>
                     <li class="breadcrumb-item active text-white" aria-current="page">Register Microservice</li>
                 </ol>
             </nav>
+            <span class="badge bg-dark border text-secondary" style="border-color: var(--scout-border) !important;">
+                GenericRepository&lt;MonitoredService&gt;.CreateAsync()
+            </span>
+        </div>
+    </div>
+}
+
+<div class="container py-4 my-2">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
 
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <div>
-                    <h2 class="text-white fw-bold mb-1">Register New Microservice</h2>
-                    <p class="text-secondary small mb-0">Inserts a new tracked service record into the SQLite database via Dapper.</p>
+                    <h1 class="text-white fw-bold mb-1 h2" id="create-service-heading">Register New Microservice</h1>
+                    <p class="text-secondary small mb-0">Inserts a new tracked service record into SQLite via Dapper GenericRepository.</p>
                 </div>
-                <a href="/Dashboard" class="btn btn-sm btn-outline-secondary text-light">
+                <a asp-controller="Dashboard" asp-action="Index" class="btn btn-sm btn-outline-secondary text-light">
                     <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
                 </a>
             </div>
 
-            <!-- Form Card -->
             <div class="scout-card p-4 p-md-5 rounded-3 shadow-sm" style="background: var(--scout-surface-1); border: 1px solid var(--scout-border);">
                 
                 <partial name="_AlertMessages" />
 
-                <form asp-action="Create" method="post" novalidate>
+                <form asp-controller="Dashboard" asp-action="Create" method="post" aria-labelledby="create-service-heading">
                     @Html.AntiForgeryToken()
 
                     <div class="row g-3 mb-3">
                         <div class="col-md-6">
-                            <label asp-for="ServiceName" class="form-label font-mono text-secondary small text-uppercase">Service Identifier</label>
-                            <input asp-for="ServiceName" class="form-control bg-dark text-light border-secondary font-mono" style="border-color: var(--scout-border) !important;" placeholder="e.g. NotificationDispatcher" autofocus />
+                            <label asp-for="ServiceName" class="form-label font-mono text-secondary small text-uppercase">Service Identifier <span aria-hidden="true" class="text-danger">*</span></label>
+                            <input asp-for="ServiceName" class="form-control bg-dark text-light border-secondary font-mono" style="border-color: var(--scout-border) !important;" autocorrect="off" autocapitalize="none" spellcheck="false" required placeholder="e.g. NotificationDispatcher" autofocus />
                             <span asp-validation-for="ServiceName" class="text-danger small mt-1 d-block"></span>
                         </div>
                         <div class="col-md-6">
-                            <label asp-for="BaseRoute" class="form-label font-mono text-secondary small text-uppercase">Base API Route</label>
-                            <input asp-for="BaseRoute" class="form-control bg-dark text-light border-secondary font-mono" style="border-color: var(--scout-border) !important;" placeholder="e.g. /api/v1/notifications" />
+                            <label asp-for="BaseRoute" class="form-label font-mono text-secondary small text-uppercase">Base API Route <span aria-hidden="true" class="text-danger">*</span></label>
+                            <input asp-for="BaseRoute" class="form-control bg-dark text-light border-secondary font-mono" style="border-color: var(--scout-border) !important;" autocorrect="off" autocapitalize="none" spellcheck="false" required placeholder="e.g. /api/v1/notifications" />
                             <span asp-validation-for="BaseRoute" class="text-danger small mt-1 d-block"></span>
                         </div>
                     </div>
@@ -55,6 +62,7 @@
                                 <option value=".NET 10 Microservice">.NET 10 Microservice</option>
                                 <option value="ASP.NET Core / gRPC">ASP.NET Core / gRPC</option>
                                 <option value="Node.js Express / TS">Node.js Express / TS</option>
+                                <option value="Python FastAPI">Python FastAPI</option>
                                 <option value="Go Fiber / Gin">Go Fiber / Gin</option>
                             </select>
                             <span asp-validation-for="TechStack" class="text-danger small mt-1 d-block"></span>
@@ -77,10 +85,10 @@
                     </div>
 
                     <div class="d-flex justify-content-end gap-2 pt-3 border-top" style="border-color: var(--scout-border) !important;">
-                        <a href="/Dashboard" class="btn btn-outline-secondary px-3">Cancel</a>
+                        <a asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-secondary px-3">Cancel</a>
                         <button type="submit" class="btn btn-primary px-4 fw-semibold d-inline-flex align-items-center gap-2" style="background: var(--scout-primary); border-color: var(--scout-primary);">
                             <i class="bi bi-cloud-arrow-up-fill"></i>
-                            <span>Save via Dapper INSERT</span>
+                            <span>Save via GenericRepository INSERT</span>
                         </button>
                     </div>
 

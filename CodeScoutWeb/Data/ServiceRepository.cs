@@ -3,108 +3,68 @@ using CodeScoutWeb.Models;
 
 namespace CodeScoutWeb.Data;
 
-public interface IServiceRepository
+/// <summary>
+/// Repository #2: Monitored Microservices Repository
+/// Inherits from GenericRepository&lt;MonitoredService&gt; and provides search/filter queries for AJAX.
+/// </summary>
+public interface IServiceRepository : IGenericRepository<MonitoredService>
 {
-    Task<IEnumerable<MonitoredService>> GetAllAsync();
     Task<IEnumerable<MonitoredService>> GetByUserIdAsync(int userId);
-    Task<MonitoredService?> GetByIdAsync(int id);
-    Task<int> CreateAsync(MonitoredService service);
-    Task<bool> UpdateAsync(MonitoredService service);
-    Task<bool> DeleteAsync(int id);
+    Task<IEnumerable<MonitoredService>> SearchServicesAsync(string? query, string? statusFilter);
+    Task<bool> UpdateStatusAsync(int id, string status);
 }
 
-public class ServiceRepository : IServiceRepository
+public class ServiceRepository : GenericRepository<MonitoredService>, IServiceRepository
 {
-    private readonly IDbConnectionFactory _connectionFactory;
-
-    public ServiceRepository(IDbConnectionFactory connectionFactory)
+    public ServiceRepository(IDbConnectionFactory connectionFactory) : base(connectionFactory)
     {
-        _connectionFactory = connectionFactory;
-    }
-
-    public async Task<IEnumerable<MonitoredService>> GetAllAsync()
-    {
-        using var connection = _connectionFactory.CreateConnection();
-        const string sql = @"
-            SELECT Id, UserId, ServiceName, BaseRoute, TechStack, Status, Description, UpdatedAt 
-            FROM MonitoredServices 
-            ORDER BY Id DESC;";
-        return await connection.QueryAsync<MonitoredService>(sql);
     }
 
     public async Task<IEnumerable<MonitoredService>> GetByUserIdAsync(int userId)
     {
-        using var connection = _connectionFactory.CreateConnection();
+        using var connection = ConnectionFactory.CreateConnection();
         const string sql = @"
-            SELECT Id, UserId, ServiceName, BaseRoute, TechStack, Status, Description, UpdatedAt 
-            FROM MonitoredServices 
+            SELECT * FROM MonitoredServices 
             WHERE UserId = @UserId 
             ORDER BY Id DESC;";
         return await connection.QueryAsync<MonitoredService>(sql, new { UserId = userId });
     }
 
-    public async Task<MonitoredService?> GetByIdAsync(int id)
+    public async Task<IEnumerable<MonitoredService>> SearchServicesAsync(string? query, string? statusFilter)
     {
-        using var connection = _connectionFactory.CreateConnection();
-        const string sql = @"
-            SELECT Id, UserId, ServiceName, BaseRoute, TechStack, Status, Description, UpdatedAt 
-            FROM MonitoredServices 
-            WHERE Id = @Id;";
-        return await connection.QueryFirstOrDefaultAsync<MonitoredService>(sql, new { Id = id });
-    }
+        using var connection = ConnectionFactory.CreateConnection();
+        var sql = "SELECT * FROM MonitoredServices WHERE 1=1";
+        var parameters = new DynamicParameters();
 
-    public async Task<int> CreateAsync(MonitoredService service)
-    {
-        using var connection = _connectionFactory.CreateConnection();
-        const string sql = @"
-            INSERT INTO MonitoredServices (UserId, ServiceName, BaseRoute, TechStack, Status, Description, UpdatedAt)
-            VALUES (@UserId, @ServiceName, @BaseRoute, @TechStack, @Status, @Description, @UpdatedAt);
-            SELECT last_insert_rowid();";
-
-        return await connection.ExecuteScalarAsync<int>(sql, new
+        if (!string.IsNullOrWhiteSpace(query))
         {
-            service.UserId,
-            service.ServiceName,
-            service.BaseRoute,
-            service.TechStack,
-            service.Status,
-            service.Description,
-            UpdatedAt = DateTime.UtcNow.ToString("o")
-        });
+            sql += " AND (LOWER(ServiceName) LIKE LOWER(@Query) OR LOWER(BaseRoute) LIKE LOWER(@Query) OR LOWER(TechStack) LIKE LOWER(@Query))";
+            parameters.Add("Query", $"%{query.Trim()}%");
+        }
+
+        if (!string.IsNullOrWhiteSpace(statusFilter) && !statusFilter.Equals("All", StringComparison.OrdinalIgnoreCase))
+        {
+            sql += " AND LOWER(Status) = LOWER(@Status)";
+            parameters.Add("Status", statusFilter.Trim());
+        }
+
+        sql += " ORDER BY Id DESC;";
+        return await connection.QueryAsync<MonitoredService>(sql, parameters);
     }
 
-    public async Task<bool> UpdateAsync(MonitoredService service)
+    public async Task<bool> UpdateStatusAsync(int id, string status)
     {
-        using var connection = _connectionFactory.CreateConnection();
+        using var connection = ConnectionFactory.CreateConnection();
         const string sql = @"
             UPDATE MonitoredServices 
-            SET ServiceName = @ServiceName,
-                BaseRoute = @BaseRoute,
-                TechStack = @TechStack,
-                Status = @Status,
-                Description = @Description,
-                UpdatedAt = @UpdatedAt
+            SET Status = @Status, UpdatedAt = @UpdatedAt 
             WHERE Id = @Id;";
-
-        var rowsAffected = await connection.ExecuteAsync(sql, new
+        var rows = await connection.ExecuteAsync(sql, new
         {
-            service.ServiceName,
-            service.BaseRoute,
-            service.TechStack,
-            service.Status,
-            service.Description,
+            Status = status,
             UpdatedAt = DateTime.UtcNow.ToString("o"),
-            service.Id
+            Id = id
         });
-
-        return rowsAffected > 0;
-    }
-
-    public async Task<bool> DeleteAsync(int id)
-    {
-        using var connection = _connectionFactory.CreateConnection();
-        const string sql = "DELETE FROM MonitoredServices WHERE Id = @Id;";
-        var rowsAffected = await connection.ExecuteAsync(sql, new { Id = id });
-        return rowsAffected > 0;
+        return rows > 0;
     }
 }

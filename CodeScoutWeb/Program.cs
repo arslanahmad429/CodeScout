@@ -9,13 +9,17 @@ var builder = WebApplication.CreateBuilder(args);
 // Add MVC & Razor services
 builder.Services.AddControllersWithViews();
 
-// Register Dapper Data Persistence Layer
+// Register Dapper Data Persistence Layer & Generic Repository Pattern (Submission 3 Requirement #2)
 builder.Services.AddSingleton<IDbConnectionFactory, SqliteConnectionFactory>();
+builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IServiceRepository, ServiceRepository>();
+builder.Services.AddScoped<IContractRuleRepository, ContractRuleRepository>();
+builder.Services.AddScoped<IConsumerSubscriptionRepository, ConsumerSubscriptionRepository>();
+builder.Services.AddScoped<IAuditIncidentRepository, AuditIncidentRepository>();
 builder.Services.AddSingleton<DatabaseInitializer>();
 
-// Cookie Authentication for Course Rubric
+// Cookie Authentication & Customized Identity Claims (Submission 3 Requirement #1)
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {

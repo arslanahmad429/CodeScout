@@ -4,53 +4,71 @@
     ViewBag.ActivePage = "Login";
 }
 
-<div class="container py-5 my-lg-4">
+@section PageHeader {
+    <div class="border-bottom py-2 px-3 px-lg-4" style="background: rgba(37, 99, 235, 0.06); border-color: var(--scout-border) !important;">
+        <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2 small font-mono">
+            <div class="d-flex align-items-center gap-2 text-light">
+                <i class="bi bi-shield-lock text-primary"></i>
+                <span>Sentinel Authentication</span>
+                <span class="text-secondary">/</span>
+                <span class="text-secondary">Cookie Claims Session</span>
+            </div>
+            <span class="badge bg-dark border text-secondary" style="border-color: var(--scout-border) !important;">
+                Demo: arslan@@codescout.io / Admin123!
+            </span>
+        </div>
+    </div>
+}
+
+<div class="container py-5 my-lg-3">
     <div class="row justify-content-center">
         <div class="col-md-6 col-lg-5">
             
-            <!-- Breadcrumb / Header Badge -->
             <div class="text-center mb-4">
                 <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-3" style="background: var(--scout-surface-2); border: 1px solid var(--scout-border); font-size: 0.78rem;">
                     <span class="status-dot"></span>
-                    <span class="font-mono text-light fw-semibold">Dapper Data Access Layer</span>
+                    <span class="font-mono text-light fw-semibold">Dapper GenericRepository</span>
                     <span class="text-secondary">&bull;</span>
-                    <span class="text-secondary font-mono">SQLite / Auth Session</span>
+                    <span class="text-secondary font-mono">SQLite / Identity Claims</span>
                 </div>
-                <h2 class="text-white fw-bold mb-2">Developer Sign In</h2>
-                <p class="text-secondary small">Access the Sentinel Command Center & manage monitored microservice contracts.</p>
+                <h1 class="text-white fw-bold mb-2 h2" id="login-heading">Developer Sign In</h1>
+                <p class="text-secondary small">Access the Sentinel Command Center &amp; manage monitored microservice contracts.</p>
             </div>
 
-            <!-- Card Container -->
             <div class="scout-card p-4 p-md-5 rounded-3 shadow-lg" style="background: var(--scout-surface-1); border: 1px solid var(--scout-border);">
                 
-                <!-- Reusable Partial View: Feedback Alerts -->
                 <partial name="_AlertMessages" />
 
                 @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
                 {
                     <div class="alert alert-danger py-2 px-3 mb-4 rounded-2 small" role="alert" style="background: rgba(220, 38, 38, 0.15); border: 1px solid rgba(220, 38, 38, 0.4); color: #fca5a5;">
                         <i class="bi bi-exclamation-triangle-fill me-1"></i>
-                        @Html.ValidationSummary(true, "", new { @class = "mb-0 list-unstyled" })
+                        <div asp-validation-summary="ModelOnly" class="mb-0 list-unstyled d-inline"></div>
                     </div>
                 }
 
-                <form asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post" novalidate>
+                <form asp-controller="Account" asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post" aria-labelledby="login-heading">
                     @Html.AntiForgeryToken()
 
                     <div class="mb-3">
-                        <label asp-for="Email" class="form-label font-mono text-secondary small text-uppercase">Email Address</label>
+                        <label asp-for="Email" class="form-label font-mono text-secondary small text-uppercase">Email Address <span aria-hidden="true" class="text-danger">*</span></label>
                         <div class="input-group">
                             <span class="input-group-text bg-dark border-secondary text-secondary" style="border-color: var(--scout-border) !important;"><i class="bi bi-envelope"></i></span>
-                            <input asp-for="Email" class="form-control bg-dark text-light border-secondary font-mono" style="border-color: var(--scout-border) !important;" placeholder="developer@codescout.io" autofocus />
+                            <input asp-for="Email" type="email" class="form-control bg-dark text-light border-secondary font-mono" style="border-color: var(--scout-border) !important;" autocomplete="username" spellcheck="false" enterkeyhint="next" required placeholder="arslan@codescout.io" autofocus />
                         </div>
                         <span asp-validation-for="Email" class="text-danger small mt-1 d-block"></span>
                     </div>
 
                     <div class="mb-3">
-                        <label asp-for="Password" class="form-label font-mono text-secondary small text-uppercase">Password</label>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <label asp-for="Password" class="form-label font-mono text-secondary small text-uppercase">Password <span aria-hidden="true" class="text-danger">*</span></label>
+                            <button type="button" id="toggleLoginPassword" class="btn btn-link btn-sm p-0 text-secondary font-mono text-decoration-none small" aria-pressed="false" aria-label="Show password">
+                                <i class="bi bi-eye me-1"></i><span>Show</span>
+                            </button>
+                        </div>
                         <div class="input-group">
                             <span class="input-group-text bg-dark border-secondary text-secondary" style="border-color: var(--scout-border) !important;"><i class="bi bi-lock"></i></span>
-                            <input asp-for="Password" class="form-control bg-dark text-light border-secondary font-mono" style="border-color: var(--scout-border) !important;" placeholder="••••••••" />
+                            <input asp-for="Password" type="password" id="loginPasswordInput" class="form-control bg-dark text-light border-secondary font-mono" style="border-color: var(--scout-border) !important;" autocomplete="current-password" enterkeyhint="done" required placeholder="••••••••" />
                         </div>
                         <span asp-validation-for="Password" class="text-danger small mt-1 d-block"></span>
                     </div>
@@ -63,33 +81,45 @@
                     </div>
 
                     <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold d-flex align-items-center justify-content-center gap-2" style="background: var(--scout-primary); border-color: var(--scout-primary);">
-                        <span>Sign In to Dashboard</span>
-                        <i class="bi bi-arrow-right"></i>
+                        <i class="bi bi-box-arrow-in-right"></i>
+                        <span>Sign In to Command Center</span>
                     </button>
                 </form>
 
-                <!-- Demo Credentials Box (For In-Class Presentation) -->
-                <div class="mt-4 p-3 rounded-2" style="background: var(--scout-surface-2); border: 1px dashed var(--scout-border);">
-                    <div class="d-flex align-items-center gap-2 text-primary small fw-semibold mb-1">
-                        <i class="bi bi-info-circle-fill"></i>
-                        <span>Class Demo Credentials</span>
-                    </div>
-                    <div class="font-mono text-secondary small">
-                        <strong>Email:</strong> <span class="text-light">arslan@codescout.io</span><br>
-                        <strong>Password:</strong> <span class="text-light">Admin123!</span>
-                    </div>
+                <hr class="my-4 border-secondary opacity-25">
+
+                <div class="p-3 rounded-2 mb-3 font-mono small" style="background: var(--scout-surface-2); border: 1px dashed var(--scout-border);">
+                    <div class="text-secondary mb-1">Pre-Seeded Demo Credentials:</div>
+                    <div class="text-light"><strong>Email:</strong> <code>arslan@codescout.io</code></div>
+                    <div class="text-light"><strong>Password:</strong> <code>Admin123!</code></div>
                 </div>
 
-                <div class="text-center mt-4 pt-3 border-top" style="border-color: var(--scout-border) !important;">
-                    <span class="text-secondary small">Don't have an account yet?</span>
-                    <a href="/Account/Register" class="text-primary small fw-semibold text-decoration-none ms-1">Register New Account &rarr;</a>
+                <div class="text-center">
+                    <span class="text-secondary small">New team member?</span>
+                    <a asp-controller="Account" asp-action="Register" class="text-primary text-decoration-none fw-semibold small ms-1">Create Customized Account &rarr;</a>
                 </div>
-
             </div>
+
         </div>
     </div>
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const btn = document.getElementById('toggleLoginPassword');
+            const input = document.getElementById('loginPasswordInput');
+            if (btn && input) {
+                btn.addEventListener('click', function () {
+                    const isPressed = btn.getAttribute('aria-pressed') === 'true';
+                    input.type = isPressed ? 'password' : 'text';
+                    btn.setAttribute('aria-pressed', String(!isPressed));
+                    btn.innerHTML = !isPressed
+                        ? '<i class="bi bi-eye-slash me-1"></i><span>Hide</span>'
+                        : '<i class="bi bi-eye me-1"></i><span>Show</span>';
+                });
+            }
+        })();
+    </script>
 }

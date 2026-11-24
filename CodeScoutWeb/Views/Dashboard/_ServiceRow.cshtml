@@ -1,7 +1,7 @@
-@* Reusable Partial View: Monitored Microservice Table Row (CRUD Component) *@
+@* Reusable Partial View: Monitored Microservice Table Row with Custom Tag Helper & AJAX Action *@
 @model CodeScoutWeb.Models.MonitoredService
 
-<tr>
+<tr id="service-row-@Model.Id">
     <td class="ps-3 text-secondary font-mono">#@Model.Id</td>
     <td>
         <div class="fw-semibold text-white">@Model.ServiceName</div>
@@ -20,47 +20,34 @@
             @Model.TechStack
         </span>
     </td>
-    <td>
-        @if (Model.Status == "Healthy")
-        {
-            <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle px-2 py-1 font-mono">
-                <i class="bi bi-check2 me-1"></i>Healthy
-            </span>
-        }
-        else if (Model.Status == "Drifting")
-        {
-            <span class="badge rounded-pill bg-warning-subtle text-warning border border-warning-subtle px-2 py-1 font-mono">
-                <i class="bi bi-exclamation-circle me-1"></i>Drifting
-            </span>
-        }
-        else
-        {
-            <span class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle px-2 py-1 font-mono">
-                <i class="bi bi-shield-slash me-1"></i>Review Req.
-            </span>
-        }
+    <td id="service-status-cell-@Model.Id">
+        <!-- Custom Tag Helper (Submission 3 Requirement #5) -->
+        <scout-status-badge status="@Model.Status"></scout-status-badge>
     </td>
-    <td class="text-secondary font-mono" style="font-size: 0.8rem;">
+    <td id="service-updated-cell-@Model.Id" class="text-secondary font-mono" style="font-size: 0.8rem;">
         @Model.UpdatedAt.ToString("MMM dd, yyyy HH:mm")
     </td>
     <td class="text-end pe-3">
-        <div class="d-inline-flex gap-1">
-            <!-- Edit Action (Update via Dapper) -->
-            <a href="/Dashboard/Edit/@Model.Id" class="btn btn-sm btn-outline-secondary text-light px-2 py-1" title="Edit Microservice (Update via Dapper)">
+        <div class="d-inline-flex gap-1 align-items-center">
+            <!-- AJAX Quick Roslyn Audit Button (Submission 3 Requirement #3) -->
+            <button type="button"
+                    class="btn btn-sm btn-outline-info px-2 py-1 js-ajax-audit-btn"
+                    data-service-id="@Model.Id"
+                    title="Run Instant AJAX Roslyn Audit & Toggle Status">
+                <i class="bi bi-lightning-charge"></i>
+                <span class="d-none d-lg-inline ms-1">AJAX Audit</span>
+            </button>
+
+            <!-- Edit Action using Tag Helpers (Update via Dapper) -->
+            <a asp-controller="Dashboard" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-secondary text-light px-2 py-1" title="Edit Microservice (Update via Dapper)">
                 <i class="bi bi-pencil"></i>
                 <span class="d-none d-md-inline ms-1">Edit</span>
             </a>
 
-            <!-- Audit in Studio Action -->
-            <a href="/Home/Playground" class="btn btn-sm btn-outline-primary px-2 py-1" title="Launch Roslyn Audit">
-                <i class="bi bi-cpu"></i>
-                <span class="d-none d-md-inline ms-1">Audit</span>
-            </a>
-
-            <!-- Delete Action with Confirmation (Delete via Dapper) -->
-            <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to delete \'@Model.ServiceName\'? This will execute a Dapper DELETE query.');">
+            <!-- Delete Action with Confirmation using Tag Helpers -->
+            <form asp-controller="Dashboard" asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-inline">
                 @Html.AntiForgeryToken()
-                <button type="submit" class="btn btn-sm btn-outline-danger px-2 py-1" title="Delete Microservice (Delete via Dapper)">
+                <button type="submit" class="btn btn-sm btn-outline-danger px-2 py-1 js-confirm-delete" data-service-name="@Model.ServiceName" title="Delete Microservice (Delete via Dapper)">
                     <i class="bi bi-trash"></i>
                 </button>
             </form>
